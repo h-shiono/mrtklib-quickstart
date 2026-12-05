@@ -1,4 +1,4 @@
-# コンセプト
+# MADOCA-PPP の概要
 
 <!-- What MADOCA-PPP is, where it sits among positioning methods, and why it
      converges the way it does. Assumes a positioning-literate reader. -->
@@ -121,6 +121,7 @@ PPP エンジンは、受信機自身が測った**観測量**（擬似距離・
 
 ## 次のステップ
 
+- MADOCA-PPP 以外のサービスを知る → [他の補強サービス](11-other-services.md)
 - はじめて起動する → OS 別のインストール
 （[Windows](20-install-windows.md) / [macOS](21-install-macos.md) / [Linux](22-install-linux.md)）
 - 2回目以降 → OS 別の起動

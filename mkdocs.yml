@@ -105,6 +105,7 @@ nav:
   - English:
       - en/00-overview.md
       - en/10-concepts.md
+      - en/11-other-services.md
       - en/20-install-windows.md
       - en/21-install-macos.md
       - en/22-install-linux.md
@@ -119,6 +120,7 @@ nav:
   - 日本語:
       - ja/00-overview.md
       - ja/10-concepts.md
+      - ja/11-other-services.md
       - ja/20-install-windows.md
       - ja/21-install-macos.md
       - ja/22-install-linux.md

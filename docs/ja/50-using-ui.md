@@ -69,6 +69,8 @@
 
     ![](../assets/img/mrtklib-clas.png)
 
+Galileo HAS など、MADOCA-PPP と CLAS 以外のサービスについては「[他の補強サービス](11-other-services.md)」を参照してください。
+
 さらに学びたい方は、以下のリンクを参考にしてください。
 
 - [みちびき Web](https://qzss.go.jp/index.html)

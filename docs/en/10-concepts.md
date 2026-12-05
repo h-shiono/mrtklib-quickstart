@@ -1,4 +1,4 @@
-# Concepts
+# About MADOCA-PPP
 
 <!-- What MADOCA-PPP is, where it sits among positioning methods, and why it
      converges the way it does. Assumes a positioning-literate reader. -->
@@ -121,6 +121,7 @@ For the specific receiver-side configuration, see "[Appendix: Receiver Setup](80
 
 ## Next steps
 
+- Learn about services other than MADOCA-PPP → [Other open correction services](11-other-services.md)
 - Starting for the first time → Install for your OS
 ([Windows](20-install-windows.md) / [macOS](21-install-macos.md) / [Linux](22-install-linux.md))
 - Second time onward → Run for your OS

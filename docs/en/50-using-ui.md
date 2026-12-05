@@ -69,6 +69,8 @@ When you're finished, follow [Shutdown (Windows)](60-stop-windows.md) to stop th
 
     ![](../assets/img/mrtklib-clas.png)
 
+For services other than MADOCA-PPP and CLAS, such as Galileo HAS, see [Other open correction services](11-other-services.md).
+
 If you want to learn more, refer to the following links.
 
 - [Michibiki Website](https://qzss.go.jp/index.html)
