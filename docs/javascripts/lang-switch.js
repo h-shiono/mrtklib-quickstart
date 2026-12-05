@@ -1,7 +1,7 @@
 /*
   Two small client-side touches for the bilingual site.
 
-  1. <html lang>. Both languages are served from one MkDocs project, so
+  1. <html lang>. Both languages are served from one project, so
      `theme.language` in mkdocs.yml is a single fixed value and every page
      would otherwise claim to be English. Screen readers use this attribute to
      choose a pronunciation, so a Japanese chapter announced as English is

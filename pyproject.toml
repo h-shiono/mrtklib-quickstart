@@ -10,13 +10,11 @@ dependencies = []
 
 [dependency-groups]
 docs = [
-    "mkdocs-material>=9.5",
-    "mkdocs-minify-plugin>=0.8",
-    "pymdown-extensions>=10.9",
+    "zensical>=0.1.5",
 ]
 
 [tool.uv]
 # Nothing to build or install from this tree.
 package = false
-# So `uv sync` / `uv run mkdocs serve` need no extra flags.
+# So `uv sync` / `uv run zensical serve` need no extra flags.
 default-groups = ["docs"]

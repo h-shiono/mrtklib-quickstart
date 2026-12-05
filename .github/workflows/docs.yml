@@ -1,6 +1,6 @@
 name: docs
 
-# Build docs/ with MkDocs (Material) and publish to GitHub Pages.
+# Build docs/ with Zensical and publish to GitHub Pages.
 on:
   push:
     branches: [main]
@@ -39,11 +39,10 @@ jobs:
       - name: Install the documentation toolchain
         run: uv sync --locked
 
-      # --strict fails the build on a broken cross-reference: mkdocs.yml turns
-      # missing files, links and #anchors into warnings, and this promotes them
-      # to errors. The chapters cross-link heavily by {#sec-...}.
+      # --strict fails the build on a broken link or #anchor. The chapters
+      # cross-link heavily by {#sec-...}. --clean ignores any build cache.
       - name: Build
-        run: uv run mkdocs build --strict
+        run: uv run zensical build --clean --strict
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
