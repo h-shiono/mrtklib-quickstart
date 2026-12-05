@@ -41,11 +41,14 @@
     <a
       href="{{ ns.url | url }}"
       hreflang="{{ ns.alt.lang }}"
-      class="md-header__button md-icon"
+      lang="{{ ns.alt.lang }}"
+      class="md-header__button md-icon lang-toggle"
       title="{{ ns.alt.name }}"
-      aria-label="{{ ns.alt.name }}"
     >
       {% include ".icons/" ~ icon ~ ".svg" %}
+      {#- The name of the language the link leads to, in that language. An
+          icon alone did not say where it goes. -#}
+      <span class="lang-toggle__label">{{ ns.alt.name }}</span>
     </a>
   {% else %}
     <div class="md-select">

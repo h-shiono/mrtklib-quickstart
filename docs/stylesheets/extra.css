@@ -79,3 +79,28 @@
   border-color: var(--md-accent-fg-color);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
+
+/* ---- Language link in the header ----------------------------------------- */
+/* overrides/partials/alternate.html puts the other language's name next to
+   the translate icon. .md-icon sizes its box for a lone icon, so lay the two
+   out side by side here. */
+.md-header__button.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: auto;
+}
+
+.lang-toggle__label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* On a phone the header has no room for the label; the icon stays. */
+@media screen and (max-width: 44.984375em) {
+  .lang-toggle__label {
+    display: none;
+  }
+}

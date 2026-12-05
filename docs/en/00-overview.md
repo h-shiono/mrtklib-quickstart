@@ -5,6 +5,7 @@
 ## Purpose of this guide {#sec-purpose}
 
 This guide is intended to let you experience real-time PPP positioning with MADOCA-PPP, using a Septentrio mosaic-G5 receiver and MRTKLIB.
+MRTKLIB runs as a preconfigured Docker container, and you operate it from a GUI in your web browser.
 
 ## Before you begin {#sec-prerequisites}
 

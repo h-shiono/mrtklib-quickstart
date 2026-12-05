@@ -1,0 +1,13 @@
+{#-
+  No tab bar.
+
+  The top-level nav is "Home / English / 日本語", so the stock tab bar read as
+  a language switch -- but a tab leads to that language's first page, not to
+  the counterpart of the page being read. The header's language link (see
+  alternate.html) does that properly, and the top page offers both languages
+  as cards, so the bar is left out rather than kept as a second, misleading
+  switch.
+
+  `navigation.tabs` stays on in mkdocs.yml all the same: it is what makes the
+  sidebar show only the chapters of the language being read.
+-#}

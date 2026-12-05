@@ -1,0 +1,47 @@
+{#-
+  The stock primary navigation, with one change: on a page under en/ or ja/,
+  the top-level entries of the other language (and Home) are left out.
+
+  On wide screens the sidebar already shows one language only. This is for the
+  drawer on narrow screens, which lists every top-level entry and so offered
+  the other language's chapters as if they were part of this guide. The header
+  logo still leads to the top page.
+
+  Copied from zensical-ui 0.0.44; re-check against the stock partial when
+  upgrading Zensical.
+-#}
+{#- Slices, not .startswith(): MiniJinja strings have no Python methods. -#}
+{% set cur = none %}
+{% if page and page.url and page.url[2:3] == "/" and page.url[:2] in ["en", "ja"] %}
+  {% set cur = page.url[:3] %}
+{% endif %}
+{% import "partials/nav-item.html" as item with context %}
+{% set class = "md-nav md-nav--primary" %}
+{% if "navigation.tabs" in features %}
+  {% set class = class ~ " md-nav--lifted" %}
+{% endif %}
+{% if "toc.integrate" in features %}
+  {% set class = class ~ " md-nav--integrated" %}
+{% endif %}
+<nav class="{{ class }}" aria-label="{{ lang.t('nav') }}" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" title="{{ config.site_name | e }}" class="md-nav__button md-logo" aria-label="{{ config.site_name }}" data-md-component="logo">
+      {% include "partials/logo.html" %}
+    </a>
+    {{ config.site_name }}
+  </label>
+  {% if config.repo_url %}
+    <div class="md-nav__source">
+      {% include "partials/source.html" %}
+    </div>
+  {% endif %}
+  <ul class="md-nav__list" data-md-scrollfix>
+    {% for nav_item in nav.items %}
+      {% set first = nav_item.children | first if nav_item.children else nav_item %}
+      {% if cur is none or (first.url and first.url[:3] == cur) %}
+        {% set path = "__nav_" ~ loop.index %}
+        {{ item.render(nav_item, path, 1) }}
+      {% endif %}
+    {% endfor %}
+  </ul>
+</nav>
