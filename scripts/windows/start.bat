@@ -1,10 +1,10 @@
 @echo off
 REM ============================================================================
-REM  mrtklib-quickstart  -  Windows entry point (default: Browser serial)
+REM  mrtklib-quickstart  -  Windows entry point (default: Web Serial API)
 REM
 REM  Starts the mrtklib-docker-ui container and opens the UI in Microsoft Edge.
 REM  The receiver stays with Windows: the UI opens its COM port from the
-REM  browser (Web Serial), so nothing is attached to WSL and no administrator
+REM  browser (Web Serial API), so nothing is attached to WSL and no administrator
 REM  privileges are needed.
 REM
 REM  To pass the receiver into the container instead (usbipd-win), for long

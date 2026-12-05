@@ -5,7 +5,7 @@
 #   1. Check the few things this path needs: the docker CLI, a reachable
 #      daemon, and free ports.
 #   2. docker run the container. No device is passed in: the UI reads the
-#      receiver through the browser's Web Serial ("Browser serial" in the UI),
+#      receiver through the browser's Web Serial API ("Browser serial" in the UI),
 #      so the receiver's COM ports stay with Windows.
 #   3. Wait for the UI to answer, then open it in Microsoft Edge.
 #
@@ -23,6 +23,10 @@ $ErrorActionPreference = 'Stop'
 
 $ContainerPort = 8000
 $UiUrl         = "http://localhost:$HostPort"
+# Probed by address, not by name: 'localhost' resolves to ::1 first, the port is
+# published on 127.0.0.1 only, and the refused IPv6 attempt alone outlasts a
+# short timeout, so a probe of $UiUrl can fail on a UI that is up.
+$ProbeUrl      = "http://127.0.0.1:$HostPort"
 
 # Host directories for the container volumes: next to the extracted project,
 # where the logged-in user always has access (see run-container.ps1).
@@ -123,11 +127,27 @@ if ($existing) {
 
 New-Item -ItemType Directory -Force -Path $Workspace, $DataDir | Out-Null
 
-# The UI is published on this computer only (127.0.0.1). Web Serial needs the
+# The UI is published on this computer only (127.0.0.1). Web Serial API needs the
 # page on localhost anyway, and the UI has no login unless a token is set.
 # $OutPort is the solution's TCP output (docs 81-appendix-output), published
 # as the usbipd path publishes it, so that appendix holds for both.
+# Pull as its own, visible step. Left to `docker run`, a first-time download
+# of the image looks exactly like a hang.
+if (-not (docker images -q $Image | Out-String).Trim()) {
+    Write-Step "Downloading the image ($Image); this takes a few minutes the first time"
+    docker pull $Image
+    if ($LASTEXITCODE -ne 0) {
+        Fail-With-Hint "docker pull failed (exit $LASTEXITCODE)" `
+                       "Check the internet connection and that Docker Desktop is running"
+    }
+}
+
+# Without WSL, Docker Desktop reports itself running and `docker info` succeeds,
+# yet docker run hangs forever after creating the container (seen with the
+# Microsoft Store install on a clean PC). Nothing here can detect that
+# beforehand, so say what a long wait means.
 Write-Step "docker run ($Image)"
+Write-Host "    If this does not finish within a minute, WSL is probably not installed: press Ctrl+C and see docs 90-troubleshooting." -ForegroundColor DarkGray
 $runArgs = @(
     'run', '-d', '--name', $ContainerName,
     '-p', "127.0.0.1:${HostPort}:${ContainerPort}",
@@ -144,26 +164,39 @@ if ($LASTEXITCODE -ne 0) {
 
 # --- 3. Wait for the UI, then open it in Edge --------------------------------
 Write-Step "Waiting for the web UI at $UiUrl"
+$ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest's progress bar
 $ready = $false
 foreach ($i in 1..30) {
     try {
-        $r = Invoke-WebRequest -Uri $UiUrl -UseBasicParsing -TimeoutSec 2
+        $r = Invoke-WebRequest -Uri $ProbeUrl -UseBasicParsing -TimeoutSec 5
         if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 500) { $ready = $true; break }
     } catch {
         Start-Sleep -Seconds 1
     }
 }
-if (-not $ready) {
-    Write-Warn "Web UI did not respond in time. Open $UiUrl in your browser, or check 'docker logs $ContainerName'"
-    return
+if ($ready) {
+    Write-Ok "Web UI is up; opening $UiUrl in Microsoft Edge"
+} else {
+    # Open the browser anyway: the page is one reload away once the UI is up.
+    Write-Warn "Web UI did not respond in time; opening $UiUrl anyway. If the page does not load, reload it, or check 'docker logs $ContainerName'"
 }
 
-# Edge by name, not the default browser: Browser serial needs Web Serial,
-# which not every browser (or every version of one) has. Edge ships with
-# Windows and is what the guide was verified with.
-Write-Ok "Web UI is up; opening $UiUrl in Microsoft Edge"
-try {
-    Start-Process 'msedge' $UiUrl
-} catch {
-    Write-Warn "Could not start Microsoft Edge. Open $UiUrl in a browser that supports Web Serial (Edge, Chrome, recent Firefox)"
+# Edge by name, not the default browser: the UI's "Browser serial" input needs
+# the Web Serial API, which not every browser (or every version of one) has.
+# Edge ships with Windows and is what the guide was verified with. Tried three
+# ways, since 'msedge' resolves only where Edge registered its App Path.
+$opened = $false
+foreach ($target in @(
+        @{ File = 'msedge';                  Args = $UiUrl },
+        @{ File = "microsoft-edge:$UiUrl";   Args = $null  },
+        @{ File = $UiUrl;                    Args = $null  })) {   # default browser
+    try {
+        if ($target.Args) { Start-Process $target.File $target.Args }
+        else              { Start-Process $target.File }
+        $opened = $true
+        break
+    } catch { }
+}
+if (-not $opened) {
+    Write-Warn "Could not open a browser. Open $UiUrl in a browser that supports Web Serial API (Edge, Chrome, recent Firefox)"
 }
