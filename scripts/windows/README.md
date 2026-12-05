@@ -7,7 +7,7 @@ This file is for **people who edit the scripts**.
 
 | Entry point | Receiver reaches the UI by | Needs |
 |------|------|------|
-| `start.bat` (default) | the browser opening its COM port (Web Serial, "Browser serial" in the UI) | Docker Desktop; Edge or Chrome |
+| `start.bat` (default) | the browser opening its COM port (Web Serial, "Browser serial" in the UI) | Docker Desktop; a browser with Web Serial (Edge ships with Windows) |
 | `start-usbipd.bat` | usbipd-win attaching it to WSL, then `--device` into the container | administrator, a WSL2 distribution (Ubuntu), usbipd-win |
 
 The default path leaves the receiver with Windows, so it needs no elevation

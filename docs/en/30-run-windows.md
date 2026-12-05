@@ -118,9 +118,9 @@ After `[OK] Web UI is up; ...` is displayed, Microsoft Edge launches and shows t
 
 !!! warning "Caution"
 
-    Always open the MRTKLIB Console in **Microsoft Edge** or **Google Chrome**.
+    Open the MRTKLIB Console in a web browser that supports Web Serial ([Web browser](20-install-windows.md#sec-win-browser)).
     Also keep the address as `http://localhost:8080`.
-    With another browser or another address, the feature that connects the receiver (Browser serial) is not available.
+    With a browser that lacks Web Serial, or with another address, the feature that connects the receiver (Browser serial) is not available.
 
 This completes starting MRTKLIB and the web UI.
 

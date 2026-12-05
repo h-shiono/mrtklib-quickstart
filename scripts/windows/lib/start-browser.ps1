@@ -154,15 +154,16 @@ foreach ($i in 1..30) {
     }
 }
 if (-not $ready) {
-    Write-Warn "Web UI did not respond in time. Open $UiUrl in Edge or Chrome, or check 'docker logs $ContainerName'"
+    Write-Warn "Web UI did not respond in time. Open $UiUrl in your browser, or check 'docker logs $ContainerName'"
     return
 }
 
 # Edge by name, not the default browser: Browser serial needs Web Serial,
-# which Edge and Chrome have and Firefox does not. Edge ships with Windows.
+# which not every browser (or every version of one) has. Edge ships with
+# Windows and is what the guide was verified with.
 Write-Ok "Web UI is up; opening $UiUrl in Microsoft Edge"
 try {
     Start-Process 'msedge' $UiUrl
 } catch {
-    Write-Warn "Could not start Microsoft Edge. Open $UiUrl in Edge or Chrome (Firefox cannot open the receiver)"
+    Write-Warn "Could not start Microsoft Edge. Open $UiUrl in a browser that supports Web Serial (Edge, Chrome, recent Firefox)"
 }

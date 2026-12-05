@@ -118,9 +118,9 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
 
 !!! warning "注意"
 
-    MRTKLIB Console は、必ず **Microsoft Edge** または **Google Chrome** で開いてください。
+    MRTKLIB Console は、Web Serial に対応した Web ブラウザ（[Web ブラウザ](20-install-windows.md#sec-win-browser)）で開いてください。
     また、アドレスは `http://localhost:8080` のまま使用してください。
-    別のブラウザや別のアドレスでは、受信機を接続する機能（Browser serial）を利用できません。
+    Web Serial に対応していないブラウザや、別のアドレスでは、受信機を接続する機能（Browser serial）を利用できません。
 
 以上にて、MRTKLIB と Web UI の起動が完了しました。
 

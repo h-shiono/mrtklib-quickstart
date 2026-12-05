@@ -19,7 +19,7 @@ set "LIB=%~dp0lib"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%LIB%\start-browser.ps1" || goto :error
 
 echo.
-echo Done. If the browser did not open, open the address shown above in Edge or Chrome.
+echo Done. If the browser did not open, open the address shown above in your browser.
 pause
 exit /b 0
 

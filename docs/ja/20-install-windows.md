@@ -32,9 +32,9 @@ wsl --install --no-distribution
 !!! note "ノート"
 
     `--no-distribution` は、WSL 本体だけをインストールし、Ubuntu などの Linux ディストリビューションをインストールしないオプションです。
-    Docker Desktop は専用のディストリビューション（`docker-desktop`）を自分で用意するため、本ガイドの手順ではこれで足ります。
+    Docker Desktop は専用のディストリビューション（`docker-desktop`）を自分で用意するため、本ガイドの手順では Linux ディストリビューションのインストールは不要です。
 
-    Ubuntu が必要になるのは、「[usbipd-win で受信機をコンテナに渡す（Windows）](40-usbipd-windows.md)」の方法を使う場合だけです。
+    「[usbipd-win で受信機をコンテナに渡す（Windows）](40-usbipd-windows.md)」の方法を使う場合、Ubuntu のインストールが必要になります。
 
 以上にて、WSL のインストールは完了です。
 
@@ -72,7 +72,7 @@ Desktop にショートカットを作成する場合は `Add shortcut to deskto
 
 ### Docker Desktop の初回起動 {#sec-win-docker-desktop-first-run}
 
-再起動後、Docker Desktop を起動します。
+再起動後、デスクトップに作成されたショートカット等から Docker Desktop を起動します。
 
 初回起動時にサービス利用規約の同意を求められるので、内容を確認して「Accept」をクリックします。
 
@@ -85,38 +85,24 @@ Docker Desktop が起動すると、`Welcome to Docker` 画面が表示されま
 
 ### Docker Desktop の動作確認 {#sec-win-docker-backend}
 
-PowerShell で以下のコマンドを実行します。
-
-```powershell
-wsl -l -v
-```
-
-#### 設定の確認 {#sec-win-docker-backend-verify}
-
-以下のように、`docker-desktop` が `VERSION` `2` で表示されていれば、正しくインストールされています。
-
-```powershell
-  NAME              STATE           VERSION
-* docker-desktop    Running         2
-```
-
-!!! note "ノート"
-
-    `docker-desktop` が表示されない場合は、Docker Desktop が起動しているかを確認してください。
-    起動していても表示されない場合は、Docker Desktop の `Settings` > `General` で `Use the WSL 2 based engine` にチェックが入っているかを確認します。
+タスクバーの `^` から隠れているインジケーターを表示し、🐳のアイコンにカーソルを重ねます。
+`Docker Desktop Running` と表示されれば、Docker Desktop は正常に起動しています。
 
 以上にて、Docker Desktop のインストールは完了です。
 
 ## Web ブラウザ {#sec-win-browser}
 
 本ガイドでは、Web ブラウザが受信機の USB シリアルポートを開きます（Web Serial）。
-この機能に対応している **Microsoft Edge** または **Google Chrome** を使用してください。
+Web Serial に対応した Web ブラウザを使用してください。
 
-Microsoft Edge は Windows に標準でインストールされているため、追加のインストールは不要です。
+- **Microsoft Edge** — Windows に標準でインストールされているため、追加のインストールは不要です。本ガイドの手順は Microsoft Edge で確認しています。
+- **Google Chrome**
+- **Firefox** — 2026年5月以降のバージョンで Web Serial に対応しています。
 
-!!! warning "注意"
+!!! note "ノート"
 
-    Firefox は Web Serial に対応していないため、受信機を接続できません。
+    起動スクリプト（`start.bat`）は、MRTKLIB Console を Microsoft Edge で開きます。
+    他のブラウザを使う場合は、そのブラウザで `http://localhost:8080` を開いてください。
 
 ## 次のステップ
 

@@ -28,7 +28,7 @@
 
 `Streams` の Input で `Browser serial` を選択できない（無効になっている）場合。
 
-- **Microsoft Edge または Google Chrome で開いているか** — Firefox など、Web Serial に対応していないブラウザでは選択できません。
+- **Web Serial に対応したブラウザで開いているか** — Microsoft Edge、Google Chrome、または 2026年5月以降のバージョンの Firefox を使用してください（[Web ブラウザ](20-install-windows.md#sec-win-browser)）。
 - **アドレスが `http://localhost:8080` になっているか** — Web Serial は `localhost` または `https` のページでのみ動作します。`http://192.168.x.x:8080` のように IP アドレスで開いていると選択できません。
 
 ## 受信機からメッセージが届かない {#sec-troubleshooting-no-messages}
@@ -307,6 +307,6 @@ Windows のスタートメニューから `Docker Desktop` を検索し、右ク
 
 ![](../assets/img/windows/docker-run-as-admin.png)
 
-管理者権限で起動し直した場合、Docker Desktop の設定はユーザごとに保存されるため、**[Docker Desktop のバックエンド設定](20-install-windows.md#sec-win-docker-backend)** をあらためて確認してください。
+管理者権限で起動し直した場合、Docker Desktop の設定はユーザごとに保存されるため、**[Docker Desktop のバックエンド設定](40-usbipd-windows.md#sec-usbipd-install-backend)** をあらためて確認してください。
 
 <!-- TODO: macOS / Linux 固有の症状（ドライバ、/dev パス、権限）を小節として追加。 -->

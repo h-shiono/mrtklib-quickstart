@@ -28,7 +28,7 @@ When `start.bat` shows `No receiver COM port found`, or the receiver is not list
 
 When `Browser serial` cannot be selected (is disabled) as the Input in `Streams`.
 
-- **Is the page open in Microsoft Edge or Google Chrome?** — It cannot be selected in a browser without Web Serial, such as Firefox.
+- **Is the page open in a browser that supports Web Serial?** — Use Microsoft Edge, Google Chrome, or a Firefox version released since May 2026 ([Web browser](20-install-windows.md#sec-win-browser)).
 - **Is the address `http://localhost:8080`?** — Web Serial works only on pages at `localhost` or on `https`. It cannot be selected when the page is opened by IP address, such as `http://192.168.x.x:8080`.
 
 ## No messages arrive from the receiver {#sec-troubleshooting-no-messages}
@@ -307,6 +307,6 @@ Search for `Docker Desktop` in the Windows Start menu, right-click it, and click
 
 ![](../assets/img/windows/docker-run-as-admin.png)
 
-If you relaunched it as administrator, note that Docker Desktop settings are saved per user, so go through **[Configure the Docker Desktop backend](20-install-windows.md#sec-win-docker-backend)** again.
+If you relaunched it as administrator, note that Docker Desktop settings are saved per user, so go through **[Configure the Docker Desktop backend](40-usbipd-windows.md#sec-usbipd-install-backend)** again.
 
 <!-- TODO: Add macOS / Linux specific symptoms (driver, /dev path, permissions) as subsections. -->

@@ -32,9 +32,9 @@ When the installation completes, restart the computer.
 !!! note "Note"
 
     `--no-distribution` installs WSL itself without a Linux distribution such as Ubuntu.
-    Docker Desktop provides its own distribution (`docker-desktop`), so this is enough for the steps in this guide.
+    Docker Desktop provides its own distribution (`docker-desktop`), so the steps in this guide do not need a Linux distribution installed.
 
-    You need Ubuntu only if you use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md).
+    If you use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md), you need to install Ubuntu.
 
 This completes the installation of WSL.
 
@@ -72,7 +72,7 @@ When the installation completes, the following screen is displayed; click `Close
 
 ### Launch Docker Desktop for the first time {#sec-win-docker-desktop-first-run}
 
-After restarting, launch Docker Desktop.
+After restarting, launch Docker Desktop, for example from the shortcut created on the desktop.
 
 On first launch, you are asked to agree to the subscription service agreement; review the content and click "Accept".
 
@@ -85,38 +85,24 @@ Here, click `Skip` to skip it.
 
 ### Check that Docker Desktop works {#sec-win-docker-backend}
 
-Run the following command in PowerShell.
-
-```powershell
-wsl -l -v
-```
-
-#### Verify the settings {#sec-win-docker-backend-verify}
-
-If `docker-desktop` is shown with `VERSION` `2`, as below, the installation is correct.
-
-```powershell
-  NAME              STATE           VERSION
-* docker-desktop    Running         2
-```
-
-!!! note "Note"
-
-    If `docker-desktop` is not shown, check that Docker Desktop is running.
-    If it is running and still not shown, check that `Use the WSL 2 based engine` is ticked under `Settings` > `General` in Docker Desktop.
+Click the `^` on the taskbar to show the hidden icons, and hover over the 🐳 icon.
+If it shows `Docker Desktop Running`, Docker Desktop has started correctly.
 
 This completes the installation of Docker Desktop.
 
 ## Web browser {#sec-win-browser}
 
 In this guide, the web browser opens the receiver's USB serial port (Web Serial).
-Use **Microsoft Edge** or **Google Chrome**, which support it.
+Use a web browser that supports Web Serial.
 
-Microsoft Edge comes with Windows, so there is nothing more to install.
+- **Microsoft Edge** — comes with Windows, so there is nothing more to install. The steps in this guide were verified with Microsoft Edge.
+- **Google Chrome**
+- **Firefox** — supports Web Serial in versions released since May 2026.
 
-!!! warning "Caution"
+!!! note "Note"
 
-    Firefox does not support Web Serial, so it cannot connect to the receiver.
+    The startup script (`start.bat`) opens the MRTKLIB Console in Microsoft Edge.
+    To use another browser, open `http://localhost:8080` in that browser.
 
 ## Next steps
 
