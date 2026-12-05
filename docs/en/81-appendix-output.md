@@ -58,11 +58,11 @@ If you want to configure multiple outputs, click the `+` on the right side of `O
 | [Serial (USB)](#sec-output-serial) | Stream in real time to an external device | Windows / Linux only | Required (manual) |
 | [NTRIP / TCP Client](#sec-output-client) | Send to an external server | Windows / macOS / Linux | None |
 
-!!! danger "Important"
+!!! note "Note"
 
     This chapter covers output of the **positioning result (solution)**.
-    The current `mrtklib-docker-ui` cannot save the raw data (SBF) arriving from the receiver as-is in parallel with real-time positioning.
-    Support for saving raw data is being considered for the near future.
+    To save the raw data (SBF) arriving from the receiver, add a `File` output to the stream in `Streams`.
+    See [Streams](https://h-shiono.github.io/mrtklib-docker-ui/screens/streams/) in the mrtklib-docker-ui documentation for details.
 
 ## Selecting the output method {#sec-output-type}
 
@@ -185,6 +185,11 @@ If you want to restrict it to the same PC only, rewrite the publish setting in `
 
 Stream the positioning solution to an external device via a USB serial converter or similar.
 
+!!! warning "Caution"
+
+    The steps in this section assume **the usbipd-win method** ([Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md)).
+    With the standard steps (`start.bat`, Browser serial) no serial device is passed into the container, so this is not available.
+
 !!! warning "Warning"
 
     Serial output is available **only on Windows (via WSL) and Linux**.
@@ -196,7 +201,7 @@ Stream the positioning solution to an external device via a USB serial converter
     Because the target devices vary widely, this is **outside the scope of automatic configuration**.
     The steps below are manual.
     Also, the device passed to the container can only be specified at startup.
-    **Be sure to connect the output device before running `start.bat`**.
+    **Be sure to connect the output device before running `start-usbipd.bat`**.
     If you connect it after the container has started, it will not be recognized.
 
 ### Attaching the output device {#sec-output-serial-attach}
@@ -227,7 +232,7 @@ Use the name you confirmed here in the next step and in the UI configuration.
 
 ### Adding the device to the container {#sec-output-serial-device}
 
-`start.bat` passes only the single port carrying the receiver's SBF to the container.
+`start-usbipd.bat` passes only the single port carrying the receiver's SBF to the container.
 To pass the output device as well, edit the following line in `scripts\windows\lib\run-container.ps1`.
 
 ```powershell
@@ -237,11 +242,11 @@ $deviceArgs = @('--device', "${sbfDevice}:${ContainerDevice}",
 
 Replace `/dev/ttyUSB0` with the name you confirmed in the previous step.
 
-After editing, run `stop.bat`, then run `start.bat` again. The container is recreated, and the added device is passed through.
+After editing, run `stop.bat`, then run `start-usbipd.bat` again. The container is recreated, and the added device is passed through.
 
 !!! note "Note"
 
-    If the output device is a CDC-ACM device such as an Arduino (one that appears as `/dev/ttyACM*`), the SBF port detection process in `start.bat` reads from that port for about 3 seconds at startup.
+    If the output device is a CDC-ACM device such as an Arduino (one that appears as `/dev/ttyACM*`), the SBF port detection process in `start-usbipd.bat` reads from that port for about 3 seconds at startup.
     Be careful with devices that have side effects when read from.
 
 ### UI configuration {#sec-output-serial-config}

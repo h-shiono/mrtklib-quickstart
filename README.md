@@ -70,6 +70,12 @@ Run the script for your OS. See the docs for detailed steps.
 | macOS | [`scripts/macos/start.command`](scripts/macos/start.command) | [macOS guide](docs/en/31-run-macos.md) |
 | Linux | (coming soon) | — |
 
+On Windows, `start.bat` starts the container and opens the UI in Microsoft Edge;
+the browser then opens the receiver's COM port (Web Serial), so nothing beyond
+Docker Desktop is installed. For long unattended sessions,
+[`start-usbipd.bat`](scripts/windows/start-usbipd.bat) passes the receiver into
+the container instead ([guide](docs/en/40-usbipd-windows.md)).
+
 ### 2. Learner — "I want to understand how it works"
 
 📖 **[Documentation site](https://h-shiono.github.io/mrtklib-quickstart/)**

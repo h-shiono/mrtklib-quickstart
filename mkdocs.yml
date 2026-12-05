@@ -112,6 +112,7 @@ nav:
       - en/30-run-windows.md
       - en/31-run-macos.md
       - en/32-run-linux.md
+      - en/40-usbipd-windows.md
       - en/50-using-ui.md
       - en/60-stop-windows.md
       - en/80-appendix-receiver-setup.md
@@ -127,6 +128,7 @@ nav:
       - ja/30-run-windows.md
       - ja/31-run-macos.md
       - ja/32-run-linux.md
+      - ja/40-usbipd-windows.md
       - ja/50-using-ui.md
       - ja/60-stop-windows.md
       - ja/80-appendix-receiver-setup.md

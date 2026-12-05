@@ -3,7 +3,7 @@
 #
 #  Role:
 #   1. Check the few things this path needs: the docker CLI, a reachable
-#      daemon, and a free port for the UI.
+#      daemon, and free ports.
 #   2. docker run the container. No device is passed in: the UI reads the
 #      receiver through the browser's Web Serial ("Browser serial" in the UI),
 #      so the receiver's COM ports stay with Windows.
@@ -61,20 +61,24 @@ try {
         }
     }
 
-    # Only the UI port is published on this path.
+    # Both published ports must be free, or docker run fails outright.
     if (Test-Command 'Get-NetTCPConnection') {
         $ours = ''
         if ($dockerUp) {
             $ours = (docker ps -q --filter "name=^$ContainerName$" 2>$null | Out-String).Trim()
         }
-        $listener = Get-NetTCPConnection -LocalPort $HostPort -State Listen -ErrorAction SilentlyContinue
-        if (-not $listener) {
-            Write-Ok "Port $HostPort is free"
+        $busy = @()
+        foreach ($port in @($HostPort, $OutPort)) {
+            $listener = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
+            if ($listener) { $busy += $port }
+        }
+        if ($busy.Count -eq 0) {
+            Write-Ok "Ports $HostPort, $OutPort are free"
         } elseif ($ours) {
-            Write-Warn "Port $HostPort in use, but an existing '$ContainerName' container will be removed at startup"
+            Write-Warn "Port(s) $($busy -join ', ') in use, but an existing '$ContainerName' container will be removed at startup"
         } else {
-            Add-Problem "Port $HostPort already in use" `
-                        "Free the port, or change `$HostPort in lib\common.ps1: see docs 90-troubleshooting"
+            Add-Problem "Port(s) $($busy -join ', ') already in use" `
+                        "Free the port, or change `$HostPort / `$OutPort in lib\common.ps1: see docs 90-troubleshooting"
         }
     }
 
@@ -121,10 +125,13 @@ New-Item -ItemType Directory -Force -Path $Workspace, $DataDir | Out-Null
 
 # The UI is published on this computer only (127.0.0.1). Web Serial needs the
 # page on localhost anyway, and the UI has no login unless a token is set.
+# $OutPort is the solution's TCP output (docs 81-appendix-output), published
+# as the usbipd path publishes it, so that appendix holds for both.
 Write-Step "docker run ($Image)"
 $runArgs = @(
     'run', '-d', '--name', $ContainerName,
     '-p', "127.0.0.1:${HostPort}:${ContainerPort}",
+    '-p', "${OutPort}:${OutPort}",
     '-v', "${Workspace}:/workspace:rw",
     '-v', "${DataDir}:/data:ro",
     $Image

@@ -1,73 +1,170 @@
 # Using the UI
 
-<!-- Reading the convergence curve (OS-independent, the educational core). -->
+<!-- Connecting the receiver through the browser, configuring it, and running
+     real-time PPP (the educational core). Written for the default path;
+     40-usbipd-windows lists what differs when the receiver is passed into
+     the container. -->
+
+In this chapter you connect and configure the receiver from the web browser, and run real-time PPP positioning.
+The flow is as follows.
+
+```mermaid
+flowchart LR
+  rcv(mosaic-G5) -- "USB (SBF)" --> browser["Web browser<br/>(Browser serial)"]
+  browser --> streams["Streams<br/>TCP Server :9000"]
+  streams --> rt["Real-time<br/>Rover: TCP Client"]
+```
+
+1. In `Streams`, the data from the receiver port that the web browser opened is received and served over TCP.
+2. In `Real-time`, that data is the rover input for PPP positioning.
+
+!!! danger "Important"
+
+    The connection to the receiver lasts **only while the tab showing the MRTKLIB Console is open**.
+    Closing or reloading the tab disconnects the receiver, and positioning stops.
+    Keep the tab open while positioning.
+
+    To keep positioning after the tab is closed, use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md).
+
+## Connecting and configuring the receiver {#sec-connect-receiver}
+
+### Creating a stream {#sec-connect-receiver-stream}
+
+Open `Streams` from the top of the screen, and click `Add Stream` to add a stream.
+
+Set the following values on the stream you added.
+
+<figure class="md-table-figure" markdown id="tbl-setup-stream">
+<figcaption>Stream settings</figcaption>
+
+| Item | Value |
+| --- | --- |
+| Input Type | Browser serial |
+| Input baud rate | `115200` |
+| Output Type | TCP Server |
+| Output Path | `:9000` |
+
+</figure>
+
+<!-- TODO(screenshot): the stream settings in Streams (Browser serial / TCP Server :9000). -->
+
+!!! note "Note"
+
+    If you cannot select `Browser serial`, see [Browser serial cannot be selected](90-troubleshooting.md#sec-troubleshooting-browser-serial-disabled).
+
+### Choosing the receiver's port {#sec-connect-receiver-port}
+
+When you start the stream, the web browser shows a dialog for choosing a serial port.
+
+Select a port labeled `Septentrio USB Device` from the list, and click **Connect**.
+
+<!-- TODO(screenshot): Edge's serial port chooser. -->
+
+!!! note "Note"
+
+    The receiver appears as two COM ports (for example `COM4` and `COM5`).
+    The receiver configuration in the next step sets the receiver **to output SBF on the port you connected to**, so you can choose either.
+
+    This guide was verified on one of the two ports.
+    If it does not work, stop the stream and choose the other port.
+
+### Configuring the receiver {#sec-connect-receiver-config}
+
+With the stream still running, open the `Receiver` tab.
+The receiver model (`mosaic-G5`) and its current settings are read, and the name of the port you are connected to (`USB1` or `USB2`) is shown.
+
+1. Select `MADOCA-PPP (QZSS L6E)` from `Preset`.
+2. With `Load into`, load it into a free stream (for example `Stream 1`).
+3. Click `Apply`. The commands to be sent are shown; check them and send.
+4. Click `Save to boot` to save the settings in the receiver.
+
+<!-- TODO(screenshot): the Receiver tab (after choosing the preset) and the Apply confirmation. -->
+
+!!! note "Note"
+
+    - The `MADOCA-PPP (QZSS L6E)` preset sets up tracking of the QZSS L6 signal and output of the messages MADOCA-PPP needs (observations, navigation data, the L6E corrections and the L6D wide-area ionospheric corrections).
+    - After `Save to boot`, the settings survive a power cycle of the receiver. **From the second time on, you can skip this section.**
+    - To learn what the settings are in detail, see [Appendix: Receiver Setup](80-appendix-receiver-setup.md).
+
+### Checking reception {#sec-connect-receiver-verify}
+
+Open the `Messages` tab and confirm that messages from the receiver (`MeasEpoch`, `QZSRawL6E` and so on) are arriving.
+
+<!-- TODO(screenshot): the Messages tab. -->
+
+If no messages arrive, see [No messages arrive from the receiver](90-troubleshooting.md#sec-troubleshooting-no-messages).
 
 ## Running real-time PPP positioning {#sec-run-ppp}
 
 ### Loading the configuration file {#sec-run-ppp-load-preset}
 
-Click the bookmark icon to open Preset.
+Open `Real-time` from the top of the screen, and open `Presets`.
 
-Load the preset labeled `QZSS MADOCA (BUILT-IN)`.
-You'll be asked `Load preset will overwrite current settings. Continue?`, so click `Load` to load it.
+Load the preset labeled `QZSS MADOCA (PPP-Kinematic)` (the one marked `Built-in`).
 
-![](../assets/img/mrtklib-preset.png)
+<!-- TODO(screenshot): Presets in Real-time. -->
 
-When loading succeeds, `"QZSS MADOCA (PPP-Kinematic)" loaded` is displayed.
+!!! note "Note"
+
+    A preset sets the positioning mode and the kind of corrections, but it does not change the input streams, which you set next.
 
 ### Configuring the rover {#sec-run-ppp-configure-rover}
 
-In `Input Streams` > `Rover`, set the following values.
+In `Rover` under `I/O Streams`, set the following values.
 
 <figure class="md-table-figure" markdown id="tbl-setup-rover">
 <figcaption>Rover settings</figcaption>
 
 | Item | Value |
 | --- | --- |
-| Type | Serial |
-| Path | `ttyACM0` |
+| Type | TCP Client |
+| Path | `localhost:9000` |
 | Format | Septentrio SBF |
 
 </figure>
 
-![](../assets/img/mrtklib-rover-setup.png)
+<!-- TODO(screenshot): the Rover settings in Real-time (TCP Client / localhost:9000). -->
 
 !!! note "Note"
 
-    `Path` is always `ttyACM0`. No matter which of the receiver's virtual COM ports the SBF data comes from, the startup script passes it through so it appears as `/dev/ttyACM0` inside the container, so you don't need to change it depending on your environment.
-    The leading `/dev/` is not needed.
+    The port number in `Path` (`9000`) must match the TCP Server port you set in [Creating a stream](#sec-connect-receiver-stream).
+    The corrections arrive in the same SBF stream as the observations, so there is no `Correction` input to set.
 
 ### Starting positioning {#sec-run-ppp-start}
 
 Click `Start` to begin positioning.
 On the first run, it takes a little time before positioning starts because navigation data must be acquired.
 
-![](../assets/img/mrtklib-madoca-ppp.png)
+At the bottom of the screen, confirm that the input is *receiving*.
+The number of satellites rises, and the solution type moves from `Single` to `PPP` (a float solution) and then `Fix`.
+
+<!-- TODO(screenshot): Real-time while positioning. -->
 
 Thanks to wide-area ionospheric correction, you can get a FIX solution within a few minutes under good conditions.
+Where the sky is obstructed, the solution may stay float and not reach FIX.
 
 ### Switching charts {#sec-run-ppp-chart}
 
 In `Chart`, you can show or hide `2D` / `Map` / `Sky/SNR` / `Time series` by clicking each of them.
 
-![](../assets/img/mrtklib-madoca-ppp-chart.png)
-
 ### Checking the positioning parameters {#sec-run-ppp-processing-config}
 
-Click each item under `Processing Configuration` to check the details of the positioning parameters.
+Open each item of the configuration to check the details of the positioning parameters.
 
-![](../assets/img/mrtklib-madoca-ppp-positioning-mode.png)
+!!! note "Note"
+
+    The settings cannot be changed while positioning runs (they are read-only).
+    To change a setting, stop positioning with `Stop` first.
 
 ## This completes the MADOCA-PPP experience 🎉
 
-When you're finished, follow [Shutdown (Windows)](60-stop-windows.md) to stop the container and detach the USB.
+When you're finished, follow [Shutdown (Windows)](60-stop-windows.md) to stop the container.
 
 !!! tip "Tip"
 
-    If you are running this tutorial within Japan, you can also try CLAS (PPP-RTK) positioning by loading the preset labeled `QZSS CLAS (BUILT-IN)`.
+    If you are running this tutorial within Japan, you can also try CLAS (PPP-RTK) positioning.
+    Just switch the receiver preset to `CLAS PPP-RTK (QZSS L6D)` and the `Real-time` preset to `QZSS CLAS (PPP-RTK)`.
     Try it and see how it differs from MADOCA-PPP.
-
-    ![](../assets/img/mrtklib-clas.png)
 
 For services other than MADOCA-PPP and CLAS, such as Galileo HAS, see [Other open correction services](11-other-services.md).
 
@@ -80,10 +177,10 @@ If you want to learn more, refer to the following links.
         - 🇬🇧: [mosaic-go G5 P6 GNSS module receiver evaluation kit](https://shop.septentrio.com/en/shop/mosaic-go-g5-p6-gnss-module-receiver-evaluation-kit)
 - MRTKLIB:
     - [MRTKLIB](https://github.com/h-shiono/MRTKLIB)
-    - [mrtklib-docker-ui](https://github.com/h-shiono/mrtklib-docker-ui)
+    - [mrtklib-docker-ui](https://github.com/h-shiono/mrtklib-docker-ui) ([documentation](https://h-shiono.github.io/mrtklib-docker-ui/))
     - [mrtklib-quickstart](https://github.com/h-shiono/mrtklib-quickstart)
     - [Zenn (hato.GNSS)](https://zenn.dev/hatognss) (technical articles by the MRTKLIB maintainer)
 
-## If it doesn't work
+## If something goes wrong
 
 - [Troubleshooting](90-troubleshooting.md)

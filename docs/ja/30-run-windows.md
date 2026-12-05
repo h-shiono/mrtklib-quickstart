@@ -1,6 +1,7 @@
 # 起動（Windows）
 
-<!-- Windows: how to run start.bat, getting past SmartScreen. -->
+<!-- Windows: how to run start.bat, getting past SmartScreen. The default path:
+     the container only; the receiver is opened later from the browser. -->
 
 ## mrtklib-quickstart のダウンロード {#sec-win-quickstart-download}
 
@@ -25,12 +26,17 @@
 1. **受信機とアンテナを接続**
 2. **受信機を USB 接続**
 3. **Docker Desktop の起動**
-    - ログインユーザと管理者ユーザが異なる場合 → [Docker Desktop を管理者権限で起動する](90-troubleshooting.md#sec-troubleshooting-docker-admin)
 
 !!! note "ノート"
 
     Docker Desktop が起動しているかを確認するには、タスクバーの `^` から隠れているインジケーターを表示します。
     🐳のアイコンにカーソルを重ね、`Docker Desktop Running` と表示されれば Docker Desktop は起動中です。
+
+!!! note "ノート"
+
+    受信機を USB 接続すると、Windows は受信機を 2 つの COM ポートとして認識します。
+    デバイス マネージャーの「ポート (COM と LPT)」に、`Septentrio USB Device - CDC Abstract Control Model (ACM)` が 2 つ表示されていれば、認識できています。
+    ドライバのインストールは不要です。
 
 ### バッチファイルの実行 {#sec-win-mrtklib-run-batch}
 
@@ -46,17 +52,13 @@
 
 !!! note "ノート"
 
-    バッチファイルは次の処理を行います。
+    バッチファイルは次の処理を行います。管理者権限は必要ありません。
 
-    1. **前提条件の確認**: MRTKLIB とその Web UI を動かすための前提条件が揃っているかを確認します。
-    2. **受信機の設定**: mosaic-G5 に QZS L6 信号受信および、Raw データ出力の設定を行います。
-    3. **USB のアタッチ**: Docker コンテナで USB 機器を使用するには、usbipd を使って Windows から WSL2 へUSBをアタッチし、さらにそれをDockerコンテナへデバイスマウント（パススルー）する必要があります。
-    4. **Docker コンテナの起動**: `mrtklib-docker-ui` を Docker Hub から取得、起動します。
-    5. **Web ブラウザの起動**: Web ブラウザを起動し、MRTKLIB Console を表示します。
+    1. **前提条件の確認**: Docker Desktop が起動しているか、使用するポートが空いているかを確認します。
+    2. **Docker コンテナの起動**: `mrtklib-docker-ui` を Docker Hub から取得、起動します。
+    3. **Web ブラウザの起動**: Microsoft Edge を起動し、MRTKLIB Console を表示します。
 
-実行後、再度同じセキュリティの警告が表示されますので、再び「実行」をクリックします。
-
-続いて画面に「このアプリがデバイスに変更を加えることを許可しますか？」と表示されるので、「はい」を選択します。
+    受信機の接続と設定は、このあと Web ブラウザ上で行います（[UI の使い方](50-using-ui.md)）。
 
 ### 前提条件の確認 {#sec-win-mrtklib-run-prereq-check}
 
@@ -64,97 +66,61 @@
 
 ```powershell
 ==> Starting prerequisite checks
-[OK] Administrator privileges
-[OK] WSL2 distribution: Ubuntu
 [OK] Docker Desktop is running
-[OK] Docker Desktop is using the WSL2 backend
-[OK] usbipd-win 5.3.0
-[OK] mosaic-G5 found at BusId 1-4
 [OK] Ports 8080, 2101 are free
+[OK] Receiver COM port(s): COM4, COM5
 [OK] Prerequisite checks passed
 ```
+
+COM ポートの番号（`COM4`, `COM5`）は環境によって異なります。
 
 !!! note "ノート"
 
     `[OK]` にならなかった項目がある場合は、次のように**不足しているものがまとめて**表示され、処理は中断されます。
     表示された `Next step` に従って対処し、`start.bat` を実行し直してください。
 
-    ![](../assets/img/windows/exec-batch-fail.png)
-
     ```powershell
-    [ERROR] Prerequisite checks failed (2 problem(s))
+    [ERROR] Prerequisite checks failed (1 problem(s))
       1. Cannot reach the Docker daemon
          Next step: Start Docker Desktop and wait for 'Docker Desktop running'. ...
-      2. mosaic-G5 (VID_152A&PID_8231) is not connected
-         Next step: Connect the receiver by USB and confirm its driver (RxTools) ...
     ```
-
-### 受信機の設定 {#sec-win-mrtklib-run-receiver}
-
-`[OK]` が表示されていることを確認します。
-
-```powershell
-==> Configuring the receiver over COM
-[OK] Using receiver COM port COM9
-[OK]   setSignalTracking,+QZSL6
-[OK]   setSatelliteTracking,all
-[OK]   setSBFOutput,Stream1,USB1,Support,sec1
-[OK]   setDataInOut,USB1, ,+SBF
-[OK]   exeCopyConfigFile,Current,Boot
-[OK] Receiver configured and saved to boot configuration
-```
-
-### USB のアタッチ {#sec-win-mrtklib-run-usb-attach}
-
-`[OK]` が表示されていることを確認します。
-
-```powershell
-==> Attaching the USB device (mosaic-G5) to WSL
-[OK] Found mosaic-G5 at BusId 1-4
-==> Binding BusId 1-4 (usbipd bind)
-usbipd: info: Device with busid '1-4' was already shared.
-==> Attaching BusId 1-4 to WSL (usbipd attach --wsl)
-usbipd: info: Using WSL distribution 'Ubuntu' to attach; the device will be available in all WSL 2 distributions.
-usbipd: info: Detected networking mode 'nat'.
-usbipd: info: Using IP address 172.24.80.1 to reach the host.
-[OK] mosaic-G5 attached to WSL (BusId 1-4); both COM ports are now available in WSL
-```
-
-### Docker コンテナの起動 {#sec-win-mrtklib-run-container}
-
-`[OK]` が表示されていることを確認します。
-
-```powershell
-==> Starting the mrtklib-docker-ui container
-==> Detecting the SBF serial port in WSL
-  /dev/ttyACM0: 4096 bytes, SBF sync '$@' x24
-  /dev/ttyACM1: 0 bytes, SBF sync '$@' x0
-[OK] SBF stream detected on /dev/ttyACM0
-[OK] Passing device: /dev/ttyACM0 -> /dev/ttyACM0 (as seen in the container)
-```
 
 !!! note "ノート"
 
-    受信機は2つの仮想 COM ポートを持ち、SBF が出ている方は環境によって `ttyACM0` にも `ttyACM1` にもなります。
-    バッチファイルは検出した方のポートだけを、**コンテナ内では必ず `/dev/ttyACM0`** として渡します。
-    そのため、後ほど UI で設定するパスは常に `ttyACM0` です。
+    受信機が見つからない場合は、エラーではなく次の警告が表示され、処理はそのまま続きます。
+    受信機の接続を確認してください（[受信機（COM ポート）が見つからない](90-troubleshooting.md#sec-troubleshooting-com-not-found)）。
+
+    ```powershell
+    [!!] No receiver COM port found. Connect the receiver by USB; ...
+    ```
+
+### Docker コンテナの起動 {#sec-win-mrtklib-run-container}
+
+初回は `mrtklib-docker-ui` のイメージをダウンロードするため、数分かかります。
+
+```powershell
+==> Starting the mrtklib-docker-ui container
+==> docker run (hatognss/mrtklib-docker-ui:0.5.0)
+```
 
 ### Web ブラウザの起動 {#sec-win-mrtklib-run-browser}
 
 `[OK]` が表示されていることを確認します。
 
 ```powershell
-==> docker run (hatognss/mrtklib-docker-ui:0.3.0-alpha)
 ==> Waiting for the web UI at http://localhost:8080
-[OK] Web UI is up; opening http://localhost:8080
+[OK] Web UI is up; opening http://localhost:8080 in Microsoft Edge
 ```
 
-![](../assets/img/windows/exec-batch.png)
-**start.bat 実行画面**
+`[OK] Web UI is up; ...` が表示された後、Microsoft Edge が起動して MRTKLIB Console の画面が表示されます。
 
-`[OK] Web UI is up; opening http://localhost:8080` が表示された後、Web ブラウザが起動して MRTKLIB Console の画面が表示されます。
+<!-- TODO(screenshot): start.bat の実行画面と、v0.5.0 の MRTKLIB Console 初期画面。 -->
 
-![](../assets/img/mrtklib-console.png)
+!!! warning "注意"
+
+    MRTKLIB Console は、必ず **Microsoft Edge** または **Google Chrome** で開いてください。
+    また、アドレスは `http://localhost:8080` のまま使用してください。
+    別のブラウザや別のアドレスでは、受信機を接続する機能（Browser serial）を利用できません。
 
 以上にて、MRTKLIB と Web UI の起動が完了しました。
 

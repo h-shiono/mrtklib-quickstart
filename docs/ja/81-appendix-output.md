@@ -58,11 +58,11 @@ MRTKLIB の測位結果は様々な形で外部出力し、利活用すること
 | [Serial（USB）](#sec-output-serial) | 外部機器へリアルタイムに流し込む | Windows / Linux のみ | 必要（手動） |
 | [NTRIP / TCP Client](#sec-output-client) | 外部サーバへ送信する | Windows / macOS / Linux | 不要 |
 
-!!! danger "重要"
+!!! note "ノート"
 
     ここで扱うのは**測位結果（解）**の出力です。
-    現在の `mrtklib-docker-ui` ではリアルタイム測位と並行して受信機から届く Raw データ（SBF）をそのまま保存することができません。
-    近日中に Raw データ保存にも対応できるように検討中です。
+    受信機から届く Raw データ（SBF）を保存したい場合は、`Streams` のストリームに `File` の Output を追加してください。
+    詳細は mrtklib-docker-ui のドキュメント「[Streams](https://h-shiono.github.io/mrtklib-docker-ui/screens/streams/)」を参照してください。
 
 ## 出力方法の選択 {#sec-output-type}
 
@@ -185,6 +185,11 @@ MRTKLIB の TCP Server は、パスに何を書いても常にすべてのイン
 
 USB シリアル変換器などを介して、外部機器へ測位結果を流し込みます。
 
+!!! warning "注意"
+
+    本節の手順は、**usbipd-win を使う方法**（[usbipd-win で受信機をコンテナに渡す（Windows）](40-usbipd-windows.md)）が前提です。
+    標準の手順（`start.bat`、Browser serial）では、コンテナにシリアルデバイスを渡していないため利用できません。
+
 !!! warning "警告"
 
     Serial 出力は **Windows（WSL 経由）と Linux でのみ**利用できます。
@@ -196,7 +201,7 @@ USB シリアル変換器などを介して、外部機器へ測位結果を流�
     出力先となる機器は多岐にわたるため、**自動設定の対象外**です。
     以下の手順は手作業になります。
     また、コンテナへ渡すデバイスは起動時にしか指定できません。
-    **必ず `start.bat` を実行する前に**出力先の機器を接続してください。
+    **必ず `start-usbipd.bat` を実行する前に**出力先の機器を接続してください。
     コンテナの起動後に接続しても認識されません。
 
 ### 出力先デバイスの接続 {#sec-output-serial-attach}
@@ -227,7 +232,7 @@ FTDI や CP210x、CH340 といった一般的な USB シリアル変換器は `/
 
 ### コンテナへのデバイスの追加 {#sec-output-serial-device}
 
-`start.bat` がコンテナへ渡すのは、受信機の SBF が流れているポート 1 本だけです。
+`start-usbipd.bat` がコンテナへ渡すのは、受信機の SBF が流れているポート 1 本だけです。
 出力先の機器を渡すには、`scripts\windows\lib\run-container.ps1` の次の行を書き換えます。
 
 ```powershell
@@ -237,11 +242,11 @@ $deviceArgs = @('--device', "${sbfDevice}:${ContainerDevice}",
 
 `/dev/ttyUSB0` は前の手順で確認した名前に読み替えてください。
 
-書き換えたら、`stop.bat` を実行してから `start.bat` を実行し直します。コンテナが作り直され、追加したデバイスが渡されます。
+書き換えたら、`stop.bat` を実行してから `start-usbipd.bat` を実行し直します。コンテナが作り直され、追加したデバイスが渡されます。
 
 !!! note "ノート"
 
-    出力先が Arduino のような CDC-ACM 機器（`/dev/ttyACM*` として現れるもの）の場合、`start.bat` の SBF ポート検出処理が起動時に約 3 秒間そのポートを読みにいきます。
+    出力先が Arduino のような CDC-ACM 機器（`/dev/ttyACM*` として現れるもの）の場合、`start-usbipd.bat` の SBF ポート検出処理が起動時に約 3 秒間そのポートを読みにいきます。
     読み出しで副作用がある機器では注意してください。
 
 ### UI の設定 {#sec-output-serial-config}

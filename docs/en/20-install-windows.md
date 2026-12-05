@@ -1,10 +1,15 @@
 # Install (Windows)
 
-<!-- Installing Docker Desktop and prerequisites on Windows. -->
+<!-- Installing the prerequisites on Windows: WSL (no distribution) and Docker
+     Desktop. Nothing else is needed on the default (Browser serial) path;
+     Ubuntu, usbipd-win and RxTools belong to 40-usbipd-windows / 80-appendix. -->
 
-## WSL2 {#sec-win-wsl2}
+The steps in this guide need two things: **WSL** and **Docker Desktop**.
+You do not need to install a receiver driver or any Septentrio tools.
 
-Enable Windows Subsystem for Linux 2 (WSL2) and install the Ubuntu distribution.
+## WSL {#sec-win-wsl2}
+
+First install the Windows Subsystem for Linux (WSL), which Docker Desktop uses.
 
 ### Run PowerShell as administrator {#sec-win-wsl2-powershell}
 
@@ -14,34 +19,28 @@ Search for `PowerShell` from the Windows Start menu, right-click it, and click "
 
 When the screen displays "Do you want to allow this app to make changes to your device?", select "Yes".
 
-### Install WSL2 and Ubuntu {#sec-win-wsl2-install}
+### Install WSL {#sec-win-wsl2-install}
 
-Enter the following command to install WSL2 and the Ubuntu distribution.
+Enter the following command to install WSL.
 
 ```powershell
-wsl --install -d Ubuntu
+wsl --install --no-distribution
 ```
 
-When the installation finishes, restart the computer.
-
-After restarting, launch `Ubuntu` from the Start menu and complete the initial setup (setting a UNIX username and password). Ubuntu is now running as the default distribution.
+When the installation completes, restart the computer.
 
 !!! note "Note"
 
-    This guide uses usbipd-win to attach the receiver's USB to WSL.
-    Because `usbipd attach --wsl` requires an actual WSL2 distribution, Ubuntu must be installed separately from the Docker Desktop backend (`docker-desktop`) described later.
+    `--no-distribution` installs WSL itself without a Linux distribution such as Ubuntu.
+    Docker Desktop provides its own distribution (`docker-desktop`), so this is enough for the steps in this guide.
 
-You can confirm that Ubuntu is running on WSL2 with the following command. Check that `VERSION` is `2`.
+    You need Ubuntu only if you use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md).
 
-```powershell
-wsl -l -v
-```
-
-This completes the installation of WSL2 and Ubuntu.
+This completes the installation of WSL.
 
 ## Docker Desktop {#sec-win-docker-desktop}
 
-Install Docker Desktop and configure its backend.
+Install Docker Desktop.
 
 ### Download Docker Desktop {#sec-win-docker-desktop-download}
 
@@ -58,8 +57,14 @@ Run the downloaded `Docker Desktop Installer`.
 If needed, choose either `All-users installation` or `Per-user installation`.
 To create a shortcut on the desktop, check `Add shortcut to desktop`.
 
-If you choose `All-users installation`, you will be prompted for administrator privileges.
-When the screen displays "Do you want to allow this app to make changes to your device?", select "Yes".
+`Per-user installation` installs without administrator privileges.
+If you choose `All-users installation`, you will be prompted for administrator privileges; when the screen displays "Do you want to allow this app to make changes to your device?", select "Yes".
+
+!!! note "Note"
+
+    The steps in this guide were verified with `Per-user installation`.
+
+    If the installer stops with a message telling you to install WSL first, check that you have completed [Install WSL](#sec-win-wsl2-install) and restarted.
 
 When the installation completes, the following screen is displayed; click `Close and restart` to restart the PC.
 
@@ -68,11 +73,6 @@ When the installation completes, the following screen is displayed; click `Close
 ### Launch Docker Desktop for the first time {#sec-win-docker-desktop-first-run}
 
 After restarting, launch Docker Desktop.
-
-!!! danger "Important"
-
-    If the logged-in user and the administrator user are different, you must run Docker Desktop as administrator.
-    See [Run Docker Desktop as administrator](90-troubleshooting.md#sec-troubleshooting-docker-admin).
 
 On first launch, you are asked to agree to the subscription service agreement; review the content and click "Accept".
 
@@ -83,33 +83,7 @@ Here, click `Skip` to skip it.
 
 ![](../assets/img/windows/welcome-to-docker.png)
 
-### Configure the Docker Desktop backend {#sec-win-docker-backend}
-
-Configure Docker Desktop to use WSL2 as its backend.
-
-!!! danger "Important"
-
-    This guide attaches the receiver's USB to WSL2 with usbipd-win, and the container reads that device. If Docker Desktop is running on the Hyper-V backend, the container runs on a virtual machine separate from WSL2 and cannot see the device, so `docker run` will fail. **This setting is required.**
-
-#### Enable the WSL2 backend {#sec-win-docker-backend-engine}
-
-Launch Docker Desktop and open `Settings` from the gear icon in the upper right.
-Select `General` and check `Use the WSL 2 based engine`.
-
-![](../assets/img/windows/docker-desktop-wsl2-engine.png)
-
-If you changed the setting, click `Apply & restart` in the lower right to restart Docker Desktop.
-
-#### Enable WSL integration {#sec-win-docker-backend-integration}
-
-Next, open `Settings` > `Resources` > `WSL integration`.
-Confirm that `Enable integration with my default WSL distro` is enabled, and turn on `Ubuntu` in the list.
-
-![](../assets/img/windows/docker-desktop-wsl-integration.png)
-
-Click `Apply & restart` to restart Docker Desktop.
-
-#### Verify the configuration {#sec-win-docker-backend-verify}
+### Check that Docker Desktop works {#sec-win-docker-backend}
 
 Run the following command in PowerShell.
 
@@ -117,71 +91,32 @@ Run the following command in PowerShell.
 wsl -l -v
 ```
 
-If, as shown below, both `Ubuntu` and `docker-desktop` are listed with `VERSION` `2`, the configuration is correct.
+#### Verify the settings {#sec-win-docker-backend-verify}
+
+If `docker-desktop` is shown with `VERSION` `2`, as below, the installation is correct.
 
 ```powershell
   NAME              STATE           VERSION
-* Ubuntu            Running         2
-  docker-desktop    Running         2
+* docker-desktop    Running         2
 ```
 
 !!! note "Note"
 
-    If `docker-desktop` is not displayed, Docker Desktop is still running on the Hyper-V backend.
-    Recheck the `Use the WSL 2 based engine` setting.
+    If `docker-desktop` is not shown, check that Docker Desktop is running.
+    If it is running and still not shown, check that `Use the WSL 2 based engine` is ticked under `Settings` > `General` in Docker Desktop.
 
-This completes the installation and backend configuration of Docker Desktop.
+This completes the installation of Docker Desktop.
 
-## Install usbipd-win {#sec-win-usbipd-install}
+## Web browser {#sec-win-browser}
 
-Use the Windows Package Manager (winget) to install usbipd-win.
+In this guide, the web browser opens the receiver's USB serial port (Web Serial).
+Use **Microsoft Edge** or **Google Chrome**, which support it.
 
-```powershell
-winget install --interactive --exact dorssel.usbipd-win
-```
+Microsoft Edge comes with Windows, so there is nothing more to install.
 
-!!! note "Note"
+!!! warning "Caution"
 
-    If you omit `--interactive`, the computer may restart immediately.
-
-This completes the installation of usbipd-win.
-
-## RxTools {#sec-win-rxtools}
-
-### Download RxTools {#sec-win-rxtools-download}
-
-From [https://www.septentrio.com/en/products/gps-gnss-receiver-software/rxtools#resources](https://www.septentrio.com/en/products/gps-gnss-receiver-software/rxtools#resources), download `RxTools v26.1.0 Installer (Windows 64-bit)`.
-
-!!! note "Note"
-
-    When downloading, you must enter the following information:
-
-    Email address, name, country, affiliation, industry
-
-### Install RxTools {#sec-win-rxtools-install}
-
-Run the downloaded `RxTools v26.1.0 Installer (Windows 64-bit)` and follow the installer's prompts to proceed with the installation.
-
-On the "Select Components" screen, leave everything checked and click "Next".
-
-![](../assets/img/windows/rxtools-install-component.png)
-
-As you proceed, "Ready to Install" is displayed; click "Install".
-
-When the screen displays "Do you want to allow this app to make changes to your device?", select "Yes".
-
-As the installation proceeds, the following popup is displayed; click "OK".
-
-![](../assets/img/windows/rxtools-install-usb-driver.png)
-
-!!! note "Note"
-
-    In addition to the receiver configuration tool, the RxTools installer includes a USB Driver.
-    This driver lets the receiver be recognized as a USB serial device.
-
-    The driver is installed automatically when the receiver is connected over USB.
-
-This completes the installation of RxTools.
+    Firefox does not support Web Serial, so it cannot connect to the receiver.
 
 ## Next steps
 
