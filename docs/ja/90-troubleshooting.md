@@ -28,8 +28,8 @@
 
 `Streams` の Input で `Browser serial` を選択できない（無効になっている）場合。
 
-- **Web Serial に対応したブラウザで開いているか** — Microsoft Edge、Google Chrome、または 2026年5月以降のバージョンの Firefox を使用してください（[Web ブラウザ](20-install-windows.md#sec-win-browser)）。
-- **アドレスが `http://localhost:8080` になっているか** — Web Serial は `localhost` または `https` のページでのみ動作します。`http://192.168.x.x:8080` のように IP アドレスで開いていると選択できません。
+- **Web Serial API に対応したブラウザで開いているか** — Microsoft Edge、Google Chrome、または 2026年5月以降のバージョンの Firefox を使用してください（[Web ブラウザ](20-install-windows.md#sec-win-browser)）。
+- **アドレスが `http://localhost:8080` になっているか** — Web Serial API は `localhost` または `https` のページでのみ動作します。`http://192.168.x.x:8080` のように IP アドレスで開いていると選択できません。
 
 ## 受信機からメッセージが届かない {#sec-troubleshooting-no-messages}
 
@@ -41,7 +41,7 @@
 
 ## 測位中に受信機との接続が切れる {#sec-troubleshooting-stream-stops}
 
-- **タブを閉じた、または再読み込みした** — Browser serial による接続は、MRTKLIB Console のタブが開いている間だけ続きます。`Streams` でストリームを開始し直し、ポートを選び直してください。
+- **タブを閉じた、または再読み込みした** — Web ブラウザ経由（Web Serial API）の接続は、MRTKLIB Console のタブが開いている間だけ続きます。`Streams` でストリームを開始し直し、ポートを選び直してください。
 - **USB ケーブルが抜けた** — 接続し直してから、ストリームを開始し直します。
 - **PC がスリープした** — スリープから復帰したあとは、ストリームを開始し直してください。
 
@@ -51,9 +51,10 @@
 
 `docker run failed` や `docker command not found`、あるいは起動が進まない場合。
 
-- **Docker Desktop が起動しているか** — タスクバーの隠れているインジケーターで 🐳 にカーソルを重ね、`Docker Desktop running` を確認します。起動していなければ Docker Desktop を起動してから再実行してください。
+- **Docker Desktop が起動しているか** — タスクバーの隠れているインジケーターで 🐳 にカーソルを重ね、`Docker Desktop Running` を確認します。起動していなければ Docker Desktop を起動してから再実行してください。
     - ログインユーザと管理者ユーザが異なる場合 → [Docker Desktop を管理者権限で起動する](#sec-troubleshooting-docker-admin)
 - **`... workspace: Access is denied` や `... no such file or directory` と表示される** — Docker Desktop が WSL2 バックエンドで動作していない場合に多く発生します。[Docker Desktop が WSL2 バックエンドで動作していない](#sec-troubleshooting-backend) を参照してください。
+- **`==> docker run (...)` と表示されたまま先に進まない** — まず、Docker Desktop のフォルダ共有の確認（`Docker Desktop - Filesharing`）が他のウィンドウの後ろに表示されていないかを確認し、表示されていれば「Yes」をクリックします（[Docker コンテナの起動](30-run-windows.md#sec-win-mrtklib-run-container)）。確認の画面がないのに進まない場合は、WSL がインストールされていません。WSL がなくても Docker Desktop は `Docker Desktop Running` と表示されますが、コンテナは起動しません。`Ctrl` + `C` で中断し、[WSL のインストール](20-install-windows.md#sec-win-wsl2-install) と再起動を行ってから、[Docker Desktop の動作確認](20-install-windows.md#sec-win-docker-backend) をやり直してください。
 - **`docker command not found`** — Docker Desktop 自体が未インストールです。[インストール（Windows）](20-install-windows.md)をご参照ください。
 - **ポート 8080 / 2101 が使用中** — 既存コンテナや他アプリがこれらのポートを使っていると起動に失敗します。詳しくは [ポートが使用中で起動できない](#sec-troubleshooting-port-in-use) を参照してください。
 - **イメージの取得（pull）が遅い / 失敗する** — 初回はイメージのダウンロードに数分かかります。ネットワークを確認し、時間をおいて再実行してください。

@@ -97,11 +97,40 @@ The COM port numbers (`COM4`, `COM5`) depend on your environment.
 ### Starting the Docker container {#sec-win-mrtklib-run-container}
 
 The first run downloads the `mrtklib-docker-ui` image, which takes a few minutes.
+`==> Downloading the image ...` and the download progress are shown on the first run only.
 
 ```powershell
 ==> Starting the mrtklib-docker-ui container
+==> Downloading the image (hatognss/mrtklib-docker-ui:0.5.0); this takes a few minutes the first time
+0.5.0: Pulling from hatognss/mrtklib-docker-ui
+...
 ==> docker run (hatognss/mrtklib-docker-ui:0.5.0)
+    If this waits, answer the Docker Desktop dialogs asking to share a folder (they may be behind this window).
+    If there is none and it still waits after a minute, WSL is probably not installed: see docs 90-troubleshooting.
 ```
+
+On the first run, two kinds of confirmation are shown while the container starts.
+
+**Folder sharing (Docker Desktop)**
+
+You are asked whether to share `workspace` and `data`, which are inside the `mrtklib-quickstart-data` folder created next to the folder where you extracted `mrtklib-quickstart`.
+It is shown once per folder, **twice in total**; click "Yes" both times to allow it.
+
+![](../assets/img/windows/docker-filesharing.png)
+
+!!! warning "Caution"
+
+    The container does not start until you answer this confirmation.
+    If the run stays at `==> docker run (...)`, check whether the confirmation is hidden behind another window.
+
+**Network access (Windows Security)**
+
+If you are asked "Do you want to allow public and private networks to access this app?", click "Allow".
+
+!!! note "Note"
+
+    This confirmation appears because the container's port `2101` is published so that the solution can be output to other devices over TCP ([Appendix: Solution Output](81-appendix-output.md)).
+    If you do not allow it, using the MRTKLIB Console on this PC is not affected.
 
 ### Launching the web browser {#sec-win-mrtklib-run-browser}
 
@@ -112,15 +141,19 @@ Confirm that `[OK]` is displayed.
 [OK] Web UI is up; opening http://localhost:8080 in Microsoft Edge
 ```
 
+When the run completes, the Command Prompt window looks like this (an example of the first run).
+
+![](../assets/img/windows/start-batch.png)
+
 After `[OK] Web UI is up; ...` is displayed, Microsoft Edge launches and shows the MRTKLIB Console screen.
 
-<!-- TODO(screenshot): the start.bat console, and the v0.5.0 MRTKLIB Console start screen. -->
+![](../assets/img/mrtklib-console.png)
 
 !!! warning "Caution"
 
-    Open the MRTKLIB Console in a web browser that supports Web Serial ([Web browser](20-install-windows.md#sec-win-browser)).
+    Open the MRTKLIB Console in a web browser that supports Web Serial API ([Web browser](20-install-windows.md#sec-win-browser)).
     Also keep the address as `http://localhost:8080`.
-    With a browser that lacks Web Serial, or with another address, the feature that connects the receiver (Browser serial) is not available.
+    With a browser that lacks Web Serial API, or with another address, the feature that connects the receiver (called `Browser serial` in the UI) is not available.
 
 This completes starting MRTKLIB and the web UI.
 

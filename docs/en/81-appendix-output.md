@@ -188,7 +188,7 @@ Stream the positioning solution to an external device via a USB serial converter
 !!! warning "Caution"
 
     The steps in this section assume **the usbipd-win method** ([Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md)).
-    With the standard steps (`start.bat`, Browser serial) no serial device is passed into the container, so this is not available.
+    With the standard steps (`start.bat`) no serial device is passed into the container, so this is not available.
 
 !!! warning "Warning"
 

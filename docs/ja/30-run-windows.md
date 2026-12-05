@@ -30,7 +30,7 @@
 !!! note "ノート"
 
     Docker Desktop が起動しているかを確認するには、タスクバーの `^` から隠れているインジケーターを表示します。
-    🐳のアイコンにカーソルを重ね、`Docker Desktop Running` と表示されれば Docker Desktop は起動中です。
+    🐳 のアイコンにカーソルを重ね、`Docker Desktop Running` と表示されれば Docker Desktop は起動中です。
 
 !!! note "ノート"
 
@@ -97,11 +97,40 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
 ### Docker コンテナの起動 {#sec-win-mrtklib-run-container}
 
 初回は `mrtklib-docker-ui` のイメージをダウンロードするため、数分かかります。
+`==> Downloading the image ...` とダウンロードの進捗は、初回のみ表示されます。
 
 ```powershell
 ==> Starting the mrtklib-docker-ui container
+==> Downloading the image (hatognss/mrtklib-docker-ui:0.5.0); this takes a few minutes the first time
+0.5.0: Pulling from hatognss/mrtklib-docker-ui
+...
 ==> docker run (hatognss/mrtklib-docker-ui:0.5.0)
+    If this waits, answer the Docker Desktop dialogs asking to share a folder (they may be behind this window).
+    If there is none and it still waits after a minute, WSL is probably not installed: see docs 90-troubleshooting.
 ```
+
+初回は、コンテナの起動時に次の 2 種類の確認が表示されます。
+
+**フォルダの共有（Docker Desktop）**
+
+`mrtklib-quickstart` を展開したフォルダの隣に作られる `mrtklib-quickstart-data` フォルダ内の、`workspace` と `data` を共有してよいかを確認されます。
+フォルダごとに 1 回ずつ、**合計 2 回表示されます**ので、どちらも「Yes」をクリックして許可します。
+
+![](../assets/img/windows/docker-filesharing.png)
+
+!!! warning "注意"
+
+    この確認に答えるまで、コンテナの起動は先に進みません。
+    `==> docker run (...)` と表示されたまま止まっている場合は、確認の画面が他のウィンドウの後ろに隠れていないかを確認してください。
+
+**ネットワークへのアクセス（Windows セキュリティ）**
+
+「パブリック ネットワークとプライベート ネットワークにこのアプリへのアクセスを許可しますか？」と表示された場合は、「許可」をクリックします。
+
+!!! note "ノート"
+
+    この確認は、測位結果を他の機器へ TCP で出力する（[付録：測位結果の出力設定](81-appendix-output.md)）ために、コンテナのポート `2101` を公開していることによるものです。
+    許可しなかった場合でも、この PC 上での MRTKLIB Console の利用には影響しません。
 
 ### Web ブラウザの起動 {#sec-win-mrtklib-run-browser}
 
@@ -112,15 +141,24 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
 [OK] Web UI is up; opening http://localhost:8080 in Microsoft Edge
 ```
 
+Windows セキュリティ
+パブリックネットワークとプライベートネットワークにこのアプリへのアクセスを許可しますか？
+
+「許可」
+
+実行が完了すると、コマンド プロンプトの画面は次のようになります（初回の例）。
+
+![](../assets/img/windows/start-batch.png)
+
 `[OK] Web UI is up; ...` が表示された後、Microsoft Edge が起動して MRTKLIB Console の画面が表示されます。
 
-<!-- TODO(screenshot): start.bat の実行画面と、v0.5.0 の MRTKLIB Console 初期画面。 -->
+![](../assets/img/mrtklib-console.png)
 
 !!! warning "注意"
 
-    MRTKLIB Console は、Web Serial に対応した Web ブラウザ（[Web ブラウザ](20-install-windows.md#sec-win-browser)）で開いてください。
+    MRTKLIB Console は、Web Serial API に対応した Web ブラウザ（[Web ブラウザ](20-install-windows.md#sec-win-browser)）で開いてください。
     また、アドレスは `http://localhost:8080` のまま使用してください。
-    Web Serial に対応していないブラウザや、別のアドレスでは、受信機を接続する機能（Browser serial）を利用できません。
+    Web Serial API に対応していないブラウザや、別のアドレスでは、受信機を接続する機能（UI 上の名称は `Browser serial`）を利用できません。
 
 以上にて、MRTKLIB と Web UI の起動が完了しました。
 

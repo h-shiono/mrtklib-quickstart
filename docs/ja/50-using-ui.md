@@ -5,12 +5,14 @@
      40-usbipd-windows lists what differs when the receiver is passed into
      the container. -->
 
+## 処理の流れ {#sec-flow}
+
 本章では、Web ブラウザから受信機を接続・設定し、Real-time PPP 測位を実行します。
 流れは次のとおりです。
 
 ```mermaid
 flowchart LR
-  rcv(mosaic-G5) -- "USB (SBF)" --> browser["Web ブラウザ<br/>(Browser serial)"]
+  rcv(mosaic-G5) -- "USB (SBF)" --> browser["Web ブラウザ<br/>(Web Serial API)"]
   browser --> streams["Streams<br/>TCP Server :9000"]
   streams --> rt["Real-time<br/>Rover: TCP Client"]
 ```
@@ -30,23 +32,21 @@ flowchart LR
 
 ### ストリームの作成 {#sec-connect-receiver-stream}
 
-画面上部から `Streams` を開き、`Add Stream` をクリックしてストリームを追加します。
-
-追加したストリームに、次の値を設定します。
+画面上部から `Streams` を開き、`Stream 1` に、次の値を設定します。
 
 <figure class="md-table-figure" markdown id="tbl-setup-stream">
-<figcaption>ストリームの設定</figcaption>
+<figcaption>`Stream 1`の設定</figcaption>
 
 | 項目 | 設定値 |
 | --- | --- |
 | Input の Type | Browser serial |
 | Input のボーレート | `115200` |
-| Output の Type | TCP Server |
-| Output の Path | `:9000` |
+| Outputs の Type | TCP Server |
+| Outputs の Path | `:9000` |
 
 </figure>
 
-<!-- TODO(screenshot): Streams のストリーム設定（Browser serial / TCP Server :9000）。 -->
+![](../assets/img/mrtklib-streams.png)
 
 !!! note "ノート"
 
@@ -54,11 +54,12 @@ flowchart LR
 
 ### 受信機のポートの選択 {#sec-connect-receiver-port}
 
-ストリームを開始すると、Web ブラウザがシリアル ポートを選択するダイアログを表示します。
+`Start All` をクリックして、ストリームを開始します。
+Web ブラウザが、シリアル ポートを選択するダイアログを表示します。
 
 一覧から `Septentrio USB Device` と書かれたポートを選択し、「**接続**」をクリックします。
 
-<!-- TODO(screenshot): Edge のシリアルポート選択ダイアログ。 -->
+![](../assets/img/mrtklib-streams-web-serial-api.png)
 
 !!! note "ノート"
 
@@ -74,7 +75,7 @@ flowchart LR
 受信機の機種（`mosaic-G5`）と現在の設定が読み込まれ、接続しているポート名（`USB1` または `USB2`）が表示されます。
 
 1. `Preset` から `MADOCA-PPP (QZSS L6E)` を選択します。
-2. `Load into` で、空いているストリーム（例: `Stream 1`）へ読み込みます。
+2. `Load into` で、読み込み先とする受信機の SBF 出力ストリーム（例: `Stream 3`）を選択します。
 3. `Apply` をクリックします。送信するコマンドが表示されるので、確認して送信します。
 4. `Save to boot` をクリックし、設定を受信機に保存します。
 
@@ -82,6 +83,7 @@ flowchart LR
 
 !!! note "ノート"
 
+    - `Load into` で選択する `Stream` は、**受信機が持つ SBF 出力の番号**です。[ストリームの作成](#sec-connect-receiver-stream) で設定した MRTKLIB Console の `Stream 1` とは別のものです。他の用途で使用していない番号を選択してください。
     - `MADOCA-PPP (QZSS L6E)` のプリセットは、QZSS L6 信号の追尾と、MADOCA-PPP に必要なメッセージ（観測量、航法データ、L6E の補正情報、L6D の広域電離圏補正）の出力を設定します。
     - `Save to boot` を行うと、受信機の電源を入れ直しても設定が残ります。**2 回目以降は、本節の手順を省略できます。**
     - 設定の内容を詳しく知りたい方は、「[付録：受信機の手動設定](80-appendix-receiver-setup.md)」を参照してください。

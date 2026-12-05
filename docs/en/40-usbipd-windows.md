@@ -5,7 +5,7 @@
      browser tab. This was the only path before mrtklib-docker-ui 0.5.0; the
      sections below were moved here from 20-install / 30-run / 60-stop. -->
 
-In the standard steps of this guide, the web browser opens the receiver's port (Browser serial).
+In the standard steps of this guide, the web browser opens the receiver's port with the Web Serial API (called `Browser serial` in the UI).
 That needs little preparation, but **closing the MRTKLIB Console tab disconnects the receiver**.
 
 This chapter explains how to attach the receiver to WSL with usbipd-win and pass it straight into the container.
@@ -14,7 +14,7 @@ The container itself reads the receiver, so positioning and data recording conti
 <figure class="md-table-figure" markdown id="tbl-usbipd-compare">
 <figcaption>The two ways to connect, compared</figcaption>
 
-| | Standard (Browser serial) | usbipd-win |
+| | Standard (Web Serial API) | usbipd-win |
 | --- | --- | --- |
 | Suited to | A first try, a short session | Long positioning sessions, data recording |
 | When the tab is closed | The receiver is disconnected | Positioning continues |
@@ -247,7 +247,7 @@ To detach only, by hand, run `scripts\windows\detach.bat`.
 !!! warning "Caution"
 
     While the receiver is attached to WSL, Windows cannot see its COM ports.
-    Before going back to the standard steps (`start.bat`, Browser serial), run `stop.bat` or `detach.bat` first.
+    Before going back to the standard steps (`start.bat`), run `stop.bat` or `detach.bat` first.
 
 ## If something goes wrong
 

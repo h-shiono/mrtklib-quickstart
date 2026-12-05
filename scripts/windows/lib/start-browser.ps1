@@ -142,12 +142,15 @@ if (-not (docker images -q $Image | Out-String).Trim()) {
     }
 }
 
-# Without WSL, Docker Desktop reports itself running and `docker info` succeeds,
-# yet docker run hangs forever after creating the container (seen with the
-# Microsoft Store install on a clean PC). Nothing here can detect that
-# beforehand, so say what a long wait means.
+# docker run can wait here, silently, for two different reasons, so name both.
+#  - The first run asks, once per mounted folder, whether Docker Desktop may
+#    share it; docker run waits until each dialog is answered.
+#  - Without WSL, Docker Desktop reports itself running and `docker info`
+#    succeeds, yet docker run hangs forever after creating the container (seen
+#    with the Microsoft Store install on a clean PC).
 Write-Step "docker run ($Image)"
-Write-Host "    If this does not finish within a minute, WSL is probably not installed: press Ctrl+C and see docs 90-troubleshooting." -ForegroundColor DarkGray
+Write-Host "    If this waits, answer the Docker Desktop dialogs asking to share a folder (they may be behind this window)." -ForegroundColor DarkGray
+Write-Host "    If there is none and it still waits after a minute, WSL is probably not installed: see docs 90-troubleshooting." -ForegroundColor DarkGray
 $runArgs = @(
     'run', '-d', '--name', $ContainerName,
     '-p', "127.0.0.1:${HostPort}:${ContainerPort}",

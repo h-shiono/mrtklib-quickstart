@@ -25,10 +25,10 @@ web UI.
 **Software**
 
 - Windows 11 (macOS / Linux also supported)
-- Docker Desktop
+- Docker Desktop (on Windows, with WSL installed first)
 
-WSL2, usbipd-win and the receiver driver (RxTools) are installed as part of the
-guide — see the install chapter for your OS.
+On Windows nothing else is needed: no receiver driver, and no usbipd-win unless
+you choose that optional path — see the install chapter for your OS.
 
 ## How it works
 
@@ -71,7 +71,7 @@ Run the script for your OS. See the docs for detailed steps.
 | Linux | (coming soon) | — |
 
 On Windows, `start.bat` starts the container and opens the UI in Microsoft Edge;
-the browser then opens the receiver's COM port (Web Serial), so nothing beyond
+the browser then opens the receiver's COM port (Web Serial API), so nothing beyond
 Docker Desktop is installed. For long unattended sessions,
 [`start-usbipd.bat`](scripts/windows/start-usbipd.bat) passes the receiver into
 the container instead ([guide](docs/en/40-usbipd-windows.md)).

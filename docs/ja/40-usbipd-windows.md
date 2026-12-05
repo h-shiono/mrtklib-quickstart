@@ -5,7 +5,7 @@
      browser tab. This was the only path before mrtklib-docker-ui 0.5.0; the
      sections below were moved here from 20-install / 30-run / 60-stop. -->
 
-本ガイドの標準の手順では、Web ブラウザが受信機のポートを開きます（Browser serial）。
+本ガイドの標準の手順では、Web ブラウザが Web Serial API を使って受信機のポートを開きます（UI 上の名称は `Browser serial`）。
 この方法は準備が少なくて済む一方、**MRTKLIB Console のタブを閉じると受信機との接続が切れます**。
 
 本章では、usbipd-win を使って受信機を WSL へアタッチし、コンテナへ直接渡す方法を説明します。
@@ -14,7 +14,7 @@
 <figure class="md-table-figure" markdown id="tbl-usbipd-compare">
 <figcaption>2 つの接続方法の比較</figcaption>
 
-| | 標準（Browser serial） | usbipd-win |
+| | 標準（Web Serial API） | usbipd-win |
 | --- | --- | --- |
 | 向いている用途 | まず試す、短時間の体験 | 長時間の測位、データの記録 |
 | タブを閉じたとき | 受信機との接続が切れる | 測位は続く |
@@ -245,7 +245,7 @@ usbipd: info: Using IP address 172.24.80.1 to reach the host.
 !!! warning "注意"
 
     受信機を WSL にアタッチしている間、Windows からは受信機の COM ポートが見えません。
-    標準の手順（`start.bat`、Browser serial）に戻るときは、先に `stop.bat` または `detach.bat` を実行してください。
+    標準の手順（`start.bat`）に戻るときは、先に `stop.bat` または `detach.bat` を実行してください。
 
 ## うまくいかない場合
 

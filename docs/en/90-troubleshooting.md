@@ -28,8 +28,8 @@ When `start.bat` shows `No receiver COM port found`, or the receiver is not list
 
 When `Browser serial` cannot be selected (is disabled) as the Input in `Streams`.
 
-- **Is the page open in a browser that supports Web Serial?** — Use Microsoft Edge, Google Chrome, or a Firefox version released since May 2026 ([Web browser](20-install-windows.md#sec-win-browser)).
-- **Is the address `http://localhost:8080`?** — Web Serial works only on pages at `localhost` or on `https`. It cannot be selected when the page is opened by IP address, such as `http://192.168.x.x:8080`.
+- **Is the page open in a browser that supports Web Serial API?** — Use Microsoft Edge, Google Chrome, or a Firefox version released since May 2026 ([Web browser](20-install-windows.md#sec-win-browser)).
+- **Is the address `http://localhost:8080`?** — Web Serial API works only on pages at `localhost` or on `https`. It cannot be selected when the page is opened by IP address, such as `http://192.168.x.x:8080`.
 
 ## No messages arrive from the receiver {#sec-troubleshooting-no-messages}
 
@@ -41,7 +41,7 @@ When the stream started but the `Messages` tab stays empty.
 
 ## The receiver disconnects while positioning {#sec-troubleshooting-stream-stops}
 
-- **The tab was closed or reloaded** — A Browser serial connection lasts only while the MRTKLIB Console tab is open. Start the stream again in `Streams` and choose the port again.
+- **The tab was closed or reloaded** — A connection through the web browser (Web Serial API) lasts only while the MRTKLIB Console tab is open. Start the stream again in `Streams` and choose the port again.
 - **The USB cable came out** — Reconnect it, then start the stream again.
 - **The PC went to sleep** — After waking it, start the stream again.
 
@@ -51,9 +51,10 @@ To keep positioning after the tab is closed, use the method in [Passing the rece
 
 If you see `docker run failed` or `docker command not found`, or startup does not proceed.
 
-- **Is Docker Desktop running?** — Hover over the 🐳 icon in the taskbar's hidden icons and confirm `Docker Desktop running`. If it is not running, start Docker Desktop and try again.
+- **Is Docker Desktop running?** — Hover over the 🐳 icon in the taskbar's hidden icons and confirm `Docker Desktop Running`. If it is not running, start Docker Desktop and try again.
     - If the logged-in user and the administrator user are different → [Run Docker Desktop as administrator](#sec-troubleshooting-docker-admin)
 - **You see `... workspace: Access is denied` or `... no such file or directory`** — This often happens when Docker Desktop is not running on the WSL2 backend. See [Docker Desktop is not running on the WSL2 backend](#sec-troubleshooting-backend).
+- **It stays at `==> docker run (...)` and goes no further** — First check whether Docker Desktop's folder sharing confirmation (`Docker Desktop - Filesharing`) is open behind another window, and click "Yes" if it is ([Starting the Docker container](30-run-windows.md#sec-win-mrtklib-run-container)). If there is no confirmation and it still goes no further, WSL is not installed. Without WSL, Docker Desktop still shows `Docker Desktop Running`, but no container starts. Interrupt with `Ctrl` + `C`, complete [Install WSL](20-install-windows.md#sec-win-wsl2-install) and restart, then redo [Check that Docker Desktop works](20-install-windows.md#sec-win-docker-backend).
 - **`docker command not found`** — Docker Desktop itself is not installed. See [Install (Windows)](20-install-windows.md).
 - **Port 8080 / 2101 is in use** — If an existing container or another application is using these ports, startup fails. See [Cannot start because a port is in use](#sec-troubleshooting-port-in-use) for details.
 - **Pulling the image is slow / fails** — The first run takes a few minutes to download the image. Check your network connection and try again after a while.

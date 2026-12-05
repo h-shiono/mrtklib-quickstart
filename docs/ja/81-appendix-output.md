@@ -188,7 +188,7 @@ USB シリアル変換器などを介して、外部機器へ測位結果を流�
 !!! warning "注意"
 
     本節の手順は、**usbipd-win を使う方法**（[usbipd-win で受信機をコンテナに渡す（Windows）](40-usbipd-windows.md)）が前提です。
-    標準の手順（`start.bat`、Browser serial）では、コンテナにシリアルデバイスを渡していないため利用できません。
+    標準の手順（`start.bat`）では、コンテナにシリアルデバイスを渡していないため利用できません。
 
 !!! warning "警告"
 

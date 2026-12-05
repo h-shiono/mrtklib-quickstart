@@ -5,12 +5,14 @@
      40-usbipd-windows lists what differs when the receiver is passed into
      the container. -->
 
+## Flow {#sec-flow}
+
 In this chapter you connect and configure the receiver from the web browser, and run real-time PPP positioning.
 The flow is as follows.
 
 ```mermaid
 flowchart LR
-  rcv(mosaic-G5) -- "USB (SBF)" --> browser["Web browser<br/>(Browser serial)"]
+  rcv(mosaic-G5) -- "USB (SBF)" --> browser["Web browser<br/>(Web Serial API)"]
   browser --> streams["Streams<br/>TCP Server :9000"]
   streams --> rt["Real-time<br/>Rover: TCP Client"]
 ```
@@ -30,23 +32,21 @@ flowchart LR
 
 ### Creating a stream {#sec-connect-receiver-stream}
 
-Open `Streams` from the top of the screen, and click `Add Stream` to add a stream.
-
-Set the following values on the stream you added.
+Open `Streams` from the top of the screen, and set the following values on `Stream 1`.
 
 <figure class="md-table-figure" markdown id="tbl-setup-stream">
-<figcaption>Stream settings</figcaption>
+<figcaption>Settings of `Stream 1`</figcaption>
 
 | Item | Value |
 | --- | --- |
 | Input Type | Browser serial |
 | Input baud rate | `115200` |
-| Output Type | TCP Server |
-| Output Path | `:9000` |
+| Outputs Type | TCP Server |
+| Outputs Path | `:9000` |
 
 </figure>
 
-<!-- TODO(screenshot): the stream settings in Streams (Browser serial / TCP Server :9000). -->
+![](../assets/img/mrtklib-streams.png)
 
 !!! note "Note"
 
@@ -54,11 +54,12 @@ Set the following values on the stream you added.
 
 ### Choosing the receiver's port {#sec-connect-receiver-port}
 
-When you start the stream, the web browser shows a dialog for choosing a serial port.
+Click `Start All` to start the stream.
+The web browser shows a dialog for choosing a serial port.
 
-Select a port labeled `Septentrio USB Device` from the list, and click **Connect**.
+Select a port labeled `Septentrio USB Device` from the list, and click **Connect** (「接続」 in the screenshot below).
 
-<!-- TODO(screenshot): Edge's serial port chooser. -->
+![](../assets/img/mrtklib-streams-web-serial-api.png)
 
 !!! note "Note"
 
@@ -74,7 +75,7 @@ With the stream still running, open the `Receiver` tab.
 The receiver model (`mosaic-G5`) and its current settings are read, and the name of the port you are connected to (`USB1` or `USB2`) is shown.
 
 1. Select `MADOCA-PPP (QZSS L6E)` from `Preset`.
-2. With `Load into`, load it into a free stream (for example `Stream 1`).
+2. With `Load into`, select the receiver's SBF output stream to load it into (for example `Stream 3`).
 3. Click `Apply`. The commands to be sent are shown; check them and send.
 4. Click `Save to boot` to save the settings in the receiver.
 
@@ -82,6 +83,7 @@ The receiver model (`mosaic-G5`) and its current settings are read, and the name
 
 !!! note "Note"
 
+    - The `Stream` you select with `Load into` is **the number of an SBF output of the receiver**. It is not the MRTKLIB Console's `Stream 1` that you set up in [Creating a stream](#sec-connect-receiver-stream). Select a number that is not in use for anything else.
     - The `MADOCA-PPP (QZSS L6E)` preset sets up tracking of the QZSS L6 signal and output of the messages MADOCA-PPP needs (observations, navigation data, the L6E corrections and the L6D wide-area ionospheric corrections).
     - After `Save to boot`, the settings survive a power cycle of the receiver. **From the second time on, you can skip this section.**
     - To learn what the settings are in detail, see [Appendix: Receiver Setup](80-appendix-receiver-setup.md).
