@@ -80,6 +80,25 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
+/* ---- Top page ------------------------------------------------------------ */
+.md-typeset .lead {
+  font-size: 0.9rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset img.hero {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.4rem;
+  margin-block: 1.2em;
+}
+
+/* The OS buttons in a language card: compact, and wrapping on a phone. */
+.md-typeset .grid.cards .md-button {
+  margin: 0.2em 0.2em 0.2em 0;
+  padding: 0.35em 0.9em;
+  font-size: 0.7rem;
+}
+
 /* ---- Language link in the header ----------------------------------------- */
 /* overrides/partials/alternate.html puts the other language's name next to
    the translate icon. .md-icon sizes its box for a lone icon, so lay the two
