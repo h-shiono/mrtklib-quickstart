@@ -2,8 +2,9 @@
 #  common.ps1  -  shared constants / utilities / idempotent prerequisite checks
 #
 #  Provides the values and helper functions meant to be dot-sourced from the
-#  other ps1 files, and doubles as the standalone prerequisite check (the first
-#  step of start.bat).
+#  other ps1 files, and doubles as the standalone prerequisite check of the
+#  usbipd path (the first step of start-usbipd.bat). The default path,
+#  start.bat, needs far less and checks it in start-browser.ps1.
 #
 #  Design principles:
 #   - Idempotent: repeated runs do not accumulate side effects
@@ -26,6 +27,8 @@ $ReceiverIdPattern = "VID_${ReceiverVendorId}&PID_${ReceiverProductId}"
 # Container name and the host ports it publishes. Changing a port here is all
 # it takes; the prerequisite check and run-container.ps1 both read these.
 $ContainerName = 'mrtklib-web-ui'
+# One image for both launchers (start.bat and start-usbipd.bat).
+$Image         = 'hatognss/mrtklib-docker-ui:0.5.0'   # alt: ghcr.io/h-shiono/mrtklib-docker-ui:0.5.0
 $HostPort      = 8080   # web UI (MRTKLIB Console)
 $OutPort       = 2101   # TCP/IP output of the solution
 
@@ -39,7 +42,7 @@ function Write-Warn  { param([string]$Msg) Write-Host "[!!] $Msg" -ForegroundCol
 # own error record -- the exception message again, the maintainer's script path,
 # the offending line with a squiggly underline, CategoryInfo and
 # FullyQualifiedErrorId -- directly under the message a participant is meant to
-# read, where it looks like a second, worse failure. `exit 1` gives start.bat
+# read, where it looks like a second, worse failure. `exit 1` gives the calling .bat
 # the same non-zero exit code with none of that. Note that this exits the whole
 # script, so it must stay a last resort, never a recoverable error.
 function Fail-With-Hint {
@@ -104,7 +107,7 @@ function Get-WslDistro {
 #
 # `usbipd attach` returns as soon as the usbip connection is up -- the WSL
 # kernel then still has to enumerate the device and bind cdc_acm, which is not
-# instant (measured ~0.5 s on the reference machine). start.bat runs each step
+# instant (measured ~0.5 s on the reference machine). start-usbipd.bat runs each step
 # as its own powershell process, and a warm process start is faster than that,
 # so run-container.ps1 could glob /dev/ttyACM* before the nodes existed and
 # fail with "No /dev/ttyACM* found" on an attach that had in fact succeeded.
@@ -144,7 +147,7 @@ if ($MyInvocation.InvocationName -ne '.') {
     try {
 
         # --- 1. Administrator privileges ------------------------------------
-        # usbipd bind requires it. start.bat self-elevates, so this only trips
+        # usbipd bind requires it. start-usbipd.bat self-elevates, so this only trips
         # when common.ps1 is invoked directly.
         $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
         $isAdmin  = ([Security.Principal.WindowsPrincipal]$identity).IsInRole(
@@ -153,7 +156,7 @@ if ($MyInvocation.InvocationName -ne '.') {
             Write-Ok "Administrator privileges"
         } else {
             Add-Problem "Not running as administrator" `
-                        "Run scripts\windows\start.bat (it elevates via UAC) instead of this script"
+                        "Run scripts\windows\start-usbipd.bat (it elevates via UAC) instead of this script"
         }
 
         # --- 2/3. WSL2 and a real distribution ------------------------------
@@ -165,7 +168,7 @@ if ($MyInvocation.InvocationName -ne '.') {
             # Covers both shapes: wsl.exe missing, and wsl.exe present but with
             # no distribution registered (it then prints an error, not a table).
             Add-Problem "WSL is not available, or no distribution is registered" `
-                        "Install WSL2 and Ubuntu: see docs 20-install-windows (WSL2)"
+                        "Install WSL2 and Ubuntu: see docs 40-usbipd-windows"
         } else {
             $real = @($distros | Where-Object { $_.Name -notlike 'docker-desktop*' -and $_.Version -eq 2 })
             $default = $distros | Where-Object { $_.IsDefault } | Select-Object -First 1
@@ -218,7 +221,7 @@ if ($MyInvocation.InvocationName -ne '.') {
         $usbipdOk = $false
         if (-not (Test-Command 'usbipd')) {
             Add-Problem "usbipd not found" `
-                        "Install usbipd-win: see docs 20-install-windows (usbipd-win)"
+                        "Install usbipd-win: see docs 40-usbipd-windows"
         } else {
             # `usbipd --version` reports a git-describe string, e.g.
             # "5.3.0-54+Branch.master.Sha.aa3db8b8...aa3db8b8..." -- long enough
@@ -257,7 +260,7 @@ if ($MyInvocation.InvocationName -ne '.') {
                 $found = @($state.Devices | Where-Object { $_.InstanceId -match $ReceiverIdPattern -and $_.BusId })
                 if ($found.Count -eq 0) {
                     Add-Problem "mosaic-G5 (VID_${ReceiverVendorId}&PID_${ReceiverProductId}) is not connected" `
-                                "Connect the receiver by USB and confirm its driver (RxTools) is installed: see docs 90-troubleshooting"
+                                "Connect the receiver by USB and check Device Manager for its two COM ports: see docs 90-troubleshooting"
                 } else {
                     Write-Ok "mosaic-G5 found at BusId $($found[0].BusId)"
                 }

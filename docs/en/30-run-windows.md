@@ -1,6 +1,7 @@
 # Run (Windows)
 
-<!-- Windows: how to run start.bat, getting past SmartScreen. -->
+<!-- Windows: how to run start.bat, getting past SmartScreen. The default path:
+     the container only; the receiver is opened later from the browser. -->
 
 ## Downloading mrtklib-quickstart {#sec-win-quickstart-download}
 
@@ -25,12 +26,17 @@ Before running, be sure to check the following.
 1. **Connect the receiver and antenna**
 2. **Connect the receiver via USB**
 3. **Start Docker Desktop**
-    - If the logged-in user and the administrator user are different → [Run Docker Desktop as administrator](90-troubleshooting.md#sec-troubleshooting-docker-admin)
 
 !!! note "Note"
 
     To check whether Docker Desktop is running, click the `^` on the taskbar to show the hidden icons.
     Hover over the 🐳 icon; if it shows `Docker Desktop Running`, Docker Desktop is running.
+
+!!! note "Note"
+
+    When the receiver is connected by USB, Windows recognizes it as two COM ports.
+    If Device Manager shows two entries named `Septentrio USB Device - CDC Abstract Control Model (ACM)` under "Ports (COM & LPT)", the receiver is recognized.
+    No driver installation is needed.
 
 ### Running the batch file {#sec-win-mrtklib-run-batch}
 
@@ -46,17 +52,13 @@ An **Open File - Security Warning** dialog appears, asking **The publisher could
 
 !!! note "Note"
 
-    The batch file performs the following steps.
+    The batch file performs the following steps. It does not need administrator privileges.
 
-    1. **Check prerequisites**: Checks whether the prerequisites for running MRTKLIB and its web UI are in place.
-    2. **Configure the receiver**: Configures the mosaic-G5 to receive the QZS L6 signal and output raw measurements.
-    3. **Attach the USB**: To use the USB device in the Docker container, the USB must be attached from Windows to WSL2 using usbipd, and then device-mounted (passed through) into the Docker container.
-    4. **Start the Docker container**: Pulls `mrtklib-docker-ui` from Docker Hub and starts it.
-    5. **Launch the web browser**: Launches the web browser and displays the MRTKLIB Console.
+    1. **Check prerequisites**: Checks that Docker Desktop is running and that the ports it uses are free.
+    2. **Start the Docker container**: Pulls `mrtklib-docker-ui` from Docker Hub and starts it.
+    3. **Launch the web browser**: Launches Microsoft Edge and displays the MRTKLIB Console.
 
-After it runs, the same security warning appears again; click **Run** once more.
-
-The screen then shows **Do you want to allow this app to make changes to your device?**; select **Yes**.
+    You connect and configure the receiver afterwards, in the web browser ([Using the UI](50-using-ui.md)).
 
 ### Checking prerequisites {#sec-win-mrtklib-run-prereq-check}
 
@@ -64,97 +66,94 @@ Confirm that `[OK]` is displayed.
 
 ```powershell
 ==> Starting prerequisite checks
-[OK] Administrator privileges
-[OK] WSL2 distribution: Ubuntu
 [OK] Docker Desktop is running
-[OK] Docker Desktop is using the WSL2 backend
-[OK] usbipd-win 5.3.0
-[OK] mosaic-G5 found at BusId 1-4
 [OK] Ports 8080, 2101 are free
+[OK] Receiver COM port(s): COM4, COM5
 [OK] Prerequisite checks passed
 ```
 
+The COM port numbers (`COM4`, `COM5`) depend on your environment.
+
 !!! note "Note"
 
-    If any item does not show `[OK]`, the **missing items are listed together** as shown below, and processing is interrupted.
-    Follow the displayed `Next step` to resolve the issue, then run `start.bat` again.
-
-    ![](../assets/img/windows/exec-batch-fail.png)
+    If any item is not `[OK]`, **everything that is missing is listed together**, as below, and the run stops.
+    Follow the `Next step` shown, then run `start.bat` again.
 
     ```powershell
-    [ERROR] Prerequisite checks failed (2 problem(s))
+    [ERROR] Prerequisite checks failed (1 problem(s))
       1. Cannot reach the Docker daemon
          Next step: Start Docker Desktop and wait for 'Docker Desktop running'. ...
-      2. mosaic-G5 (VID_152A&PID_8231) is not connected
-         Next step: Connect the receiver by USB and confirm its driver (RxTools) ...
     ```
 
-### Configuring the receiver {#sec-win-mrtklib-run-receiver}
+!!! note "Note"
 
-Confirm that `[OK]` is displayed.
+    If the receiver is not found, the following warning is shown instead of an error, and the run continues.
+    Check the receiver's connection ([Receiver (COM port) not found](90-troubleshooting.md#sec-troubleshooting-com-not-found)).
 
-```powershell
-==> Configuring the receiver over COM
-[OK] Using receiver COM port COM9
-[OK]   setSignalTracking,+QZSL6
-[OK]   setSatelliteTracking,all
-[OK]   setSBFOutput,Stream1,USB1,Support,sec1
-[OK]   setDataInOut,USB1, ,+SBF
-[OK]   exeCopyConfigFile,Current,Boot
-[OK] Receiver configured and saved to boot configuration
-```
-
-### Attaching the USB {#sec-win-mrtklib-run-usb-attach}
-
-Confirm that `[OK]` is displayed.
-
-```powershell
-==> Attaching the USB device (mosaic-G5) to WSL
-[OK] Found mosaic-G5 at BusId 1-4
-==> Binding BusId 1-4 (usbipd bind)
-usbipd: info: Device with busid '1-4' was already shared.
-==> Attaching BusId 1-4 to WSL (usbipd attach --wsl)
-usbipd: info: Using WSL distribution 'Ubuntu' to attach; the device will be available in all WSL 2 distributions.
-usbipd: info: Detected networking mode 'nat'.
-usbipd: info: Using IP address 172.24.80.1 to reach the host.
-[OK] mosaic-G5 attached to WSL (BusId 1-4); both COM ports are now available in WSL
-```
+    ```powershell
+    [!!] No receiver COM port found. Connect the receiver by USB; ...
+    ```
 
 ### Starting the Docker container {#sec-win-mrtklib-run-container}
 
-Confirm that `[OK]` is displayed.
+The first run downloads the `mrtklib-docker-ui` image, which takes a few minutes.
+`==> Downloading the image ...` and the download progress are shown on the first run only.
 
 ```powershell
 ==> Starting the mrtklib-docker-ui container
-==> Detecting the SBF serial port in WSL
-  /dev/ttyACM0: 4096 bytes, SBF sync '$@' x24
-  /dev/ttyACM1: 0 bytes, SBF sync '$@' x0
-[OK] SBF stream detected on /dev/ttyACM0
-[OK] Passing device: /dev/ttyACM0 -> /dev/ttyACM0 (as seen in the container)
+==> Downloading the image (hatognss/mrtklib-docker-ui:0.5.0); this takes a few minutes the first time
+0.5.0: Pulling from hatognss/mrtklib-docker-ui
+...
+==> docker run (hatognss/mrtklib-docker-ui:0.5.0)
+    If this waits, answer the Docker Desktop dialogs asking to share a folder (they may be behind this window).
+    If there is none and it still waits after a minute, WSL is probably not installed: see docs 90-troubleshooting.
 ```
+
+On the first run, two kinds of confirmation are shown while the container starts.
+
+**Folder sharing (Docker Desktop)**
+
+You are asked whether to share `workspace` and `data`, which are inside the `mrtklib-quickstart-data` folder created next to the folder where you extracted `mrtklib-quickstart`.
+It is shown once per folder, **twice in total**; click "Yes" both times to allow it.
+
+![](../assets/img/windows/docker-filesharing.png)
+
+!!! warning "Caution"
+
+    The container does not start until you answer this confirmation.
+    If the run stays at `==> docker run (...)`, check whether the confirmation is hidden behind another window.
+
+**Network access (Windows Security)**
+
+If you are asked "Do you want to allow public and private networks to access this app?", click "Allow".
 
 !!! note "Note"
 
-    The receiver has two virtual COM ports, and depending on the environment, the one carrying SBF may be either `ttyACM0` or `ttyACM1`.
-    The batch file passes only the detected port through, always as **`/dev/ttyACM0` inside the container**.
-    Because of this, the path you set later in the UI is always `ttyACM0`.
+    This confirmation appears because the container's port `2101` is published so that the solution can be output to other devices over TCP ([Appendix: Solution Output](81-appendix-output.md)).
+    If you do not allow it, using the MRTKLIB Console on this PC is not affected.
 
 ### Launching the web browser {#sec-win-mrtklib-run-browser}
 
 Confirm that `[OK]` is displayed.
 
 ```powershell
-==> docker run (hatognss/mrtklib-docker-ui:0.3.0-alpha)
 ==> Waiting for the web UI at http://localhost:8080
-[OK] Web UI is up; opening http://localhost:8080
+[OK] Web UI is up; opening http://localhost:8080 in Microsoft Edge
 ```
 
-![](../assets/img/windows/exec-batch.png)
-**start.bat execution screen**
+When the run completes, the Command Prompt window looks like this (an example of the first run).
 
-After `[OK] Web UI is up; opening http://localhost:8080` is displayed, the web browser launches and shows the MRTKLIB Console screen.
+![](../assets/img/windows/start-batch.png)
+
+After `[OK] Web UI is up; ...` is displayed, Microsoft Edge launches and shows the MRTKLIB Console screen.
 
 ![](../assets/img/mrtklib-console.png)
+
+!!! warning "Caution"
+
+    Open the MRTKLIB Console in a web browser that supports Web Serial API ([Web browser](20-install-windows.md#sec-win-browser)).
+    Also keep the address as `http://localhost:8080`.
+    With a browser that lacks Web Serial API, or with another address, the feature that connects the receiver (called `Browser serial` in the UI) is not available.
 
 This completes starting MRTKLIB and the web UI.
 

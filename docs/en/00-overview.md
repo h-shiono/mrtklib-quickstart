@@ -41,6 +41,8 @@ This guide assumes you have the following receiver, antenna, and cable.
 The figure below shows the big picture of this guide.
 The full-band GNSS antenna and the mosaic-G5 receive GPS, GLONASS, Galileo, BeiDou, and QZSS signals; the raw measurements are processed by MRTKLIB in Docker to produce a PPP solution, and the results are shown in the web UI.
 
+The web browser opens the receiver's USB serial port and passes the data it receives to MRTKLIB running on Docker.
+
 ```mermaid
 flowchart LR
 
@@ -51,12 +53,14 @@ flowchart LR
   qzs((QZS)) -.-> ant
 
   ant -- RF --> rcv(mosaic-G5 P6)
-  rcv -- "USB Serial<br/>(SBF)" --> container["MRTKLIB Engine"]
+  rcv -- "USB Serial<br/>(SBF)" --> ui
 
   subgraph Host
+    ui["Web UI<br/>(Web browser)"]
     subgraph Docker
-      container <--> ui[Web UI]
+      container["MRTKLIB Engine"]
     end
+    ui <--> container
   end
 
   ui -.- user((User))

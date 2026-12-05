@@ -118,13 +118,6 @@ SouthPAN は 2022年9月から early Open Service として提供されていま
 
 手順の詳細は、mrtklib-docker-ui のドキュメント「[Real-time with open correction services](https://h-shiono.github.io/mrtklib-docker-ui/guides/realtime-services/)」を参照してください。
 
-!!! warning "注意"
-
-    上表は **mrtklib-docker-ui v0.5.0** の内容です。
-    本ガイドの起動スクリプトは、現時点ではそれより前のバージョン（v0.3.0-alpha）を起動します。
-    このバージョンには、Galileo HAS、BeiDou PPP-B2b、SouthPAN PVS の Preset と、UI 上の受信機設定がありません。
-    起動スクリプトは v0.5.0 へ更新する予定です。
-
 !!! note "対応する受信機"
 
     mosaic-G5 P3 および P6 で、QZSS L6、Galileo E6、BeiDou B2b、SouthPAN PVS（SBAS L5）の各信号を取得できることを確認しています。

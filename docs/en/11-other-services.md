@@ -118,13 +118,6 @@ Observations, navigation data and corrections all arrive in one SBF stream, so t
 
 For the detailed steps, see [Real-time with open correction services](https://h-shiono.github.io/mrtklib-docker-ui/guides/realtime-services/) in the mrtklib-docker-ui documentation.
 
-!!! warning "Caution"
-
-    The table above describes **mrtklib-docker-ui v0.5.0**.
-    The launch scripts of this guide currently start an earlier version (v0.3.0-alpha).
-    That version has no presets for Galileo HAS, BeiDou PPP-B2b or SouthPAN PVS, and no receiver configuration in the UI.
-    The launch scripts will be updated to v0.5.0.
-
 !!! note "Supported receivers"
 
     The mosaic-G5 P3 and P6 have been confirmed to receive the QZSS L6, Galileo E6, BeiDou B2b and SouthPAN PVS (SBAS L5) signals.

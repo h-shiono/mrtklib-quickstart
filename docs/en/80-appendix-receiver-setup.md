@@ -7,7 +7,11 @@
 
 !!! note "Note"
 
-    The startup script (`start.bat`) performs the configuration in this chapter **automatically**. This chapter is a reference for cases where you want to **understand how it works**, or where **the automatic configuration doesn't work and you need to configure / verify it manually**.
+    You normally configure the receiver in the `Receiver` tab of the UI ([Using the UI](50-using-ui.md#sec-connect-receiver-config)).
+    If you use usbipd-win, the startup script (`start-usbipd.bat`) does it automatically.
+
+    This chapter is a reference for when you want to **understand what those settings are**, or to **configure / verify them manually** with Septentrio's tool (RxControl).
+    Installing RxTools, which this chapter uses, is optional; no other step of this guide needs it.
 
 ## Why this configuration is needed {#sec-appendix-why}
 
@@ -25,11 +29,41 @@ The configuration below is the minimum setup for this.
 
 The following are the steps to manually configure the above using the RxControl GUI (common to Windows / Linux; screenshots are from Windows).
 
+## Installing RxTools {#sec-win-rxtools}
+
+### Download RxTools {#sec-win-rxtools-download}
+
+From [https://www.septentrio.com/en/products/gps-gnss-receiver-software/rxtools#resources](https://www.septentrio.com/en/products/gps-gnss-receiver-software/rxtools#resources), download `RxTools v26.1.0 Installer (Windows 64-bit)`.
+
+!!! note "Note"
+
+    When downloading, you must enter the following information:
+
+    Email address, name, country, affiliation, industry
+
+### Install RxTools {#sec-win-rxtools-install}
+
+Run the downloaded `RxTools v26.1.0 Installer (Windows 64-bit)` and follow the installer's prompts to proceed with the installation.
+
+On the "Select Components" screen, leave everything checked and click "Next".
+
+![](../assets/img/windows/rxtools-install-component.png)
+
+As you proceed, "Ready to Install" is displayed; click "Install".
+
+When the screen displays "Do you want to allow this app to make changes to your device?", select "Yes".
+
+As the installation proceeds, the following popup is displayed; click "OK".
+
+![](../assets/img/windows/rxtools-install-usb-driver.png)
+
+This completes the installation of RxTools.
+
 ## Connecting the receiver (Windows, Linux) {#sec-appendix-connect}
 
 !!! warning "Caution"
 
-    Before reading this section, complete the "RxTools" installation ([Windows](20-install-windows.md#sec-win-rxtools)) first.
+    Before reading this section, complete the "RxTools" installation ([Windows](#sec-win-rxtools)) first.
 
 Using a USB cable, connect the receiver to a Windows or Linux PC.
 When the connection succeeds, the receiver's PWR LED lights up red.

@@ -1,55 +1,128 @@
 # インストール（Windows）
 
-<!-- Installing Docker Desktop and prerequisites on Windows. -->
+<!-- Installing the prerequisites on Windows: WSL (no distribution), then Docker
+     Desktop from the Microsoft Store. Verified on a freshly reset PC: without
+     WSL the Store install completes and shows "Docker Desktop Running", but no
+     container ever starts (docker run hangs), so WSL comes first and the check
+     at the end runs a container. The docker.com installer is kept at the end of
+     the page. Ubuntu, usbipd-win and RxTools belong to 40-usbipd-windows /
+     80-appendix. -->
 
-## WSL2 {#sec-win-wsl2}
+本ガイドの手順に必要なのは、**WSL** と **Docker Desktop** の 2 つです。
+受信機のドライバや Septentrio のツールをインストールする必要はありません。
 
-Windows Subsystem for Linux 2 (WSL2) を有効化し、Ubuntu ディストリビューションをインストールします。
+## WSL {#sec-win-wsl2}
+
+Docker Desktop が利用する Windows Subsystem for Linux (WSL) を、先にインストールします。
 
 ### PowerShell を管理者権限で起動 {#sec-win-wsl2-powershell}
 
-Windows のスタートメニューから `PowerShell` を検索し、右クリックして「管理者として実行」をクリックします。
+Windows のスタートメニューから `Windows PowerShell` を検索し、「管理者として実行」をクリックします。
 
 ![](../assets/img/windows/power-shell-run-as-admin.png)
 
 画面に「このアプリがデバイスに変更を加えることを許可しますか？」と表示されるので、「はい」を選択します。
 
-### WSL2 と Ubuntu のインストール {#sec-win-wsl2-install}
+### WSL のインストール {#sec-win-wsl2-install}
 
-以下のコマンドを入力して、WSL2 と Ubuntu ディストリビューションをインストールします。
+以下のコマンドを入力して、WSL をインストールします。
 
 ```powershell
-wsl --install -d Ubuntu
+wsl --install --no-distribution
 ```
 
 インストールが完了したら、コンピューターを再起動します。
 
-再起動後、スタートメニューから `Ubuntu` を起動し、初回セットアップ（UNIX ユーザー名とパスワードの設定）を完了します。これにより、Ubuntu が既定のディストリビューションとして起動した状態になります。
-
 !!! note "ノート"
 
-    本ガイドでは、受信機の USB を WSL へアタッチするために usbipd-win を使用します。
-    `usbipd attach --wsl` は実体のある WSL2 ディストリビューションを必要とするため、後述の Docker Desktop のバックエンド（`docker-desktop`）とは別に、Ubuntu のインストールが必要です。
+    `--no-distribution` は WSL 本体だけをインストールし、Linux ディストリビューションをインストールしないオプションです。
 
-Ubuntu が WSL2 で動作していることは、以下のコマンドで確認できます。`VERSION` が `2` になっていることを確認してください。
+    「[usbipd-win で受信機をコンテナに渡す（Windows）](40-usbipd-windows.md)」の方法で受信機との接続を行う場合、Linux ディストリビューション（Ubuntu）のインストールが必要になります。
 
-```powershell
-wsl -l -v
-```
+!!! warning "注意"
 
-以上にて、WSL2 と Ubuntu のインストールは完了です。
+    WSL をインストールしていなくても、Docker Desktop のインストールと起動はできてしまいます。
+    しかし、その状態ではコンテナが起動せず、`start.bat` が途中で止まったままになります。必ず先に WSL をインストールしてください。
+
+以上で WSL のインストールは完了です。
 
 ## Docker Desktop {#sec-win-docker-desktop}
 
-Docker Desktop のインストールおよびバックエンド設定を行います。
+Docker Desktop を Microsoft Store からインストールします。
 
-### Docker Desktop のダウンロード {#sec-win-docker-desktop-download}
+### Docker Desktop のインストール {#sec-win-docker-desktop-download}
 
-[https://www.docker.com/products/docker-desktop/](https://www.docker.com/products/docker-desktop/) より、`Docker Desktop for Windows - AMD64` をダウンロードします。
+Microsoft Store を開いて `Docker Desktop` を検索し、「インストール」をクリックします。
 
-![](../assets/img/docker-desktop-download.png)
+![](../assets/img/windows/msstore-docker-desktop.png)
 
-### Docker Desktop のインストール {#sec-win-docker-desktop-install}
+インストール中に選択する項目はありません。
+
+!!! note "ノート"
+
+    Microsoft Store を利用できない場合は、「[（参考）公式サイトのインストーラを使う場合](#sec-win-docker-desktop-official)」の手順でインストールしてください。
+
+### Docker Desktop の初回起動 {#sec-win-docker-desktop-first-run}
+
+インストールが完了したら、Microsoft Store の「開く」をクリックして Docker Desktop を起動します。
+2 回目以降は、スタートメニューから起動できます。
+
+`Welcome to Docker` 画面が表示され、サインインするかどうかを確認されます。
+本ガイドの手順ではサインインは不要なので、`Skip` をクリックします。
+
+![](../assets/img/windows/welcome-to-docker.png)
+
+### Docker Desktop の動作確認 {#sec-win-docker-backend}
+
+タスクバーの `^` から隠れているインジケーターを表示し、🐳 のアイコンにカーソルを重ねます。
+`Docker Desktop Running` と表示されれば、Docker Desktop は起動しています。
+
+続いて、コンテナを実際に起動できることを確認します。
+スタートメニューから `Windows PowerShell` を起動し（管理者権限は不要です）、以下のコマンドを入力します。
+
+```powershell
+docker run --rm hello-world
+```
+
+以下のように `Hello from Docker!` と表示され、入力待ちの状態に戻れば、Docker Desktop は正常に動作しています。
+
+```text
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+...
+```
+
+!!! warning "注意"
+
+    `Status: Downloaded newer image for hello-world:latest` と表示されたまま先に進まない場合は、WSL がインストールされていません。
+    `Ctrl` + `C` で中断し、[WSL のインストール](#sec-win-wsl2-install) と再起動を行ってから、もう一度確認してください。
+
+以上にて、Docker Desktop のインストールは完了です。
+
+## Web ブラウザ {#sec-win-browser}
+
+本ガイドでは、Web ブラウザが受信機の USB シリアルポートを開きます（Web Serial API）。
+Web Serial API に対応した Web ブラウザを使用してください。
+
+- **Microsoft Edge** — Windows に標準でインストールされているため、追加のインストールは不要です。本ガイドの手順は Microsoft Edge で確認しています。
+- **Google Chrome**
+- **Firefox** — 2026年5月以降のバージョンで Web Serial API に対応しています。
+
+!!! note "ノート"
+
+    起動スクリプト（`start.bat`）は、MRTKLIB Console を Microsoft Edge で開きます。
+    他のブラウザを使う場合は、そのブラウザで `http://localhost:8080` を開いてください。
+
+## （参考）公式サイトのインストーラを使う場合 {#sec-win-docker-desktop-official}
+
+Microsoft Store を利用できない場合は、Docker 公式サイトのインストーラでもインストールできます。
+この場合も、先に [WSL](#sec-win-wsl2) をインストールしておきます。
+
+### インストーラのダウンロードと実行 {#sec-win-docker-desktop-install}
+
+[Docker 公式サイト](https://www.docker.com/products/docker-desktop/) から `Docker Desktop for Windows - AMD64` をダウンロードします。
+
+![](../assets/img/windows/docker-desktop-download.png)
 
 ダウンロードした `Docker Desktop Installer` を実行します。
 
@@ -58,130 +131,26 @@ Docker Desktop のインストールおよびバックエンド設定を行い�
 必要に応じて、 `All-users installation` か `Per-user installation` を選択します。
 Desktop にショートカットを作成する場合は `Add shortcut to desktop` にチェックを入れます。
 
-`All-users installation` を選択した場合、管理者権限を要求されます。
-画面に「このアプリがデバイスに変更を加えることを許可しますか？」と表示されるので、「はい」を選択します。
+`Per-user installation` は管理者権限なしでインストールできます。
+`All-users installation` を選択した場合は管理者権限を要求され、画面に「このアプリがデバイスに変更を加えることを許可しますか？」と表示されるので、「はい」を選択します。
+
+!!! note "ノート"
+
+    本ガイドでは `Per-user installation` で確認しています。
+
+    インストーラが「WSL を先にインストールしてください」という旨のメッセージを表示して先に進めない場合は、[WSL のインストール](#sec-win-wsl2-install) と再起動が済んでいるかを確認してください。
+
+<!-- TODO: インストール完了時のSSは撮り直していないので要確認 -->
 
 インストールが完了すると、以下の画面が表示されるので、`Close and restart` をクリックして PC を再起動します。
 
 ![](../assets/img/windows/install-docker-desktop-complete.png)
 
-### Docker Desktop の初回起動 {#sec-win-docker-desktop-first-run}
-
-再起動後、Docker Desktop を起動します。
-
-!!! danger "重要"
-
-    ログインユーザと管理者ユーザが異なる場合、Docker Desktop を管理者権限で起動する必要があります。
-    [Docker Desktop を管理者権限で起動する](90-troubleshooting.md#sec-troubleshooting-docker-admin) をご参照ください。
-
-初回起動時にサービス利用規約の同意を求められるので、内容を確認して「Accept」をクリックします。
+再起動後に Docker Desktop を起動すると、サービス利用規約の同意を求められます。内容を確認して「Accept」をクリックします。
 
 ![](../assets/img/windows/docker-subscription-service-agreement.png)
 
-Docker Desktop が起動すると、`Welcome to Docker` 画面が表示されます。
-今回は `Skip` をクリックし、スキップします。
-
-![](../assets/img/windows/welcome-to-docker.png)
-
-### Docker Desktop のバックエンド設定 {#sec-win-docker-backend}
-
-Docker Desktop が WSL2 をバックエンドとして使用するように設定します。
-
-!!! danger "重要"
-
-    本ガイドでは、usbipd-win で受信機の USB を WSL2 へアタッチし、そのデバイスをコンテナから読み取ります。Docker Desktop が Hyper-V バックエンドで動作していると、コンテナは WSL2 とは別の仮想マシン上で動作するためデバイスを参照できず、`docker run` が失敗します。**この設定は必須です。**
-
-#### WSL2 バックエンドの有効化 {#sec-win-docker-backend-engine}
-
-Docker Desktop を起動し、右上の歯車アイコンから `Settings` を開きます。
-`General` を選択し、`Use the WSL 2 based engine` にチェックを入れます。
-
-![](../assets/img/windows/docker-desktop-wsl2-engine.png)
-
-設定を変更した場合は、右下の `Apply & restart` をクリックして Docker Desktop を再起動します。
-
-#### WSL Integration の有効化 {#sec-win-docker-backend-integration}
-
-続いて `Settings` の `Resources` > `WSL Integration` を開きます。
-`Enable integration with my default WSL distro` が有効であることを確認し、一覧の `Ubuntu` をオンにします。
-
-![](../assets/img/windows/docker-desktop-wsl-integration.png)
-
-`Apply & restart` をクリックして Docker Desktop を再起動します。
-
-#### 設定の確認 {#sec-win-docker-backend-verify}
-
-PowerShell で以下のコマンドを実行します。
-
-```powershell
-wsl -l -v
-```
-
-以下のように、`Ubuntu` と `docker-desktop` がいずれも `VERSION` `2` で表示されていれば、正しく設定されています。
-
-```powershell
-  NAME              STATE           VERSION
-* Ubuntu            Running         2
-  docker-desktop    Running         2
-```
-
-!!! note "ノート"
-
-    `docker-desktop` が表示されない場合、Docker Desktop はまだ Hyper-V バックエンドで動作しています。
-    `Use the WSL 2 based engine` の設定を再確認してください。
-
-以上にて、Docker Desktop のインストールおよびバックエンド設定は完了です。
-
-## usbipd-win のインストール {#sec-win-usbipd-install}
-
-Windows パッケージ マネージャー (winget) を使用して usbipd-win をインストールします。
-
-```powershell
-winget install --interactive --exact dorssel.usbipd-win
-```
-
-!!! note "ノート"
-
-    `--interactive` を省略すると、コンピューターが直ちに再起動する可能性があります。
-
-以上にて、usbipd-win の導入は完了です。
-
-## RxTools {#sec-win-rxtools}
-
-### RxTools のダウンロード {#sec-win-rxtools-download}
-
-[https://www.septentrio.com/en/products/gps-gnss-receiver-software/rxtools#resources](https://www.septentrio.com/en/products/gps-gnss-receiver-software/rxtools#resources) より、`RxTools v26.1.0 Installer (Windows 64-bit)` をダウンロードします。
-
-!!! note "ノート"
-
-    ダウンロードの際に、以下の情報を入力する必要があります。
-
-    メールアドレス、氏名、国、所属、業種
-
-### RxTools のインストール {#sec-win-rxtools-install}
-
-ダウンロードした `RxTools v26.1.0 Installer (Windows 64-bit)` を実行し、インストーラの指示に従ってインストールを進めます。
-
-「コンポーネントの選択」画面では、全てにチェックを入れたままにして、「次へ」をクリックします。
-
-![](../assets/img/windows/rxtools-install-component.png)
-
-進んでいくと、「インストールの準備ができました」と表示されるので、「インストール」をクリックします。
-
-画面に「このアプリがデバイスに変更を加えることを許可しますか？」と表示されるので、「はい」を選択します。
-
-インストールが進むと以下のポップアップが表示されるので、「OK」をクリックします。
-
-![](../assets/img/windows/rxtools-install-usb-driver.png)
-
-!!! note "ノート"
-
-    RxTools のインストーラは受信機設定ツール以外に USB Driver を含んでいます。
-    このドライバによって USB シリアルとして認識させることができるようになります。
-
-    ドライバは受信機を USB 接続した際に自動でインストールされます。
-
-以上にて、RxTools のインストールは完了です。
+以降は「[Docker Desktop の初回起動](#sec-win-docker-desktop-first-run)」と同じです。[Docker Desktop の動作確認](#sec-win-docker-backend) も忘れずに行ってください。
 
 ## 次のステップ
 

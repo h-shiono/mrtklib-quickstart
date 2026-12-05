@@ -5,146 +5,56 @@
 
 If things are not working, first check the error message that was displayed (the `[ERROR]` line and the `Next step:` hint). Below are remedies organized by symptom.
 
-## Cannot install usbipd-win with winget {#sec-troubleshooting-winget}
-
-If you cannot proceed when running `winget install ... dorssel.usbipd-win`, because of an error like the following.
-
-```
-Failed in attempting to update the source: winget
-0x8a15000f : Data required by the source is missing
-No package found matching input criteria.
-```
-
-This happens when winget's package source (the package list index) has not been initialized, or is not registered for the current user profile. Resolve it in the following order.
-
-1. Reset the source and fetch it again.
-
-    ```powershell
-    winget source reset --force
-    winget source update
-    ```
-
-2. Re-run the install, automatically accepting the terms of use.
-
-    ```powershell
-    winget install --interactive --exact dorssel.usbipd-win --accept-source-agreements --accept-package-agreements
-    ```
-
-If this does not resolve the issue, install manually without winget. Download the latest `usbipd-win_x.x.x.msi` from [usbipd-win's GitHub Releases](https://github.com/dorssel/usbipd-win/releases/latest) and double-click it to install.
-
-!!! note "Note"
-
-    This error also occurs when the winget source is not registered for the user profile that ran winget. In this case too, the manual install (`.msi`) above is the reliable option.
-
-## usbipd attach fails (no WSL distribution) {#sec-troubleshooting-usbipd-attach}
-
-If you see `usbipd attach failed`, or the following message.
-
-```
-usbipd: error: There is no WSL 2 distribution running; ...
-```
-
-`usbipd attach --wsl` requires an actual WSL2 distribution (Ubuntu, in this guide). Docker Desktop's internal distribution (`docker-desktop`) is not recognized as an attach target.
-
-- **Install Ubuntu** — If it is not installed yet, follow the steps in [Install (Windows)](20-install-windows.md#sec-win-wsl2-install) to run `wsl --install -d Ubuntu` and complete the initial setup (username and password).
-- **Check that it is running on WSL2** — Run the following command and confirm that `Ubuntu` is listed with `VERSION` set to `2`.
-
-    ```powershell
-    wsl -l -v
-    ```
-
 ## Cannot run due to a security warning {#sec-troubleshooting-security-warning}
 
 - **"Open File - Security Warning"** — Click **Run**.
 - **"Windows protected your PC" (SmartScreen)** — Click **More info**; a **Run anyway** button appears, so click that. See [Run (Windows)](30-run-windows.md) for details.
 
-## Administrator privileges error (usbipd bind failed) {#sec-troubleshooting-permission-error}
-
-If you see `usbipd bind failed` or a message that administrator privileges are required.
-
-- `start.bat` requests administrator privileges when it runs. For the prompt "Do you want to allow this app to make changes to your device?", select **Yes**. If you accidentally selected "No", run `start.bat` again.
-
 ## Receiver (COM port) not found {#sec-troubleshooting-com-not-found}
 
-If you see `No Septentrio COM port found` or `mosaic-G5 ... is not connected`.
+When `start.bat` shows `No receiver COM port found`, or the receiver is not listed in the web browser's serial port chooser.
 
-- **Is the receiver connected via USB?** — Reseat the cable and confirm that the receiver's `PWR` LED is lit red.
-- **Is RxTools installed?** — The driver that lets the receiver be recognized as a USB serial device is provided by RxTools. If it is not installed, see [Install (Windows)](20-install-windows.md).
-- **Is another application, such as RxControl, holding the COM port?** — Having RxControl open occupies the COM port. Close it and try again.
-- **Has it already been attached to WSL?** — Once attached to WSL, the COM port is no longer visible from Windows. Detach it with `scripts\windows\detach.bat` and try again.
-
-!!! tip "Tip"
-
-    If two `Septentrio Virtual USB COM Port` entries appear under "Ports (COM & LPT)" in Device Manager, Windows can recognize the receiver.
-
-    ![Checking the COM port using Device Manager](../assets/img/windows/device-manager-com.png){#fig-device-manager}
-    *Checking the COM port using Device Manager*{ .figure-caption }
-
-## SBF stream not detected {#sec-troubleshooting-sbf-not-detected}
-
-If you see `No SBF stream detected on the receiver's ports`, or both ports show `0 bytes` during detection.
-
-- **Is the SBF output set to `USB1`?** — If output is going to `COM1` (the physical serial port), it will not reach the USB side. `start.bat` normally configures this automatically, but if you have overridden it with a manual configuration, check [Appendix: Receiver Setup](80-appendix-receiver-setup.md).
-- **Is `QZSL6` tracking enabled?** — Check whether the correction data (`QZSRawL6D/E`) is being output; see the same appendix.
-- **You see `permission denied for user ...`** — Serial devices inside WSL (`/dev/ttyACM*`) can only be read by root or a user in the `dialout` group, and whether you are in `dialout` depends on the Ubuntu version and setup method. `start.bat` runs detection with root privileges (`wsl -u root`), so this error does not occur there, but it can appear if you run the detection script manually. To fix this permanently, run the following in the Ubuntu shell.
-
-    ```bash
-    sudo usermod -aG dialout $USER
-    ```
-
-    After running it, execute `wsl --shutdown` in PowerShell to apply the group change, then try again.
-
-!!! note "Note"
-
-    The SBF `Support` group is output even when positioning has not been achieved. If both ports show `0 bytes`, suspect the output port configuration rather than "satellites not visible".
+- **Is the receiver connected by USB?** — Re-plug the cable and confirm that the receiver's `PWR` LED is lit red.
+- **Is it still attached to WSL?** — Once attached to WSL with usbipd-win, the COM ports are no longer visible from Windows. Run `scripts\windows\stop.bat` or `scripts\windows\detach.bat`, then try again.
+- **Is another application holding the COM port?** — If RxControl or a similar tool has the receiver open, the web browser cannot open it. Close it and try again.
+- **Is it already open in another tab or stream?** — A COM port can be open in only one place at a time.
 
 !!! tip "Tip"
 
-    You can check directly whether data from the receiver is reaching WSL with the following command (it reads both `ttyACM` ports in turn). The hex bytes `24 40` are the SBF sync bytes `$@`. Which port SBF appears on varies by environment, so do not judge based on checking only one. Also, if the container is running, it will be reading the same port and competing for the data, so stop it with `docker stop mrtklib-web-ui` before checking.
+    If Device Manager shows two entries named `Septentrio USB Device - CDC Abstract Control Model (ACM)` under "Ports (COM & LPT)", Windows recognizes the receiver.
+    It is recognized by the driver that comes with Windows, so no driver installation is needed.
 
-    ```powershell
-    wsl -u root bash -c 'for p in /dev/ttyACM*; do echo $p:; timeout 3 cat $p | head -c 64 | od -An -tx1; done'
-    ```
+## Browser serial cannot be selected {#sec-troubleshooting-browser-serial-disabled}
 
-## Docker Desktop is not running on the WSL2 backend {#sec-troubleshooting-backend}
+When `Browser serial` cannot be selected (is disabled) as the Input in `Streams`.
 
-If either of the following errors is shown when running `docker run`.
+- **Is the page open in a browser that supports Web Serial API?** — Use Microsoft Edge, Google Chrome, or a Firefox version released since May 2026 ([Web browser](20-install-windows.md#sec-win-browser)).
+- **Is the address `http://localhost:8080`?** — Web Serial API works only on pages at `localhost` or on `https`. It cannot be selected when the page is opened by IP address, such as `http://192.168.x.x:8080`.
 
-```
-docker: Error response from daemon: error gathering device information while adding custom device "/dev/ttyACM0": no such file or directory
-```
+## No messages arrive from the receiver {#sec-troubleshooting-no-messages}
 
-```
-docker: Error response from daemon: ... workspace: Access is denied.
-```
+When the stream started but the `Messages` tab stays empty.
 
-If Docker Desktop is running on the **Hyper-V backend**, containers run on a virtual machine separate from WSL2. Because of this, the container cannot see the receiver device attached to WSL (Ubuntu) (`no such file or directory`), and mounting Windows folders can also be denied access (`Access is denied`).
+- **Has the receiver been configured?** — A receiver used for the first time is not set to output SBF. Apply the preset in the `Receiver` tab ([Configuring the receiver](50-using-ui.md#sec-connect-receiver-config)).
+- **Try the other port** — Stop the stream and choose the other COM port in the serial port chooser.
+- **Does the `Receiver` tab recognize the receiver?** — If no receiver model is shown, the port you chose may not belong to the receiver.
 
-First, check whether `docker-desktop` is registered with the following command.
+## The receiver disconnects while positioning {#sec-troubleshooting-stream-stops}
 
-```powershell
-wsl -l -v
-```
+- **The tab was closed or reloaded** — A connection through the web browser (Web Serial API) lasts only while the MRTKLIB Console tab is open. Start the stream again in `Streams` and choose the port again.
+- **The USB cable came out** — Reconnect it, then start the stream again.
+- **The PC went to sleep** — After waking it, start the stream again.
 
-If `docker-desktop` is not listed, it is running on the Hyper-V backend.
-Follow the steps in [Install (Windows)](20-install-windows.md#sec-win-docker-backend) to enable `Use the WSL 2 based engine`, turn on `Ubuntu` under `WSL integration`, and then run `start.bat` again.
-
-!!! note "Note"
-
-    You can check whether the usbipd attach itself succeeded with the following command.
-    If `/dev/ttyACM0` and `/dev/ttyACM1` are listed, the devices have reached the WSL side successfully.
-
-    ```powershell
-    wsl ls /dev/ttyACM*
-    ```
+To keep positioning after the tab is closed, use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md).
 
 ## Container does not start {#sec-troubleshooting-container-not-starting}
 
 If you see `docker run failed` or `docker command not found`, or startup does not proceed.
 
-- **Is Docker Desktop running?** — Hover over the 🐳 icon in the taskbar's hidden icons and confirm `Docker Desktop running`. If it is not running, start Docker Desktop and try again.
+- **Is Docker Desktop running?** — Hover over the 🐳 icon in the taskbar's hidden icons and confirm `Docker Desktop Running`. If it is not running, start Docker Desktop and try again.
     - If the logged-in user and the administrator user are different → [Run Docker Desktop as administrator](#sec-troubleshooting-docker-admin)
 - **You see `... workspace: Access is denied` or `... no such file or directory`** — This often happens when Docker Desktop is not running on the WSL2 backend. See [Docker Desktop is not running on the WSL2 backend](#sec-troubleshooting-backend).
+- **It stays at `==> docker run (...)` and goes no further** — First check whether Docker Desktop's folder sharing confirmation (`Docker Desktop - Filesharing`) is open behind another window, and click "Yes" if it is ([Starting the Docker container](30-run-windows.md#sec-win-mrtklib-run-container)). If there is no confirmation and it still goes no further, WSL is not installed. Without WSL, Docker Desktop still shows `Docker Desktop Running`, but no container starts. Interrupt with `Ctrl` + `C`, complete [Install WSL](20-install-windows.md#sec-win-wsl2-install) and restart, then redo [Check that Docker Desktop works](20-install-windows.md#sec-win-docker-backend).
 - **`docker command not found`** — Docker Desktop itself is not installed. See [Install (Windows)](20-install-windows.md).
 - **Port 8080 / 2101 is in use** — If an existing container or another application is using these ports, startup fails. See [Cannot start because a port is in use](#sec-troubleshooting-port-in-use) for details.
 - **Pulling the image is slow / fails** — The first run takes a few minutes to download the image. Check your network connection and try again after a while.
@@ -237,26 +147,6 @@ $OutPort       = 2101   # TCP/IP output of the solution
 
     If you change `$OutPort`, also match the TCP Server port number set in `Output & Log Streams` in the UI to the same value. If the numbers do not match, external connections will not work.
 
-## Run Docker Desktop as administrator {#sec-troubleshooting-docker-admin}
-
-If the logged-in user and the administrator user are different, **you need to run Docker Desktop as administrator.**
-If Docker Desktop is already running, first stop it using [the steps below](#sec-troubleshooting-docker-admin-stop).
-
-### Stopping Docker Desktop {#sec-troubleshooting-docker-admin-stop}
-
-Show the hidden icons from the `^` on the taskbar.
-Hover over the 🐳 icon, right-click, and click `Quit Docker Desktop` to exit.
-
-![](../assets/img/windows/docker-desktop-quit.png)
-
-### Starting Docker Desktop {#sec-troubleshooting-docker-admin-start}
-
-Search for `Docker Desktop` in the Windows Start menu, right-click it, and click **Run as administrator**.
-
-![](../assets/img/windows/docker-run-as-admin.png)
-
-If you relaunched it as administrator, note that Docker Desktop settings are saved per user, so go through **[Configure the Docker Desktop backend](20-install-windows.md#sec-win-docker-backend)** again.
-
 ## UI does not open in the browser {#sec-troubleshooting-browser-not-opening}
 
 - **Fetching the image takes time on the first run** — Even if the startup wait times out, the container may still be running. Wait a moment, then manually open [http://localhost:8080](http://localhost:8080).
@@ -269,7 +159,7 @@ If you relaunched it as administrator, note that Docker Desktop settings are sav
     When it is running
     ```powershell
     CONTAINER ID   IMAGE                                    COMMAND                   CREATED          STATUS                    PORTS                                         NAMES
-    afa58c127340   hatognss/mrtklib-docker-ui:0.3.0-alpha   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp   mrtklib-web-ui
+    afa58c127340   hatognss/mrtklib-docker-ui:0.5.0   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
     ```
 
     When it is not running
@@ -279,9 +169,145 @@ If you relaunched it as administrator, note that Docker Desktop settings are sav
 
 ## Positioning does not start / does not reach FIX {#sec-troubleshooting-no-fix}
 
-- **Is `Path` in the UI correct?** — Set it to `ttyACM0` (no leading `/dev/` needed). The startup script always maps the port that SBF is on to `/dev/ttyACM0` inside the container, so this value is fixed regardless of environment ([Using the UI](50-using-ui.md)).
+- **Is the rover input receiving?** — Set `Rover` to Type `TCP Client`, Path `localhost:9000`, Format `Septentrio SBF` ([Using the UI](50-using-ui.md#sec-run-ppp-configure-rover)). The port number must match the TCP Server port set in `Streams`. Also check that the stream in `Streams` is running. With usbipd-win, it is Type `Serial`, Path `ttyACM0`.
 - **Is the antenna obstructed?** — Satellites cannot be acquired indoors or in places where the sky is blocked. Place the antenna somewhere with a clear view of the sky.
 - **Acquiring navigation data takes time on the first run** — Wait a few minutes for positioning to start.
 - **Is QZSS L6 being received?** — MADOCA-PPP requires the QZSS L6 correction data. Check QZS visibility (elevation) ([GNSS View](https://app.qzss.go.jp/GNSSView/gnssview.html)).
+
+## When using usbipd-win {#sec-troubleshooting-usbipd}
+
+The items below apply only when you use the method in [Passing the receiver into the container with usbipd-win](40-usbipd-windows.md) (`start-usbipd.bat`).
+
+### Cannot install usbipd-win with winget {#sec-troubleshooting-winget}
+
+If you cannot proceed when running `winget install ... dorssel.usbipd-win`, because of an error like the following.
+
+```
+Failed in attempting to update the source: winget
+0x8a15000f : Data required by the source is missing
+No package found matching input criteria.
+```
+
+This happens when winget's package source (the package list index) has not been initialized, or is not registered for the current user profile. Resolve it in the following order.
+
+1. Reset the source and fetch it again.
+
+    ```powershell
+    winget source reset --force
+    winget source update
+    ```
+
+2. Re-run the install, automatically accepting the terms of use.
+
+    ```powershell
+    winget install --interactive --exact dorssel.usbipd-win --accept-source-agreements --accept-package-agreements
+    ```
+
+If this does not resolve the issue, install manually without winget. Download the latest `usbipd-win_x.x.x.msi` from [usbipd-win's GitHub Releases](https://github.com/dorssel/usbipd-win/releases/latest) and double-click it to install.
+
+!!! note "Note"
+
+    This error also occurs when the winget source is not registered for the user profile that ran winget. In this case too, the manual install (`.msi`) above is the reliable option.
+
+### usbipd attach fails (no WSL distribution) {#sec-troubleshooting-usbipd-attach}
+
+If you see `usbipd attach failed`, or the following message.
+
+```
+usbipd: error: There is no WSL 2 distribution running; ...
+```
+
+`usbipd attach --wsl` requires an actual WSL2 distribution (Ubuntu, in this guide). Docker Desktop's internal distribution (`docker-desktop`) is not recognized as an attach target.
+
+- **Install Ubuntu** — If it is not installed yet, follow the steps in [Install (Windows)](40-usbipd-windows.md#sec-usbipd-install-ubuntu) to run `wsl --install -d Ubuntu` and complete the initial setup (username and password).
+- **Check that it is running on WSL2** — Run the following command and confirm that `Ubuntu` is listed with `VERSION` set to `2`.
+
+    ```powershell
+    wsl -l -v
+    ```
+
+### Administrator privileges error (usbipd bind failed) {#sec-troubleshooting-permission-error}
+
+If you see `usbipd bind failed` or a message that administrator privileges are required.
+
+- `start-usbipd.bat` requests administrator privileges when it runs. For the prompt "Do you want to allow this app to make changes to your device?", select **Yes**. If you accidentally selected "No", run `start-usbipd.bat` again.
+
+### SBF stream not detected {#sec-troubleshooting-sbf-not-detected}
+
+If you see `No SBF stream detected on the receiver's ports`, or both ports show `0 bytes` during detection.
+
+- **Is the SBF output set to `USB1`?** — If output is going to `COM1` (the physical serial port), it will not reach the USB side. `start-usbipd.bat` normally configures this automatically, but if you have overridden it with a manual configuration, check [Appendix: Receiver Setup](80-appendix-receiver-setup.md).
+- **Is `QZSL6` tracking enabled?** — Check whether the correction data (`QZSRawL6D/E`) is being output; see the same appendix.
+- **You see `permission denied for user ...`** — Serial devices inside WSL (`/dev/ttyACM*`) can only be read by root or a user in the `dialout` group, and whether you are in `dialout` depends on the Ubuntu version and setup method. `start-usbipd.bat` runs detection with root privileges (`wsl -u root`), so this error does not occur there, but it can appear if you run the detection script manually. To fix this permanently, run the following in the Ubuntu shell.
+
+    ```bash
+    sudo usermod -aG dialout $USER
+    ```
+
+    After running it, execute `wsl --shutdown` in PowerShell to apply the group change, then try again.
+
+!!! note "Note"
+
+    The SBF `Support` group is output even when positioning has not been achieved. If both ports show `0 bytes`, suspect the output port configuration rather than "satellites not visible".
+
+!!! tip "Tip"
+
+    You can check directly whether data from the receiver is reaching WSL with the following command (it reads both `ttyACM` ports in turn). The hex bytes `24 40` are the SBF sync bytes `$@`. Which port SBF appears on varies by environment, so do not judge based on checking only one. Also, if the container is running, it will be reading the same port and competing for the data, so stop it with `docker stop mrtklib-web-ui` before checking.
+
+    ```powershell
+    wsl -u root bash -c 'for p in /dev/ttyACM*; do echo $p:; timeout 3 cat $p | head -c 64 | od -An -tx1; done'
+    ```
+
+### Docker Desktop is not running on the WSL2 backend {#sec-troubleshooting-backend}
+
+If either of the following errors is shown when running `docker run`.
+
+```
+docker: Error response from daemon: error gathering device information while adding custom device "/dev/ttyACM0": no such file or directory
+```
+
+```
+docker: Error response from daemon: ... workspace: Access is denied.
+```
+
+If Docker Desktop is running on the **Hyper-V backend**, containers run on a virtual machine separate from WSL2. Because of this, the container cannot see the receiver device attached to WSL (Ubuntu) (`no such file or directory`), and mounting Windows folders can also be denied access (`Access is denied`).
+
+First, check whether `docker-desktop` is registered with the following command.
+
+```powershell
+wsl -l -v
+```
+
+If `docker-desktop` is not listed, it is running on the Hyper-V backend.
+Follow the steps in [Install (Windows)](40-usbipd-windows.md#sec-usbipd-install-backend) to enable `Use the WSL 2 based engine`, turn on `Ubuntu` under `WSL integration`, and then run `start-usbipd.bat` again.
+
+!!! note "Note"
+
+    You can check whether the usbipd attach itself succeeded with the following command.
+    If `/dev/ttyACM0` and `/dev/ttyACM1` are listed, the devices have reached the WSL side successfully.
+
+    ```powershell
+    wsl ls /dev/ttyACM*
+    ```
+
+### Run Docker Desktop as administrator {#sec-troubleshooting-docker-admin}
+
+If the logged-in user and the administrator user are different, **you need to run Docker Desktop as administrator.**
+If Docker Desktop is already running, first stop it using [the steps below](#sec-troubleshooting-docker-admin-stop).
+
+#### Stopping Docker Desktop {#sec-troubleshooting-docker-admin-stop}
+
+Show the hidden icons from the `^` on the taskbar.
+Hover over the 🐳 icon, right-click, and click `Quit Docker Desktop` to exit.
+
+![](../assets/img/windows/docker-desktop-quit.png)
+
+#### Starting Docker Desktop {#sec-troubleshooting-docker-admin-start}
+
+Search for `Docker Desktop` in the Windows Start menu, right-click it, and click **Run as administrator**.
+
+![](../assets/img/windows/docker-run-as-admin.png)
+
+If you relaunched it as administrator, note that Docker Desktop settings are saved per user, so go through **[Configure the Docker Desktop backend](40-usbipd-windows.md#sec-usbipd-install-backend)** again.
 
 <!-- TODO: Add macOS / Linux specific symptoms (driver, /dev path, permissions) as subsections. -->

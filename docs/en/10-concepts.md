@@ -112,12 +112,13 @@ In this guide, you will run this **PPP-AR/Iono** mode and observe the convergenc
 
 ## Data output by the receiver {#sec-receiver-output}
 
-The PPP engine performs its computation by applying the **correction data** arriving via QZSS L6 to the **raw measurements** (pseudorange and carrier phase) measured by the receiver itself.
-In this guide's configuration, both are combined into a single SBF stream (the `Support` message group) and output from the receiver's `USB1` port.
+The PPP engine applies the **corrections** that arrive on QZSS L6 to the **observations** (pseudorange and carrier phase) the receiver itself measures, and computes the position.
+In this guide's setup, both are combined into a single SBF stream and output from a USB port of the receiver.
 
-When you connect the receiver via USB, two serial ports (`/dev/ttyACM0` / `/dev/ttyACM1`) appear on the WSL side, but SBF flows on only one of them; the startup script inspects the contents and determines this automatically.
-The determined port is always passed through to the container as `/dev/ttyACM0`, so the path you configure in the UI is fixed as `ttyACM0` regardless of environment.
-For the specific receiver-side configuration, see "[Appendix: Receiver Setup](80-appendix-receiver-setup.md)" (this is normally done automatically by `start.bat`).
+When the receiver is connected by USB, two serial ports appear on the PC (the receiver calls them `USB1` and `USB2`).
+Applying a preset in the `Receiver` tab of the UI sets the receiver to output SBF on the port you are connected to at that moment ([Using the UI](50-using-ui.md#sec-connect-receiver-config)).
+
+What the settings are is explained in [Appendix: Receiver Setup](80-appendix-receiver-setup.md).
 
 ## Next steps
 

@@ -41,6 +41,8 @@ MADOCA-PPP は、QZSS が見えるアジア・オセアニア地域で利用で�
 下図は本ガイドの全体像を示したものです。
 フルバンド GNSS アンテナと mosaic-G5 にて GPS, GLONASS, Galileo, BeiDou, QZSS の信号を受信し、その Raw データを Docker 上の MRTKLIB で PPP 測位し、Web UI を通して結果を表示します。
 
+受信機の USB シリアルポートは Web ブラウザが開き、受け取ったデータを Docker 上の MRTKLIB へ渡します。
+
 ```mermaid
 flowchart LR
 
@@ -51,12 +53,14 @@ flowchart LR
   qzs((QZS)) -.-> ant
 
   ant -- RF --> rcv(mosaic-G5 P6)
-  rcv -- "USB Serial<br/>(SBF)" --> container["MRTKLIB Engine"]
+  rcv -- "USB Serial<br/>(SBF)" --> ui
 
   subgraph Host
+    ui["Web UI<br/>(Web browser)"]
     subgraph Docker
-      container <--> ui[Web UI]
+      container["MRTKLIB Engine"]
     end
+    ui <--> container
   end
 
   ui -.- user((User))

@@ -5,146 +5,56 @@
 
 うまく動かないときは、まず表示されたエラーメッセージ（`[ERROR]` の行と `Next step:` のヒント）を確認してください。以下は症状別の対処です。
 
-## usbipd-win を winget でインストールできない {#sec-troubleshooting-winget}
-
-`winget install ... dorssel.usbipd-win` の実行時に、以下のようなエラーで先に進めない場合。
-
-```
-ソースの検索中に失敗しました: winget
-0x8a15000f : ソースに必要なデータがありません
-作業ソースの中にパッケージが見つかりませんでした
-```
-
-winget のパッケージ ソース（パッケージ一覧のインデックス）が未初期化、または現在のユーザープロファイルに登録されていない場合に発生します。次の順で対処します。
-
-1. ソースをリセットして再取得します。
-
-    ```powershell
-    winget source reset --force
-    winget source update
-    ```
-
-2. 利用規約を自動承諾してインストールを再実行します。
-
-    ```powershell
-    winget install --interactive --exact dorssel.usbipd-win --accept-source-agreements --accept-package-agreements
-    ```
-
-上記で解消しない場合は、winget を使わず手動でインストールします。[usbipd-win の GitHub Releases](https://github.com/dorssel/usbipd-win/releases/latest) から最新の `usbipd-win_x.x.x.msi` をダウンロードし、ダブルクリックしてインストールしてください。
-
-!!! note "ノート"
-
-    winget を実行したユーザープロファイルに winget ソースが登録されていない場合にも、本エラーが発生します。この場合も、上記の手動インストール（`.msi`）が確実です。
-
-## usbipd attach に失敗する（WSL ディストリビューションがない） {#sec-troubleshooting-usbipd-attach}
-
-`usbipd attach failed` や、次のメッセージが表示される場合。
-
-```
-usbipd: error: There is no WSL 2 distribution running; ...
-```
-
-`usbipd attach --wsl` には、実体のある WSL2 ディストリビューション（本ガイドでは Ubuntu）が必要です。Docker Desktop の内部ディストリビューション（`docker-desktop`）はアタッチ先として認識されません。
-
-- **Ubuntu をインストールする** — 未導入の場合は、[インストール（Windows）](20-install-windows.md#sec-win-wsl2-install) の手順に従って `wsl --install -d Ubuntu` を実行し、初回セットアップ（ユーザー名・パスワード）を完了します。
-- **WSL2 で動作しているか確認する** — 次のコマンドで `Ubuntu` が表示され、`VERSION` が `2` であることを確認します。
-
-    ```powershell
-    wsl -l -v
-    ```
-
 ## セキュリティ警告で実行できない {#sec-troubleshooting-security-warning}
 
 - **「開いているファイル - セキュリティの警告」** — 「実行」をクリックします。
 - **「WindowsによってPCが保護されました」（SmartScreen）** — 「詳細情報」をクリックすると「実行」が現れるので、これをクリックします。詳細は[起動（Windows）](30-run-windows.md)をご参照ください。
 
-## 管理者権限のエラー（usbipd bind failed） {#sec-troubleshooting-permission-error}
-
-`usbipd bind failed` や「管理者権限が必要」と表示される場合。
-
-- `start.bat` は実行時に管理者権限を求めます。「このアプリがデバイスに変更を加えることを許可しますか？」で**「はい」**を選んでください。誤って「いいえ」を選んだ場合は、もう一度 `start.bat` を実行してください。
-
 ## 受信機（COM ポート）が見つからない {#sec-troubleshooting-com-not-found}
 
-`No Septentrio COM port found` や `mosaic-G5 ... is not connected` と表示される場合。
+`start.bat` が `No receiver COM port found` と表示する場合や、Web ブラウザのシリアル ポート選択ダイアログに受信機が表示されない場合。
 
 - **受信機が USB 接続されているか** — ケーブルを挿し直し、受信機の `PWR` LED が赤色に点灯していることを確認します。
-- **RxTools がインストールされているか** — 受信機を USB シリアルとして認識させるドライバは RxTools が提供します。インストールしていない場合は[インストール（Windows）](20-install-windows.md)を参照してください。
-- **RxControl など、他のアプリケーションが COM ポートを掴んでいないか** — RxControl を開いていると COM ポートを占有します。閉じてから再実行してください。
-- **既に WSL へアタッチ済みでないか** — 一度 WSL にアタッチすると Windows からは COM ポートが見えません。`scripts\windows\detach.bat` でデタッチしてから再実行します。
+- **WSL へアタッチしたままになっていないか** — usbipd-win で一度 WSL にアタッチすると、Windows からは COM ポートが見えなくなります。`scripts\windows\stop.bat` または `scripts\windows\detach.bat` を実行してから、やり直してください。
+- **他のアプリケーションが COM ポートを掴んでいないか** — RxControl などで受信機を開いていると、Web ブラウザからは開けません。閉じてからやり直してください。
+- **別のタブやストリームで既に開いていないか** — 1 つの COM ポートを同時に開けるのは 1 か所だけです。
 
 !!! tip "ヒント"
 
-    デバイスマネージャーの「ポート (COM と LPT)」に `Septentrio Virtual USB COM Port` が2つ表示されていれば、Windows は受信機を認識できています。
+    デバイス マネージャーの「ポート (COM と LPT)」に `Septentrio USB Device - CDC Abstract Control Model (ACM)` が 2 つ表示されていれば、Windows は受信機を認識できています。
+    Windows 標準のドライバで認識されるため、ドライバのインストールは不要です。
 
-    ![デバイスマネージャーを使った COM ポートの確認](../assets/img/windows/device-manager-com.png){#fig-device-manager}
-    *デバイスマネージャーを使った COM ポートの確認*{ .figure-caption }
+## Browser serial を選択できない {#sec-troubleshooting-browser-serial-disabled}
 
-## SBF ストリームが検出されない {#sec-troubleshooting-sbf-not-detected}
+`Streams` の Input で `Browser serial` を選択できない（無効になっている）場合。
 
-`No SBF stream detected on the receiver's ports`、または検出時に両ポートが `0 bytes` と表示される場合。
+- **Web Serial API に対応したブラウザで開いているか** — Microsoft Edge、Google Chrome、または 2026年5月以降のバージョンの Firefox を使用してください（[Web ブラウザ](20-install-windows.md#sec-win-browser)）。
+- **アドレスが `http://localhost:8080` になっているか** — Web Serial API は `localhost` または `https` のページでのみ動作します。`http://192.168.x.x:8080` のように IP アドレスで開いていると選択できません。
 
-- **SBF の出力先が `USB1` になっているか** — `COM1`（物理シリアル）に出力していると USB 側には届きません。通常は `start.bat` が自動設定しますが、手動設定で上書きしている場合は[付録：受信機の手動設定](80-appendix-receiver-setup.md)を確認してください。
-- **`QZSL6` の Tracking が有効か** — 補正情報（`QZSRawL6D/E`）が出力されているか、同じく付録をご参照ください。
-- **`permission denied for user ...` と表示される** — WSL 内のシリアルデバイス（`/dev/ttyACM*`）は root または `dialout` グループのユーザーしか読めず、`dialout` に入っているかどうかは Ubuntu のバージョンやセットアップ方法によって異なります。`start.bat` は検出を root 権限（`wsl -u root`）で実行するためこのエラーにはなりませんが、検出スクリプトを手動で実行した場合に表示されることがあります。恒久的に解消するには、Ubuntu のシェルで次を実行します。
+## 受信機からメッセージが届かない {#sec-troubleshooting-no-messages}
 
-    ```bash
-    sudo usermod -aG dialout $USER
-    ```
+ストリームは開始できたが、`Messages` タブに何も表示されない場合。
 
-    実行後、PowerShell で `wsl --shutdown` を実行してグループ変更を反映してから再試行してください。
+- **受信機の設定が済んでいるか** — 初めて使う受信機は、SBF を出力するように設定されていません。`Receiver` タブでプリセットを適用してください（[受信機の設定](50-using-ui.md#sec-connect-receiver-config)）。
+- **もう一方のポートを試す** — ストリームを停止し、シリアル ポート選択ダイアログでもう一方の COM ポートを選び直します。
+- **`Receiver` タブで受信機が認識されているか** — 受信機の機種が表示されない場合は、選択したポートが受信機のものではない可能性があります。
 
-!!! note "ノート"
+## 測位中に受信機との接続が切れる {#sec-troubleshooting-stream-stops}
 
-    SBF の `Support` 群は測位できていなくても出力されます。両ポートが `0 bytes` の場合は「衛星が見えない」ではなく「出力先ポートの設定」を疑ってください。
+- **タブを閉じた、または再読み込みした** — Web ブラウザ経由（Web Serial API）の接続は、MRTKLIB Console のタブが開いている間だけ続きます。`Streams` でストリームを開始し直し、ポートを選び直してください。
+- **USB ケーブルが抜けた** — 接続し直してから、ストリームを開始し直します。
+- **PC がスリープした** — スリープから復帰したあとは、ストリームを開始し直してください。
 
-!!! tip "ヒント"
-
-    受信機からデータが WSL まで届いているかは、次のコマンドで直接確認できます（両方の `ttyACM` ポートを順に読みます）。16進の `24 40` は SBF の同期バイト `$@` です。SBF がどちらのポートに出るかは環境によって変わるため、片方だけ確認して判断しないでください。また、コンテナが起動中の場合はコンテナ側が同じポートを読んでいてデータを取り合うため、`docker stop mrtklib-web-ui` で停止してから確認してください。
-
-    ```powershell
-    wsl -u root bash -c 'for p in /dev/ttyACM*; do echo $p:; timeout 3 cat $p | head -c 64 | od -An -tx1; done'
-    ```
-
-## Docker Desktop が WSL2 バックエンドで動作していない {#sec-troubleshooting-backend}
-
-`docker run` の実行時に、次のいずれかのエラーが表示される場合。
-
-```
-docker: Error response from daemon: error gathering device information while adding custom device "/dev/ttyACM0": no such file or directory
-```
-
-```
-docker: Error response from daemon: ... workspace: Access is denied.
-```
-
-Docker Desktop が **Hyper-V バックエンド**で動作していると、コンテナは WSL2 とは別の仮想マシン上で実行されます。このため、WSL（Ubuntu）へアタッチした受信機のデバイスを参照できず（`no such file or directory`）、Windows のフォルダをマウントする際にもアクセスが拒否される（`Access is denied`）ことがあります。
-
-まず、次のコマンドで `docker-desktop` が登録されているかを確認します。
-
-```powershell
-wsl -l -v
-```
-
-`docker-desktop` が表示されない場合は Hyper-V バックエンドで動作しています。
-[インストール（Windows）](20-install-windows.md#sec-win-docker-backend) の手順に従って `Use the WSL 2 based engine` を有効化し、`WSL Integration` で `Ubuntu` をオンにしてから、`start.bat` を再実行してください。
-
-!!! note "ノート"
-
-    usbipd によるアタッチ自体が成功しているかは、次のコマンドで確認できます。
-    `/dev/ttyACM0` `/dev/ttyACM1` が表示されていれば、WSL 側までは正常に届いています。
-
-    ```powershell
-    wsl ls /dev/ttyACM*
-    ```
+タブを閉じても測位を続けたい場合は、「[usbipd-win で受信機をコンテナに渡す（Windows）](40-usbipd-windows.md)」の方法をご利用ください。
 
 ## コンテナが起動しない {#sec-troubleshooting-container-not-starting}
 
 `docker run failed` や `docker command not found`、あるいは起動が進まない場合。
 
-- **Docker Desktop が起動しているか** — タスクバーの隠れているインジケーターで 🐳 にカーソルを重ね、`Docker Desktop running` を確認します。起動していなければ Docker Desktop を起動してから再実行してください。
+- **Docker Desktop が起動しているか** — タスクバーの隠れているインジケーターで 🐳 にカーソルを重ね、`Docker Desktop Running` を確認します。起動していなければ Docker Desktop を起動してから再実行してください。
     - ログインユーザと管理者ユーザが異なる場合 → [Docker Desktop を管理者権限で起動する](#sec-troubleshooting-docker-admin)
 - **`... workspace: Access is denied` や `... no such file or directory` と表示される** — Docker Desktop が WSL2 バックエンドで動作していない場合に多く発生します。[Docker Desktop が WSL2 バックエンドで動作していない](#sec-troubleshooting-backend) を参照してください。
+- **`==> docker run (...)` と表示されたまま先に進まない** — まず、Docker Desktop のフォルダ共有の確認（`Docker Desktop - Filesharing`）が他のウィンドウの後ろに表示されていないかを確認し、表示されていれば「Yes」をクリックします（[Docker コンテナの起動](30-run-windows.md#sec-win-mrtklib-run-container)）。確認の画面がないのに進まない場合は、WSL がインストールされていません。WSL がなくても Docker Desktop は `Docker Desktop Running` と表示されますが、コンテナは起動しません。`Ctrl` + `C` で中断し、[WSL のインストール](20-install-windows.md#sec-win-wsl2-install) と再起動を行ってから、[Docker Desktop の動作確認](20-install-windows.md#sec-win-docker-backend) をやり直してください。
 - **`docker command not found`** — Docker Desktop 自体が未インストールです。[インストール（Windows）](20-install-windows.md)をご参照ください。
 - **ポート 8080 / 2101 が使用中** — 既存コンテナや他アプリがこれらのポートを使っていると起動に失敗します。詳しくは [ポートが使用中で起動できない](#sec-troubleshooting-port-in-use) を参照してください。
 - **イメージの取得（pull）が遅い / 失敗する** — 初回はイメージのダウンロードに数分かかります。ネットワークを確認し、時間をおいて再実行してください。
@@ -237,26 +147,6 @@ $OutPort       = 2101   # TCP/IP output of the solution
 
     `$OutPort` を変更した場合は、UI の `Output & Log Streams` で設定する TCP Server のポート番号も同じ値に合わせてください。数字が一致していないと外部から接続できません。
 
-## Docker Desktop を管理者権限で起動する {#sec-troubleshooting-docker-admin}
-
-ログインユーザと管理者ユーザが異なる場合、**Docker Desktop を管理者権限で起動する必要があります。**
-すでに Docker Desktop が起動している場合には、先に[以下の手順](#sec-troubleshooting-docker-admin-stop)で Docker Desktop を停止します。
-
-### Docker Desktop の停止 {#sec-troubleshooting-docker-admin-stop}
-
-タスクバーの `^` から隠れているインジケーターを表示します。
-🐳のアイコンにカーソルを重ね、右クリックで `Quit Docker Desktop` をクリックし、終了します。
-
-![](../assets/img/windows/docker-desktop-quit.png)
-
-### Docker Desktop の起動 {#sec-troubleshooting-docker-admin-start}
-
-Windows のスタートメニューから `Docker Desktop` を検索し、右クリックして「管理者として実行」をクリックします。
-
-![](../assets/img/windows/docker-run-as-admin.png)
-
-管理者権限で起動し直した場合、Docker Desktop の設定はユーザごとに保存されるため、**[Docker Desktop のバックエンド設定](20-install-windows.md#sec-win-docker-backend)** をあらためて確認してください。
-
 ## ブラウザで UI が開かない {#sec-troubleshooting-browser-not-opening}
 
 - **初回はイメージ取得に時間がかかる** — 起動待ちがタイムアウトしても、コンテナは動いている場合があります。少し待ってから手動で [http://localhost:8080](http://localhost:8080) を開いてください。
@@ -269,7 +159,7 @@ Windows のスタートメニューから `Docker Desktop` を検索し、右ク
     動作している場合
     ```powershell
     CONTAINER ID   IMAGE                                    COMMAND                   CREATED          STATUS                    PORTS                                         NAMES
-    afa58c127340   hatognss/mrtklib-docker-ui:0.3.0-alpha   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp   mrtklib-web-ui
+    afa58c127340   hatognss/mrtklib-docker-ui:0.5.0   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
     ```
 
     動作していない場合
@@ -279,9 +169,145 @@ Windows のスタートメニューから `Docker Desktop` を検索し、右ク
 
 ## 測位が始まらない / FIX しない {#sec-troubleshooting-no-fix}
 
-- **UI の `Path` が正しいか** — `ttyACM0` を設定します（先頭の `/dev/` は不要）。起動スクリプトが SBF の出ているポートをコンテナ内で `/dev/ttyACM0` に固定して渡すため、環境によらずこの値です（[UI の使い方](50-using-ui.md)）。
+- **ローバの入力が受信中になっているか** — `Rover` は Type `TCP Client`、Path `localhost:9000`、Format `Septentrio SBF` に設定します（[UI の使い方](50-using-ui.md#sec-run-ppp-configure-rover)）。ポート番号は `Streams` で設定した TCP Server のポート番号と同じ値にします。`Streams` のストリームが動いていることも確認してください。usbipd-win を使う場合は Type `Serial`、Path `ttyACM0` です。
 - **アンテナが遮蔽されていないか** — 屋内や上空が遮られる場所では衛星を捕捉できません。空の開けた場所にアンテナを設置してください。
 - **初回は航法データの取得に時間がかかる** — 測位が始まるまで数分待ちます。
 - **QZSS L6 が受信できているか** — MADOCA-PPP は QZSS L6 の補正情報が必要です。QZS の可視状況（仰角）を確認してください（[GNSS View](https://app.qzss.go.jp/GNSSView/gnssview.html)）。
+
+## usbipd-win を使う場合 {#sec-troubleshooting-usbipd}
+
+以降の項目は、[usbipd-win で受信機をコンテナに渡す](40-usbipd-windows.md)方法（`start-usbipd.bat`）を使う場合にのみ該当します。
+
+### usbipd-win を winget でインストールできない {#sec-troubleshooting-winget}
+
+`winget install ... dorssel.usbipd-win` の実行時に、以下のようなエラーで先に進めない場合。
+
+```
+ソースの検索中に失敗しました: winget
+0x8a15000f : ソースに必要なデータがありません
+作業ソースの中にパッケージが見つかりませんでした
+```
+
+winget のパッケージ ソース（パッケージ一覧のインデックス）が未初期化、または現在のユーザープロファイルに登録されていない場合に発生します。次の順で対処します。
+
+1. ソースをリセットして再取得します。
+
+    ```powershell
+    winget source reset --force
+    winget source update
+    ```
+
+2. 利用規約を自動承諾してインストールを再実行します。
+
+    ```powershell
+    winget install --interactive --exact dorssel.usbipd-win --accept-source-agreements --accept-package-agreements
+    ```
+
+上記で解消しない場合は、winget を使わず手動でインストールします。[usbipd-win の GitHub Releases](https://github.com/dorssel/usbipd-win/releases/latest) から最新の `usbipd-win_x.x.x.msi` をダウンロードし、ダブルクリックしてインストールしてください。
+
+!!! note "ノート"
+
+    winget を実行したユーザープロファイルに winget ソースが登録されていない場合にも、本エラーが発生します。この場合も、上記の手動インストール（`.msi`）が確実です。
+
+### usbipd attach に失敗する（WSL ディストリビューションがない） {#sec-troubleshooting-usbipd-attach}
+
+`usbipd attach failed` や、次のメッセージが表示される場合。
+
+```
+usbipd: error: There is no WSL 2 distribution running; ...
+```
+
+`usbipd attach --wsl` には、実体のある WSL2 ディストリビューション（本ガイドでは Ubuntu）が必要です。Docker Desktop の内部ディストリビューション（`docker-desktop`）はアタッチ先として認識されません。
+
+- **Ubuntu をインストールする** — 未導入の場合は、[インストール（Windows）](40-usbipd-windows.md#sec-usbipd-install-ubuntu) の手順に従って `wsl --install -d Ubuntu` を実行し、初回セットアップ（ユーザー名・パスワード）を完了します。
+- **WSL2 で動作しているか確認する** — 次のコマンドで `Ubuntu` が表示され、`VERSION` が `2` であることを確認します。
+
+    ```powershell
+    wsl -l -v
+    ```
+
+### 管理者権限のエラー（usbipd bind failed） {#sec-troubleshooting-permission-error}
+
+`usbipd bind failed` や「管理者権限が必要」と表示される場合。
+
+- `start-usbipd.bat` は実行時に管理者権限を求めます。「このアプリがデバイスに変更を加えることを許可しますか？」で**「はい」**を選んでください。誤って「いいえ」を選んだ場合は、もう一度 `start-usbipd.bat` を実行してください。
+
+### SBF ストリームが検出されない {#sec-troubleshooting-sbf-not-detected}
+
+`No SBF stream detected on the receiver's ports`、または検出時に両ポートが `0 bytes` と表示される場合。
+
+- **SBF の出力先が `USB1` になっているか** — `COM1`（物理シリアル）に出力していると USB 側には届きません。通常は `start-usbipd.bat` が自動設定しますが、手動設定で上書きしている場合は[付録：受信機の手動設定](80-appendix-receiver-setup.md)を確認してください。
+- **`QZSL6` の Tracking が有効か** — 補正情報（`QZSRawL6D/E`）が出力されているか、同じく付録をご参照ください。
+- **`permission denied for user ...` と表示される** — WSL 内のシリアルデバイス（`/dev/ttyACM*`）は root または `dialout` グループのユーザーしか読めず、`dialout` に入っているかどうかは Ubuntu のバージョンやセットアップ方法によって異なります。`start-usbipd.bat` は検出を root 権限（`wsl -u root`）で実行するためこのエラーにはなりませんが、検出スクリプトを手動で実行した場合に表示されることがあります。恒久的に解消するには、Ubuntu のシェルで次を実行します。
+
+    ```bash
+    sudo usermod -aG dialout $USER
+    ```
+
+    実行後、PowerShell で `wsl --shutdown` を実行してグループ変更を反映してから再試行してください。
+
+!!! note "ノート"
+
+    SBF の `Support` 群は測位できていなくても出力されます。両ポートが `0 bytes` の場合は「衛星が見えない」ではなく「出力先ポートの設定」を疑ってください。
+
+!!! tip "ヒント"
+
+    受信機からデータが WSL まで届いているかは、次のコマンドで直接確認できます（両方の `ttyACM` ポートを順に読みます）。16進の `24 40` は SBF の同期バイト `$@` です。SBF がどちらのポートに出るかは環境によって変わるため、片方だけ確認して判断しないでください。また、コンテナが起動中の場合はコンテナ側が同じポートを読んでいてデータを取り合うため、`docker stop mrtklib-web-ui` で停止してから確認してください。
+
+    ```powershell
+    wsl -u root bash -c 'for p in /dev/ttyACM*; do echo $p:; timeout 3 cat $p | head -c 64 | od -An -tx1; done'
+    ```
+
+### Docker Desktop が WSL2 バックエンドで動作していない {#sec-troubleshooting-backend}
+
+`docker run` の実行時に、次のいずれかのエラーが表示される場合。
+
+```
+docker: Error response from daemon: error gathering device information while adding custom device "/dev/ttyACM0": no such file or directory
+```
+
+```
+docker: Error response from daemon: ... workspace: Access is denied.
+```
+
+Docker Desktop が **Hyper-V バックエンド**で動作していると、コンテナは WSL2 とは別の仮想マシン上で実行されます。このため、WSL（Ubuntu）へアタッチした受信機のデバイスを参照できず（`no such file or directory`）、Windows のフォルダをマウントする際にもアクセスが拒否される（`Access is denied`）ことがあります。
+
+まず、次のコマンドで `docker-desktop` が登録されているかを確認します。
+
+```powershell
+wsl -l -v
+```
+
+`docker-desktop` が表示されない場合は Hyper-V バックエンドで動作しています。
+[インストール（Windows）](40-usbipd-windows.md#sec-usbipd-install-backend) の手順に従って `Use the WSL 2 based engine` を有効化し、`WSL Integration` で `Ubuntu` をオンにしてから、`start-usbipd.bat` を再実行してください。
+
+!!! note "ノート"
+
+    usbipd によるアタッチ自体が成功しているかは、次のコマンドで確認できます。
+    `/dev/ttyACM0` `/dev/ttyACM1` が表示されていれば、WSL 側までは正常に届いています。
+
+    ```powershell
+    wsl ls /dev/ttyACM*
+    ```
+
+### Docker Desktop を管理者権限で起動する {#sec-troubleshooting-docker-admin}
+
+ログインユーザと管理者ユーザが異なる場合、**Docker Desktop を管理者権限で起動する必要があります。**
+すでに Docker Desktop が起動している場合には、先に[以下の手順](#sec-troubleshooting-docker-admin-stop)で Docker Desktop を停止します。
+
+#### Docker Desktop の停止 {#sec-troubleshooting-docker-admin-stop}
+
+タスクバーの `^` から隠れているインジケーターを表示します。
+🐳のアイコンにカーソルを重ね、右クリックで `Quit Docker Desktop` をクリックし、終了します。
+
+![](../assets/img/windows/docker-desktop-quit.png)
+
+#### Docker Desktop の起動 {#sec-troubleshooting-docker-admin-start}
+
+Windows のスタートメニューから `Docker Desktop` を検索し、右クリックして「管理者として実行」をクリックします。
+
+![](../assets/img/windows/docker-run-as-admin.png)
+
+管理者権限で起動し直した場合、Docker Desktop の設定はユーザごとに保存されるため、**[Docker Desktop のバックエンド設定](40-usbipd-windows.md#sec-usbipd-install-backend)** をあらためて確認してください。
 
 <!-- TODO: macOS / Linux 固有の症状（ドライバ、/dev パス、権限）を小節として追加。 -->
