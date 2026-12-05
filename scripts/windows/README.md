@@ -1,29 +1,50 @@
 # Windows launch scripts (maintainer technical notes)
 
-Participant-facing instructions live in [`docs/ja/30-run-windows.qmd`](../../docs/ja/30-run-windows.qmd).
+Participant-facing instructions live in [`docs/ja/30-run-windows.md`](../../docs/ja/30-run-windows.md).
 This file is for **people who edit the scripts**.
+
+## Two ways to start
+
+| Entry point | Receiver reaches the UI by | Needs |
+|------|------|------|
+| `start.bat` (default) | the browser opening its COM port (Web Serial, "Browser serial" in the UI) | Docker Desktop; Edge or Chrome |
+| `start-usbipd.bat` | usbipd-win attaching it to WSL, then `--device` into the container | administrator, a WSL2 distribution (Ubuntu), usbipd-win |
+
+The default path leaves the receiver with Windows, so it needs no elevation
+and no WSL distribution of the user's own. Its stream lasts only while the
+browser tab is open; the usbipd path is for long unattended sessions.
+
+`stop.bat` serves both: it stops the container, and detaches the receiver from
+WSL only where usbipd-win is installed.
 
 ## Files and responsibilities
 
 | File | Responsibility |
 |------|----------------|
-| `start.bat` | Entry point participants run. UAC self-elevation, then orchestrates the setup `lib\*.ps1` |
-| `stop.bat` | Teardown counterpart: stop the container + detach USB (no elevation) |
+| `start.bat` | Default entry point. No elevation; runs `lib\start-browser.ps1` |
+| `start-usbipd.bat` | usbipd entry point. UAC self-elevation, then orchestrates the setup `lib\*.ps1` |
+| `stop.bat` | Teardown for both: stop the container, then detach USB if usbipd-win exists (no elevation) |
 | `detach.bat` | Detach the receiver's USB from WSL (`/unbind` also releases the share) |
-| `lib/common.ps1` | Shared constants (VID:PID, container name, ports), utilities, `Fail-With-Hint` (symptom + next step), and the standalone prerequisite checks |
-| `lib/configure-receiver.ps1` | Send ASCII config commands to the receiver over COM, **before** attach |
-| `lib/usb-attach.ps1` | Find the mosaic-G5 by VID:PID (`152A:8231`), then bind + attach to WSL |
+| `lib/common.ps1` | Shared constants (VID:PID, container name, image, ports), utilities, `Fail-With-Hint` (symptom + next step), and the standalone prerequisite checks of the usbipd path |
+| `lib/start-browser.ps1` | Default path: its own short prerequisite checks, `docker run` with no device, wait for the UI, open it in Edge |
+| `lib/configure-receiver.ps1` | usbipd path: send ASCII config commands to the receiver over COM, **before** attach |
+| `lib/usb-attach.ps1` | usbipd path: find the mosaic-G5 by VID:PID (`152A:8231`), then bind + attach to WSL |
 | `lib/usb-detach.ps1` | Detach (and optionally unbind) the mosaic-G5 from WSL |
-| `lib/detect-sbf-port.sh` | Run in WSL **as root**: find which `/dev/ttyACM*` carries the SBF stream |
-| `lib/run-container.ps1` | Remove a leftover container, detect the SBF node, `docker run`, wait for the UI, open the browser |
+| `lib/detect-sbf-port.sh` | usbipd path, run in WSL **as root**: find which `/dev/ttyACM*` carries the SBF stream |
+| `lib/run-container.ps1` | usbipd path: remove a leftover container, detect the SBF node, `docker run`, wait for the UI, open the browser |
 | `lib/stop-container.ps1` | Stop and remove the container |
 
 ## Execution order (important)
 
 ```
-start.bat:  common.ps1 -> configure-receiver.ps1 -> usb-attach.ps1 -> run-container.ps1
-stop.bat:   stop-container.ps1 -> usb-detach.ps1
+start.bat:         start-browser.ps1
+start-usbipd.bat:  common.ps1 -> configure-receiver.ps1 -> usb-attach.ps1 -> run-container.ps1
+stop.bat:          stop-container.ps1 -> usb-detach.ps1 (only if usbipd exists)
 ```
+
+`start-browser.ps1` dot-sources `common.ps1` for its constants but must not
+run its prerequisite checks: they require an administrator, a WSL
+distribution and usbipd-win, none of which the default path has.
 
 `configure-receiver` must run **before** `usb-attach`. Once attached, Windows can
 no longer see the COM port, so the chance to send config is lost.
@@ -45,7 +66,7 @@ the detector of bytes.
   name and the published ports are defined once and dot-sourced. Do not
   re-declare them in a sibling script.
 - **Prerequisite checks mirror the troubleshooting doc**: each check in
-  `common.ps1` corresponds to a section of `docs/ja/90-troubleshooting.qmd` and
+  `common.ps1` corresponds to a section of `docs/ja/90-troubleshooting.md` and
   its "next step" points there. Add a check and add the section, or neither.
 - **The prerequisite checks collect, they do not fail fast**: a participant
   missing three things should learn all three in one run.
@@ -57,4 +78,4 @@ the detector of bytes.
       docs state that path OS-independently, so the other platforms must do the
       same renaming.
 - [ ] Optional opt-in attach of additional USB devices (serial output targets),
-      see `docs/ja/81-appendix-output.qmd`.
+      see `docs/ja/81-appendix-output.md`.

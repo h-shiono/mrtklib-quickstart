@@ -5,7 +5,7 @@ REM
 REM  Returns the receiver's USB COM ports from WSL back to Windows (e.g. to use
 REM  RxControl again, or to re-run the setup).
 REM
-REM  Unlike start.bat, this does NOT self-elevate: `usbipd detach` does not
+REM  Unlike start-usbipd.bat, this does NOT self-elevate: `usbipd detach` does not
 REM  require administrator privileges. The persistent bind is left in place so
 REM  the next attach stays quick; run "detach.bat /unbind" to also release it
 REM  (that variant needs administrator and will prompt via UAC).

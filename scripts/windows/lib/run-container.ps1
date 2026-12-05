@@ -20,9 +20,8 @@ $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\common.ps1"
 
 # --- Configuration ----------------------------------------------------------
-# $ContainerName / $HostPort / $OutPort come from common.ps1, so the
-# prerequisite check and this script always agree on them.
-$Image         = 'hatognss/mrtklib-docker-ui:0.3.0-alpha'   # alt: ghcr.io/h-shiono/mrtklib-docker-ui:0.3.0-alpha
+# $ContainerName / $HostPort / $OutPort / $Image come from common.ps1, so the
+# prerequisite check, the default launcher and this script always agree.
 $ContainerPort = 8000
 $UiUrl         = "http://localhost:$HostPort"
 
@@ -31,7 +30,7 @@ $UiUrl         = "http://localhost:$HostPort"
 $ContainerDevice = '/dev/ttyACM0'
 
 # Host directories for the container volumes (created if missing).
-# NOTE: start.bat self-elevates via UAC, so $env:USERPROFILE would resolve to
+# NOTE: start-usbipd.bat self-elevates via UAC, so $env:USERPROFILE would resolve to
 # the *elevating admin* account, not the interactive user. On machines where the
 # admin account differs (e.g. a standard user elevating with a separate admin),
 # that path lives under another profile the logged-in user (and Docker Desktop)
@@ -84,7 +83,7 @@ $detectText = $detectText.TrimStart([char]0xFEFF)
 # Pass it as a base64 *argument*, not on stdin. Windows PowerShell 5.1 fixes the
 # encoding it uses for a native command's stdin when the process starts: if the
 # console is already at code page 65001 -- which a native tool run earlier in
-# start.bat can leave behind -- it writes a UTF-8 BOM ahead of the text, and
+# start-usbipd.bat can leave behind -- it writes a UTF-8 BOM ahead of the text, and
 # assigning $OutputEncoding afterwards does not undo it. bash then reads
 # "<BOM>#!/usr/bin/env" as a command and prints "No such file or directory".
 # base64 is pure ASCII, so an argument is immune to whatever the code page is.
@@ -95,7 +94,7 @@ $detectB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($detectTex
 # re-check the receiver's output configuration when nothing is attached at all.
 if (-not (Wait-WslSerialNode 15)) {
     Fail-With-Hint "No /dev/ttyACM* in WSL: the receiver is not attached" `
-                   "Run start.bat (or usb-attach.ps1) so usbipd attaches the receiver to WSL"
+                   "Run start-usbipd.bat (or usb-attach.ps1) so usbipd attaches the receiver to WSL"
 }
 
 # Run the detector as root (`wsl -u root`). /dev/ttyACM* is root:dialout --
@@ -132,7 +131,7 @@ New-Item -ItemType Directory -Force -Path $Workspace, $DataDir | Out-Null
 Write-Step "docker run ($Image)"
 $runArgs = @(
     'run', '-d', '--name', $ContainerName,
-    '-p', "${HostPort}:${ContainerPort}",
+    '-p', "127.0.0.1:${HostPort}:${ContainerPort}",
     '-p', "${OutPort}:${OutPort}"
 ) + $deviceArgs + @(
     '-v', "${Workspace}:/workspace:rw",

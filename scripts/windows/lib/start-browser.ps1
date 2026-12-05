@@ -1,0 +1,161 @@
+# ============================================================================
+#  start-browser.ps1  -  default launcher: container + UI, receiver via browser
+#
+#  Role:
+#   1. Check the few things this path needs: the docker CLI, a reachable
+#      daemon, and a free port for the UI.
+#   2. docker run the container. No device is passed in: the UI reads the
+#      receiver through the browser's Web Serial ("Browser serial" in the UI),
+#      so the receiver's COM ports stay with Windows.
+#   3. Wait for the UI to answer, then open it in Microsoft Edge.
+#
+#  Unlike the usbipd path (start-usbipd.bat) this needs no administrator
+#  privileges, no WSL distribution of the user's own and no usbipd-win, so it
+#  must not dot-source-and-run the prerequisite checks in common.ps1: those
+#  would fail on exactly the minimal install this path is for. common.ps1 is
+#  dot-sourced for its constants and helpers only.
+#
+#  Idempotency: an existing container with the same name is removed first.
+# ============================================================================
+
+$ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\common.ps1"
+
+$ContainerPort = 8000
+$UiUrl         = "http://localhost:$HostPort"
+
+# Host directories for the container volumes: next to the extracted project,
+# where the logged-in user always has access (see run-container.ps1).
+$RepoRoot  = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
+$DataRoot  = Join-Path $RepoRoot 'mrtklib-quickstart-data'
+$Workspace = Join-Path $DataRoot 'workspace'
+$DataDir   = Join-Path $DataRoot 'data'
+
+# --- 1. Prerequisite checks --------------------------------------------------
+Write-Step "Starting prerequisite checks"
+
+# Collected rather than failing one at a time, as in common.ps1.
+$problems = New-Object System.Collections.ArrayList
+function Add-Problem {
+    param([string]$Symptom, [string]$NextStep)
+    [void]$problems.Add([pscustomobject]@{ Symptom = $Symptom; NextStep = $NextStep })
+}
+
+# Native commands writing to stderr would surface as terminating errors under
+# 'Stop'. These checks read state and interpret exit codes themselves.
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+try {
+    $dockerUp = $false
+    if (-not (Test-Command 'docker')) {
+        Add-Problem "docker command not found" `
+                    "Install Docker Desktop: see docs 20-install-windows (Docker Desktop)"
+    } else {
+        docker info 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            $dockerUp = $true
+            Write-Ok "Docker Desktop is running"
+        } else {
+            Add-Problem "Cannot reach the Docker daemon" `
+                        "Start Docker Desktop and wait for 'Docker Desktop running': see docs 90-troubleshooting"
+        }
+    }
+
+    # Only the UI port is published on this path.
+    if (Test-Command 'Get-NetTCPConnection') {
+        $ours = ''
+        if ($dockerUp) {
+            $ours = (docker ps -q --filter "name=^$ContainerName$" 2>$null | Out-String).Trim()
+        }
+        $listener = Get-NetTCPConnection -LocalPort $HostPort -State Listen -ErrorAction SilentlyContinue
+        if (-not $listener) {
+            Write-Ok "Port $HostPort is free"
+        } elseif ($ours) {
+            Write-Warn "Port $HostPort in use, but an existing '$ContainerName' container will be removed at startup"
+        } else {
+            Add-Problem "Port $HostPort already in use" `
+                        "Free the port, or change `$HostPort in lib\common.ps1: see docs 90-troubleshooting"
+        }
+    }
+
+    # The receiver. Not a failure when absent: the UI is useful without one,
+    # and the port is only opened later, from the browser. But the common
+    # cause is worth naming here, where it can still be fixed: a receiver
+    # attached to WSL by start-usbipd.bat has no COM port on Windows.
+    $com = @(Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue |
+                Where-Object { $_.PNPDeviceID -match $ReceiverIdPattern -and $_.Name -match '\(COM\d+\)' } |
+                ForEach-Object { if ($_.Name -match '\((COM\d+)\)') { $matches[1] } })
+    if ($com.Count -gt 0) {
+        Write-Ok "Receiver COM port(s): $($com -join ', ')"
+    } else {
+        Write-Warn "No receiver COM port found. Connect the receiver by USB; if it was attached to WSL (start-usbipd.bat), run detach.bat first"
+    }
+} finally {
+    $ErrorActionPreference = $prevEap
+}
+
+if ($problems.Count -gt 0) {
+    Write-Host ""
+    Write-Host "[ERROR] Prerequisite checks failed ($($problems.Count) problem(s))" -ForegroundColor Red
+    $n = 1
+    foreach ($p in $problems) {
+        Write-Host "  $n. $($p.Symptom)" -ForegroundColor Red
+        Write-Host "     Next step: $($p.NextStep)" -ForegroundColor Yellow
+        $n++
+    }
+    Write-Host ""
+    exit 1   # not `throw`, for the reason given on Fail-With-Hint
+}
+Write-Ok "Prerequisite checks passed"
+
+# --- 2. Run the container ----------------------------------------------------
+Write-Step "Starting the mrtklib-docker-ui container"
+
+$existing = (docker ps -aq --filter "name=^$ContainerName$" | Out-String).Trim()
+if ($existing) {
+    Write-Step "Removing existing container '$ContainerName'"
+    docker rm -f $ContainerName | Out-Null
+}
+
+New-Item -ItemType Directory -Force -Path $Workspace, $DataDir | Out-Null
+
+# The UI is published on this computer only (127.0.0.1). Web Serial needs the
+# page on localhost anyway, and the UI has no login unless a token is set.
+Write-Step "docker run ($Image)"
+$runArgs = @(
+    'run', '-d', '--name', $ContainerName,
+    '-p', "127.0.0.1:${HostPort}:${ContainerPort}",
+    '-v', "${Workspace}:/workspace:rw",
+    '-v', "${DataDir}:/data:ro",
+    $Image
+)
+docker @runArgs | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Fail-With-Hint "docker run failed (exit $LASTEXITCODE)" `
+                   "Check 'docker logs $ContainerName' and that Docker Desktop is running"
+}
+
+# --- 3. Wait for the UI, then open it in Edge --------------------------------
+Write-Step "Waiting for the web UI at $UiUrl"
+$ready = $false
+foreach ($i in 1..30) {
+    try {
+        $r = Invoke-WebRequest -Uri $UiUrl -UseBasicParsing -TimeoutSec 2
+        if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 500) { $ready = $true; break }
+    } catch {
+        Start-Sleep -Seconds 1
+    }
+}
+if (-not $ready) {
+    Write-Warn "Web UI did not respond in time. Open $UiUrl in Edge or Chrome, or check 'docker logs $ContainerName'"
+    return
+}
+
+# Edge by name, not the default browser: Browser serial needs Web Serial,
+# which Edge and Chrome have and Firefox does not. Edge ships with Windows.
+Write-Ok "Web UI is up; opening $UiUrl in Microsoft Edge"
+try {
+    Start-Process 'msedge' $UiUrl
+} catch {
+    Write-Warn "Could not start Microsoft Edge. Open $UiUrl in Edge or Chrome (Firefox cannot open the receiver)"
+}
