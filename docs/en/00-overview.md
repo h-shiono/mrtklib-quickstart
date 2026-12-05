@@ -17,6 +17,13 @@ This guide has been verified to work in the following environments.
 - macOS Tahoe 26.5.2 (Apple Silicon)
 - Ubuntu 24.04 (AMD64)
 
+### Checking the service area {#sec-prerequisites-coverage}
+
+MADOCA-PPP is available in Asia and Oceania, where QZSS is visible ([service area](10-concepts.md#fig-madoca-ppp-service-area)).
+
+If you are outside the service area, you may be able to try another service, such as Galileo HAS, with the same receiver.
+See [Other open correction services](11-other-services.md).
+
 ### Preparing the receiver, antenna, and cable {#sec-prerequisites-hardware}
 
 This guide assumes you have the following receiver, antenna, and cable.
@@ -57,7 +64,7 @@ flowchart LR
 
 ## Next steps
 
-- Understand how it works → [Concepts](10-concepts.md)
+- Understand how it works → [About MADOCA-PPP](10-concepts.md) / [Other open correction services](11-other-services.md)
 - Just want to run it
     - Starting for the first time → Install for your OS
     ([Windows](20-install-windows.md) / [macOS](21-install-macos.md) / [Linux](22-install-linux.md))

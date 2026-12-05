@@ -76,7 +76,7 @@ Run the script for your OS. See the docs for detailed steps.
 (Zensical, published to GitHub Pages)
 
 - Overview / big picture → [`docs/en/00-overview.md`](docs/en/00-overview.md)
-- MADOCA-PPP: where it sits and why it converges → [`docs/en/10-concepts.md`](docs/en/10-concepts.md)
+- About MADOCA-PPP: where it sits and why it converges → [`docs/en/10-concepts.md`](docs/en/10-concepts.md)
 - How to read the UI (convergence) → [`docs/en/50-using-ui.md`](docs/en/50-using-ui.md)
 
 > The docs are bilingual (`docs/en/` / `docs/ja/`) and served from one site;

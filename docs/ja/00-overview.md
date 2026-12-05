@@ -17,6 +17,13 @@ MRTKLIB は、初期設定済みの Docker コンテナとして起動し、Web 
 - macOS Tahoe 26.5.2 (Apple Silicon)
 - Ubuntu 24.04 (AMD64)
 
+### サービス範囲の確認 {#sec-prerequisites-coverage}
+
+MADOCA-PPP は、QZSS が見えるアジア・オセアニア地域で利用できます（[サービス範囲](10-concepts.md#fig-madoca-ppp-service-area)）。
+
+サービス範囲の外にいる場合は、Galileo HAS など別のサービスを同じ受信機で試せる可能性があります。
+「[他の補強サービス](11-other-services.md)」を参照してください。
+
 ### 受信機・アンテナ・ケーブルの準備 {#sec-prerequisites-hardware}
 
 本ガイドでは、以下の受信機・アンテナ・ケーブルを使用することを前提としています。
@@ -57,7 +64,7 @@ flowchart LR
 
 ## 次のステップ
 
-- 仕組みを知る → [コンセプト](10-concepts.md)
+- 仕組みを知る → [MADOCA-PPP の概要](10-concepts.md) / [他の補強サービス](11-other-services.md)
 - とにかく動かしたい
     - はじめて起動する → OS 別のインストール
     （[Windows](20-install-windows.md) / [macOS](21-install-macos.md) / [Linux](22-install-linux.md)）
