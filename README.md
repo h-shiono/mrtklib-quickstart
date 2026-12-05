@@ -73,7 +73,7 @@ Run the script for your OS. See the docs for detailed steps.
 ### 2. Learner — "I want to understand how it works"
 
 📖 **[Documentation site](https://h-shiono.github.io/mrtklib-quickstart/)**
-(MkDocs + Material, published to GitHub Pages)
+(Zensical, published to GitHub Pages)
 
 - Overview / big picture → [`docs/en/00-overview.md`](docs/en/00-overview.md)
 - MADOCA-PPP: where it sits and why it converges → [`docs/en/10-concepts.md`](docs/en/10-concepts.md)
@@ -82,7 +82,7 @@ Run the script for your OS. See the docs for detailed steps.
 > The docs are bilingual (`docs/en/` / `docs/ja/`) and served from one site;
 > use the language selector in the header to switch.
 >
-> To preview locally: `uv sync && uv run mkdocs serve`
+> To preview locally: `uv sync && uv run zensical serve`
 
 ### 3. Maintainer — "I want to fix the scripts"
 
@@ -102,7 +102,7 @@ mrtklib-quickstart/
 │  ├─ windows/
 │  └─ macos/
 ├─ docs/                  # OS-independent body text (the substance); bilingual (en/ ja/)
-├─ mkdocs.yml             # documentation site config (MkDocs + Material)
+├─ mkdocs.yml             # documentation site config (read by Zensical)
 ├─ pyproject.toml         # docs toolchain, locked in uv.lock
 ├─ .github/workflows/     # CI for building and publishing the docs
 └─ .gitignore

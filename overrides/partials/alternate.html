@@ -1,5 +1,5 @@
 {#-
-  One-click language toggle, replacing Material's language dropdown.
+  One-click language toggle, replacing the theme's language dropdown.
 
   The site carries exactly two languages side by side (docs/en, docs/ja), so a
   menu whose only choice is "the other one" costs a click for nothing. When the
@@ -8,28 +8,30 @@
   Server-rendered on purpose: the result is a real <a href>, so it needs no
   JavaScript, middle-clicks into a new tab, and never flashes a menu open.
 
-  Anything other than exactly one counterpart falls back to Material's stock
+  Anything other than exactly one counterpart falls back to the stock
   dropdown, which covers both cases that matter:
     - the bilingual top page, which is not under en/ or ja/ and therefore has
       no counterpart -- the menu still offers both entry points, as before
     - a third language, should one ever be added
 -#}
 {% set icon = config.theme.icon.alternate or "material/translate" %}
-{% set ns = namespace(count=0, alt=none, file=none) %}
+{% set ns = namespace(count=0, alt=none, url=none) %}
 
-{% if page and "/" in page.file.src_uri %}
-  {% set cur = page.file.src_uri.split("/", 1)[0] %}
-  {% set stem = page.file.src_uri.split("/", 1)[1] %}
+{#-
+  Zensical's templates run on MiniJinja and get no file collection, so the
+  counterpart cannot be looked up; it is derived from this page's own URL.
+  That is sound only while docs/en and docs/ja hold the same file names,
+  which the two nav lists in mkdocs.yml keep true.
+-#}
+{#- Slices, not .split(): MiniJinja strings have no Python methods. -#}
+{% if page and page.url and page.url[2:3] == "/" %}
+  {% set cur = page.url[:2] %}
+  {% set stem = page.url[3:] %}
   {% for alt in config.extra.alternate %}
-    {% if alt.lang != cur %}
-      {% set match = pages
-        | selectattr("src_uri", "equalto", alt.lang ~ "/" ~ stem)
-        | first %}
-      {% if match %}
-        {% set ns.count = ns.count + 1 %}
-        {% set ns.alt = alt %}
-        {% set ns.file = match %}
-      {% endif %}
+    {% if alt.lang != cur and cur in ["en", "ja"] %}
+      {% set ns.count = ns.count + 1 %}
+      {% set ns.alt = alt %}
+      {% set ns.url = alt.lang ~ "/" ~ stem %}
     {% endif %}
   {% endfor %}
 {% endif %}
@@ -37,7 +39,7 @@
 <div class="md-header__option">
   {% if ns.count == 1 %}
     <a
-      href="{{ ns.file.url | url }}"
+      href="{{ ns.url | url }}"
       hreflang="{{ ns.alt.lang }}"
       class="md-header__button md-icon"
       title="{{ ns.alt.name }}"

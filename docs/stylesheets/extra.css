@@ -1,7 +1,6 @@
-/* mrtklib-quickstart — custom styles on top of mkdocs-material.
+/* mrtklib-quickstart — custom styles on top of Zensical's modern theme.
    Carried over from the previous Quarto theme: the teal accent and the
-   screenshot sizing. Everything else is stock Material, so the site reads as
-   part of the same family as the MRTKLIB documentation. */
+   screenshot sizing. Everything else is the stock theme. */
 
 /* ---- Teal accent (theme.palette uses primary/accent: custom) ------------- */
 [data-md-color-scheme="default"] {
