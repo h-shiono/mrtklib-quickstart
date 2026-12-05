@@ -5,6 +5,7 @@
 ## 本ガイドの目的 {#sec-purpose}
 
 本ガイドでは、Septentrio mosaic-G5 受信機と MRTKLIB を使って、MADOCA-PPP による Real-time PPP 測位を体験することを目的としています。
+MRTKLIB は、初期設定済みの Docker コンテナとして起動し、Web ブラウザ上の GUI から操作します。
 
 ## 始める前に {#sec-prerequisites}
 
