@@ -20,6 +20,10 @@ theme:
   # overrides/partials/alternate.html turns the language dropdown into a
   # one-click toggle, since there are only ever two languages.
   custom_dir: overrides
+  # The favicon and overrides/.icons/mrtklib/logo.svg are unchanged copies from
+  # the MRTKLIB repository, commit 1902336c. Change the logo there, not here:
+  # https://github.com/h-shiono/MRTKLIB/blob/develop/docs/dev/logo.md
+  favicon: assets/favicon.svg
   # One theme language for a bilingual site; javascripts/lang-switch.js sets
   # <html lang> per page. The body font is Noto Sans JP so the Japanese pages
   # get Japanese glyph shapes regardless of the reader's system locale.
@@ -58,7 +62,7 @@ theme:
     code: JetBrains Mono
   icon:
     repo: fontawesome/brands/github
-    logo: material/satellite-uplink
+    logo: mrtklib/logo
 
 # Broken links and stale {#sec-...} anchors, which is how the chapters
 # cross-link, are reported by default (validation.invalid_links and

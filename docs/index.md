@@ -4,46 +4,41 @@ hide:
   - toc
 ---
 
+<!-- Language gateway. The details are in each language's chapters; only the
+     three steps named below have to be kept in step with them.
+     The top-* classes are styled in stylesheets/extra.css ("Top page"). -->
+
+<div class="top-hero" markdown>
+
 # mrtklib-quickstart
 
-<!-- Gateway: one line on what this is, one picture, and an entry per language
-     and OS. Everything else is in each language's chapters, so nothing here
-     has to be kept in step with them. The OS links go straight to that OS's
-     install chapter; an OS whose chapters are not written yet is marked. -->
+MRTKLIB と Septentrio mosaic-G5 で、MADOCA-PPP による Real-time PPP 測位を体験するためのガイドです。<br>
+3 ステップ（<span class="top-hero__step">1. 受信機を接続、</span><span class="top-hero__step">2. Docker で起動、</span><span class="top-hero__step">3. PPP 解を確認）</span><span class="top-hero__step">で始められます。</span>
+{ .top-hero__text lang=ja }
 
-アンテナと受信機をつないで、Web ブラウザを開くだけ。**MRTKLIB** と Septentrio mosaic-G5 で、MADOCA-PPP によるリアルタイム測位を体験するためのガイドです。
-{ .lead }
+Experience real-time MADOCA-PPP positioning with MRTKLIB and the Septentrio mosaic-G5.<br>
+Get started in three steps: <span class="top-hero__step">1. connect the receiver,</span> <span class="top-hero__step">2. start with Docker,</span> <span class="top-hero__step">3. check the PPP solution.</span>
+{ .top-hero__text }
 
-Connect an antenna and a receiver, then open a web browser. A guide to experiencing real-time MADOCA-PPP positioning with **MRTKLIB** and the Septentrio mosaic-G5.
-{ .lead }
+<div class="top-chips" markdown>
 
-<!-- TODO(screenshot): replace with the Real-time view while positioning (a fix, with the map or 2D plot). -->
-![MRTKLIB Console](assets/img/mrtklib-console.png){ .hero }
+- MADOCA-PPP
+- mosaic-G5
+- Real-time PPP
+- Docker
 
-<div class="grid cards" markdown>
+</div>
+
+</div>
+
+<div class="grid cards top-languages" markdown>
 
 -   🇯🇵 __日本語__
 
-    ---
-
-    お使いの OS を選んで、インストールから始めます。
-
-    [Windows](ja/20-install-windows.md){ .md-button .md-button--primary }
-    [macOS（準備中）](ja/21-install-macos.md){ .md-button }
-    [Linux（準備中）](ja/22-install-linux.md){ .md-button }
-
-    [:octicons-arrow-right-24: はじめに全体像を読む](ja/00-overview.md)
+    [日本語で読む](ja/00-overview.md){ .md-button .md-button--primary lang=ja }
 
 -   🇬🇧 __English__
 
-    ---
-
-    Choose your OS and start with the installation.
-
-    [Windows](en/20-install-windows.md){ .md-button .md-button--primary }
-    [macOS (in preparation)](en/21-install-macos.md){ .md-button }
-    [Linux (in preparation)](en/22-install-linux.md){ .md-button }
-
-    [:octicons-arrow-right-24: Read the overview first](en/00-overview.md)
+    [Read in English](en/00-overview.md){ .md-button .md-button--primary }
 
 </div>
