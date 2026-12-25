@@ -80,6 +80,130 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
+/* ---- Top page ------------------------------------------------------------ */
+/* Hero, then a card per language (docs/index.md). Theme variables only, so it
+   follows the palette in light and dark. */
+.md-typeset .top-hero {
+  position: relative;
+  /* Not hidden: that would make the hero shrink to fit beside the floating
+     edit button. */
+  overflow: clip;
+  padding: 2.4rem 1.2rem 2rem;
+  text-align: center;
+  background-color: var(--md-code-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.8rem;
+}
+
+/* The logo above the title, and again large and faint, running off the top
+   right corner. Masking the favicon colours it from the theme instead of the
+   file's own ink, and keeps docs/assets/favicon.svg the only copy used here. */
+.md-typeset .top-hero h1::before,
+.md-typeset .top-hero::before {
+  content: "";
+  display: block;
+  background-color: var(--md-default-fg-color);
+  -webkit-mask: url("../assets/favicon.svg") center / contain no-repeat;
+  mask: url("../assets/favicon.svg") center / contain no-repeat;
+}
+
+.md-typeset .top-hero h1::before {
+  width: 5rem;
+  height: 5rem;
+  margin: 0 auto 0.6rem;
+  background-color: currentcolor; /* the title's: pure white in dark mode */
+}
+
+.md-typeset .top-hero::before {
+  position: absolute;
+  top: -4rem;
+  right: -3.5rem;
+  width: 17rem;
+  height: 17rem;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+/* Keep the content above the faint logo. */
+.md-typeset .top-hero > * {
+  position: relative;
+}
+
+.md-typeset .top-hero h1 {
+  margin: 0 0 0.8rem;
+}
+
+/* The hidden permalink still takes up width and pushes the title off centre. */
+.md-typeset .top-hero h1 .headerlink {
+  display: none;
+}
+
+/* The edit button floats; let it sit in the hero's corner. */
+.md-content__button:has(~ .top-hero) {
+  position: relative;
+  z-index: 1;
+  margin: 0.4rem;
+}
+
+.md-typeset .top-hero__text {
+  max-width: 40rem;
+  margin: 0.7rem auto;
+  color: var(--md-default-fg-color--light);
+  text-wrap: balance;
+}
+
+/* On a narrow screen, break between the steps and not inside one (nor inside
+   the end of the Japanese sentence). */
+.md-typeset .top-hero__step {
+  white-space: nowrap;
+}
+
+.md-typeset .top-chips ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .top-chips ul > li {
+  margin: 0;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.65rem;
+  color: var(--md-default-fg-color--light);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 1rem;
+}
+
+.md-typeset .top-languages {
+  margin-top: 0.8rem;
+}
+
+/* Language on the left, button on the right. */
+.md-typeset .grid.top-languages > ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.md-typeset .grid.top-languages > ul > li > p {
+  margin: 0;
+}
+
+@media screen and (max-width: 44.984375em) {
+  /* Clear of the logo and the title. */
+  .md-typeset .top-hero::before {
+    top: -2.2rem;
+    right: -2.4rem;
+    width: 8.5rem;
+    height: 8.5rem;
+  }
+}
+
 /* ---- Language link in the header ----------------------------------------- */
 /* overrides/partials/alternate.html puts the other language's name next to
    the translate icon. .md-icon sizes its box for a lone icon, so lay the two
