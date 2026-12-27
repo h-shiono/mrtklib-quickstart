@@ -14,7 +14,7 @@
 
     git が使える方は、`git clone` でリポジトリをクローンする方法でも問題ありません。
     ```bash
-    git clone git@github.com:h-shiono/mrtklib-quickstart.git
+    git clone https://github.com/h-shiono/mrtklib-quickstart.git
     ```
 
 ## MRTKLIB の起動 {#sec-win-mrtklib-run}
