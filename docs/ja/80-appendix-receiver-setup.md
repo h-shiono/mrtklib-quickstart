@@ -1,8 +1,9 @@
 # 付録：受信機の手動設定
 
 <!-- Appendix: manual receiver configuration via RxControl.
-     The start script configures the receiver automatically; this chapter is
-     for understanding what it does and for manual fallback / verification.
+     The receiver is normally configured in the UI (Receiver tab), or by
+     start-usbipd.bat on the usbipd path; this chapter is for understanding
+     the settings and for manual fallback / verification.
      Consolidates the former Windows/Linux and macOS receiver-setup chapters. -->
 
 !!! note "ノート"
@@ -23,9 +24,15 @@ MADOCA-PPP による測位は、受信機自身が測った**観測量**（擬�
 | --- | --- |
 | **QZSL6 信号を Tracking** | L6 信号を追尾・受信するために必要です。`QZSRawL6E`（MADOCA-PPP：軌道・クロック・バイアス補正）と `QZSRawL6D`（広域電離圏補正）が得られます。 |
 | **全コンステレーションを Tracking (All)** | 補強対象の GPS / GLONASS / Galileo / BeiDou / QZSS の観測量を得るために必要です。 |
-| **SBF を `USB1` に出力** | コンテナは USB シリアル経由で SBF を読みます。`COM1` は物理シリアルで USB には出ないため `USB1` を選びます。 |
+| **SBF を USB ポート（`USB1`）に出力** | MRTKLIB は受信機の USB シリアルポートから SBF を受け取ります。`COM1` は物理シリアルで USB には出ません。USB ポートは `USB1` と `USB2` の 2 つがあり、本章では `USB1` を使います。 |
 | **`Support` メッセージ群** | 生観測量（`MeasEpoch`）・航法データ・`QZSRawL6D/E` をまとめて含み、PPP に必要な入力が揃います。 |
 | **`Boot` に保存** | 電源を入れ直しても設定が残るようにするために必要です。 |
+
+!!! note "UI のプリセットとの違い"
+
+    UI の `Receiver` タブのプリセット `MADOCA-PPP (QZSS L6E)` は、`Support` 群ではなく必要なメッセージを個別に選んで出力します。
+    出力先は、そのとき接続しているポート（`USB1` または `USB2`）です。
+    航法データは GPS / Galileo / QZSS のもので、GLONASS と BeiDou の航法データは含まれません（mrtklib-docker-ui v0.5.1）。
 
 以下は、上記を RxControl の GUI で手動設定する手順です（Windows / Linux 共通、画面は Windows）。
 
@@ -125,7 +132,10 @@ USB ケーブルを使用して、受信機を Windows または Linux の PC �
 
 !!! danger "重要"
 
-    出力先は必ず `USB1` を選択してください。`COM1` は物理シリアルポートのため、USB 経由でコンテナに SBF が届きません。
+    出力先に `COM1` を選択しないでください。`COM1` は物理シリアルポートのため、USB 経由では SBF が届きません。
+
+    標準の手順（`start.bat`）では、Web ブラウザで開くポートを、ここで設定した出力先（`USB1`）に合わせる必要があります。
+    接続中のポート名は UI の `Receiver` タブに表示されます。`USB2` と表示された場合は、もう一方の COM ポートを選び直してください。
 
 ![](../assets/img/windows/rxcontrol-sbf-output.png)
 

@@ -14,7 +14,7 @@ After downloading, extract `mrtklib-quickstart-main.zip` to a folder of your cho
 
     If you have git available, cloning the repository with `git clone` also works.
     ```bash
-    git clone git@github.com:h-shiono/mrtklib-quickstart.git
+    git clone https://github.com/h-shiono/mrtklib-quickstart.git
     ```
 
 ## Running MRTKLIB {#sec-win-mrtklib-run}
@@ -101,10 +101,10 @@ The first run downloads the `mrtklib-docker-ui` image, which takes a few minutes
 
 ```powershell
 ==> Starting the mrtklib-docker-ui container
-==> Downloading the image (hatognss/mrtklib-docker-ui:0.5.0); this takes a few minutes the first time
-0.5.0: Pulling from hatognss/mrtklib-docker-ui
+==> Downloading the image (hatognss/mrtklib-docker-ui:0.5.1); this takes a few minutes the first time
+0.5.1: Pulling from hatognss/mrtklib-docker-ui
 ...
-==> docker run (hatognss/mrtklib-docker-ui:0.5.0)
+==> docker run (hatognss/mrtklib-docker-ui:0.5.1)
     If this waits, answer the Docker Desktop dialogs asking to share a folder (they may be behind this window).
     If there is none and it still waits after a minute, WSL is probably not installed: see docs 90-troubleshooting.
 ```
@@ -113,7 +113,7 @@ On the first run, two kinds of confirmation are shown while the container starts
 
 **Folder sharing (Docker Desktop)**
 
-You are asked whether to share `workspace` and `data`, which are inside the `mrtklib-quickstart-data` folder created next to the folder where you extracted `mrtklib-quickstart`.
+You are asked whether to share `workspace` and `data`, which are inside the `mrtklib-quickstart-data` folder created inside the folder where you extracted `mrtklib-quickstart`.
 It is shown once per folder, **twice in total**; click "Yes" both times to allow it.
 
 ![](../assets/img/windows/docker-filesharing.png)

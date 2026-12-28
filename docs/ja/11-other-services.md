@@ -101,7 +101,7 @@ SouthPAN は 2022年9月から early Open Service として提供されていま
 2. **測位の設定**: そのサービス用の Preset を読み込みます。
 
 <figure class="md-table-figure" markdown id="tbl-other-services-presets">
-<figcaption>サービスごとの設定（mrtklib-docker-ui v0.5.0）</figcaption>
+<figcaption>サービスごとの設定（mrtklib-docker-ui v0.5.1）</figcaption>
 
 | サービス | 受信機の出力プリセット（Streams > Receiver） | 測位の Preset（Real-time） |
 | --- | --- | --- |

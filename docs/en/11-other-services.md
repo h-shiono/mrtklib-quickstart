@@ -101,7 +101,7 @@ The flow is the same as for MADOCA-PPP for every service. Only two things change
 2. **Positioning settings**: load the preset for the service.
 
 <figure class="md-table-figure" markdown id="tbl-other-services-presets">
-<figcaption>Settings per service (mrtklib-docker-ui v0.5.0)</figcaption>
+<figcaption>Settings per service (mrtklib-docker-ui v0.5.1)</figcaption>
 
 | Service | Receiver output preset (Streams > Receiver) | Positioning preset (Real-time) |
 | --- | --- | --- |

@@ -28,7 +28,7 @@ $UiUrl         = "http://localhost:$HostPort"
 # short timeout, so a probe of $UiUrl can fail on a UI that is up.
 $ProbeUrl      = "http://127.0.0.1:$HostPort"
 
-# Host directories for the container volumes: next to the extracted project,
+# Host directories for the container volumes: inside the extracted project,
 # where the logged-in user always has access (see run-container.ps1).
 $RepoRoot  = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 $DataRoot  = Join-Path $RepoRoot 'mrtklib-quickstart-data'

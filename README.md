@@ -10,9 +10,9 @@ so it runs even if you are not comfortable with Docker.
 This repository wraps
 [mrtklib-docker-ui](https://github.com/h-shiono/mrtklib-docker-ui) with
 OS-specific launch / first-run scripts (Windows / macOS / Linux) and the
-OS-independent teaching material, all in one place. A single `start` script
-configures the receiver, attaches its USB, launches the container, and opens the
-web UI.
+OS-independent teaching material, all in one place. On Windows, a single `start`
+script launches the container and opens the web UI, where you connect and
+configure the receiver.
 
 ## What you'll need
 
@@ -41,20 +41,23 @@ flowchart LR
   qzs((QZS)) -.-> ant
 
   ant -- RF --> rcv(mosaic-G5 P6)
-  rcv -- "USB Serial<br/>(SBF)" --> engine["MRTKLIB Engine"]
+  rcv -- "USB Serial<br/>(SBF)" --> ui
 
   subgraph Host
+    ui["Web UI<br/>(Web browser)"]
     subgraph Docker
-      engine <--> ui[Web UI]
+      engine["MRTKLIB Engine"]
     end
+    ui <--> engine
   end
 
   ui -.- user((User))
 ```
 
 The receiver observes GPS / GLONASS / Galileo / BeiDou / QZSS and outputs the raw
-measurements plus the QZSS L6 corrections as SBF; MRTKLIB (in Docker) computes the
-PPP solution and shows it in the web UI.
+measurements plus the QZSS L6 corrections as SBF. The web browser reads the
+receiver's USB serial port and passes the data to MRTKLIB (in Docker), which
+computes the PPP solution; the web UI shows the result.
 
 ---
 

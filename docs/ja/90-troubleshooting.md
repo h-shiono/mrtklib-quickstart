@@ -52,8 +52,6 @@
 `docker run failed` や `docker command not found`、あるいは起動が進まない場合。
 
 - **Docker Desktop が起動しているか** — タスクバーの隠れているインジケーターで 🐳 にカーソルを重ね、`Docker Desktop Running` を確認します。起動していなければ Docker Desktop を起動してから再実行してください。
-    - ログインユーザと管理者ユーザが異なる場合 → [Docker Desktop を管理者権限で起動する](#sec-troubleshooting-docker-admin)
-- **`... workspace: Access is denied` や `... no such file or directory` と表示される** — Docker Desktop が WSL2 バックエンドで動作していない場合に多く発生します。[Docker Desktop が WSL2 バックエンドで動作していない](#sec-troubleshooting-backend) を参照してください。
 - **`==> docker run (...)` と表示されたまま先に進まない** — まず、Docker Desktop のフォルダ共有の確認（`Docker Desktop - Filesharing`）が他のウィンドウの後ろに表示されていないかを確認し、表示されていれば「Yes」をクリックします（[Docker コンテナの起動](30-run-windows.md#sec-win-mrtklib-run-container)）。確認の画面がないのに進まない場合は、WSL がインストールされていません。WSL がなくても Docker Desktop は `Docker Desktop Running` と表示されますが、コンテナは起動しません。`Ctrl` + `C` で中断し、[WSL のインストール](20-install-windows.md#sec-win-wsl2-install) と再起動を行ってから、[Docker Desktop の動作確認](20-install-windows.md#sec-win-docker-backend) をやり直してください。
 - **`docker command not found`** — Docker Desktop 自体が未インストールです。[インストール（Windows）](20-install-windows.md)をご参照ください。
 - **ポート 8080 / 2101 が使用中** — 既存コンテナや他アプリがこれらのポートを使っていると起動に失敗します。詳しくは [ポートが使用中で起動できない](#sec-troubleshooting-port-in-use) を参照してください。
@@ -63,6 +61,10 @@
     ```powershell
     docker logs mrtklib-web-ui
     ```
+
+- **usbipd-win を使う場合（`start-usbipd.bat`）** — 上記に加えて、次の項目も確認してください。
+    - ログインユーザと管理者ユーザが異なる場合 → [Docker Desktop を管理者権限で起動する](#sec-troubleshooting-docker-admin)
+    - `... workspace: Access is denied` や `... no such file or directory` と表示される場合 → [Docker Desktop が WSL2 バックエンドで動作していない](#sec-troubleshooting-backend)
 
 ## ポートが使用中で起動できない {#sec-troubleshooting-port-in-use}
 
@@ -145,7 +147,7 @@ $OutPort       = 2101   # TCP/IP output of the solution
 
 !!! danger "重要"
 
-    `$OutPort` を変更した場合は、UI の `Output & Log Streams` で設定する TCP Server のポート番号も同じ値に合わせてください。数字が一致していないと外部から接続できません。
+    `$OutPort` を変更した場合は、UI の `Output Streams` で設定する TCP Server のポート番号も同じ値に合わせてください。数字が一致していないと外部から接続できません。
 
 ## ブラウザで UI が開かない {#sec-troubleshooting-browser-not-opening}
 
@@ -159,7 +161,7 @@ $OutPort       = 2101   # TCP/IP output of the solution
     動作している場合
     ```powershell
     CONTAINER ID   IMAGE                                    COMMAND                   CREATED          STATUS                    PORTS                                         NAMES
-    afa58c127340   hatognss/mrtklib-docker-ui:0.5.0   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
+    afa58c127340   hatognss/mrtklib-docker-ui:0.5.1   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
     ```
 
     動作していない場合
@@ -219,7 +221,7 @@ usbipd: error: There is no WSL 2 distribution running; ...
 
 `usbipd attach --wsl` には、実体のある WSL2 ディストリビューション（本ガイドでは Ubuntu）が必要です。Docker Desktop の内部ディストリビューション（`docker-desktop`）はアタッチ先として認識されません。
 
-- **Ubuntu をインストールする** — 未導入の場合は、[インストール（Windows）](40-usbipd-windows.md#sec-usbipd-install-ubuntu) の手順に従って `wsl --install -d Ubuntu` を実行し、初回セットアップ（ユーザー名・パスワード）を完了します。
+- **Ubuntu をインストールする** — 未導入の場合は、[Ubuntu のインストール](40-usbipd-windows.md#sec-usbipd-install-ubuntu) の手順に従って `wsl --install -d Ubuntu` を実行し、初回セットアップ（ユーザー名・パスワード）を完了します。
 - **WSL2 で動作しているか確認する** — 次のコマンドで `Ubuntu` が表示され、`VERSION` が `2` であることを確認します。
 
     ```powershell
@@ -279,7 +281,7 @@ wsl -l -v
 ```
 
 `docker-desktop` が表示されない場合は Hyper-V バックエンドで動作しています。
-[インストール（Windows）](40-usbipd-windows.md#sec-usbipd-install-backend) の手順に従って `Use the WSL 2 based engine` を有効化し、`WSL Integration` で `Ubuntu` をオンにしてから、`start-usbipd.bat` を再実行してください。
+[Docker Desktop のバックエンド設定](40-usbipd-windows.md#sec-usbipd-install-backend) の手順に従って `Use the WSL 2 based engine` を有効化し、`WSL Integration` で `Ubuntu` をオンにしてから、`start-usbipd.bat` を再実行してください。
 
 !!! note "ノート"
 

@@ -52,8 +52,6 @@ To keep positioning after the tab is closed, use the method in [Passing the rece
 If you see `docker run failed` or `docker command not found`, or startup does not proceed.
 
 - **Is Docker Desktop running?** — Hover over the 🐳 icon in the taskbar's hidden icons and confirm `Docker Desktop Running`. If it is not running, start Docker Desktop and try again.
-    - If the logged-in user and the administrator user are different → [Run Docker Desktop as administrator](#sec-troubleshooting-docker-admin)
-- **You see `... workspace: Access is denied` or `... no such file or directory`** — This often happens when Docker Desktop is not running on the WSL2 backend. See [Docker Desktop is not running on the WSL2 backend](#sec-troubleshooting-backend).
 - **It stays at `==> docker run (...)` and goes no further** — First check whether Docker Desktop's folder sharing confirmation (`Docker Desktop - Filesharing`) is open behind another window, and click "Yes" if it is ([Starting the Docker container](30-run-windows.md#sec-win-mrtklib-run-container)). If there is no confirmation and it still goes no further, WSL is not installed. Without WSL, Docker Desktop still shows `Docker Desktop Running`, but no container starts. Interrupt with `Ctrl` + `C`, complete [Install WSL](20-install-windows.md#sec-win-wsl2-install) and restart, then redo [Check that Docker Desktop works](20-install-windows.md#sec-win-docker-backend).
 - **`docker command not found`** — Docker Desktop itself is not installed. See [Install (Windows)](20-install-windows.md).
 - **Port 8080 / 2101 is in use** — If an existing container or another application is using these ports, startup fails. See [Cannot start because a port is in use](#sec-troubleshooting-port-in-use) for details.
@@ -63,6 +61,10 @@ If you see `docker run failed` or `docker command not found`, or startup does no
     ```powershell
     docker logs mrtklib-web-ui
     ```
+
+- **If you use usbipd-win (`start-usbipd.bat`)** — In addition to the above, check the following.
+    - If the logged-in user and the administrator user are different → [Run Docker Desktop as administrator](#sec-troubleshooting-docker-admin)
+    - If you see `... workspace: Access is denied` or `... no such file or directory` → [Docker Desktop is not running on the WSL2 backend](#sec-troubleshooting-backend)
 
 ## Cannot start because a port is in use {#sec-troubleshooting-port-in-use}
 
@@ -145,7 +147,7 @@ $OutPort       = 2101   # TCP/IP output of the solution
 
 !!! danger "Important"
 
-    If you change `$OutPort`, also match the TCP Server port number set in `Output & Log Streams` in the UI to the same value. If the numbers do not match, external connections will not work.
+    If you change `$OutPort`, also match the TCP Server port number set in `Output Streams` in the UI to the same value. If the numbers do not match, external connections will not work.
 
 ## UI does not open in the browser {#sec-troubleshooting-browser-not-opening}
 
@@ -159,7 +161,7 @@ $OutPort       = 2101   # TCP/IP output of the solution
     When it is running
     ```powershell
     CONTAINER ID   IMAGE                                    COMMAND                   CREATED          STATUS                    PORTS                                         NAMES
-    afa58c127340   hatognss/mrtklib-docker-ui:0.5.0   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
+    afa58c127340   hatognss/mrtklib-docker-ui:0.5.1   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
     ```
 
     When it is not running
@@ -219,7 +221,7 @@ usbipd: error: There is no WSL 2 distribution running; ...
 
 `usbipd attach --wsl` requires an actual WSL2 distribution (Ubuntu, in this guide). Docker Desktop's internal distribution (`docker-desktop`) is not recognized as an attach target.
 
-- **Install Ubuntu** — If it is not installed yet, follow the steps in [Install (Windows)](40-usbipd-windows.md#sec-usbipd-install-ubuntu) to run `wsl --install -d Ubuntu` and complete the initial setup (username and password).
+- **Install Ubuntu** — If it is not installed yet, follow the steps in [Ubuntu](40-usbipd-windows.md#sec-usbipd-install-ubuntu) to run `wsl --install -d Ubuntu` and complete the initial setup (username and password).
 - **Check that it is running on WSL2** — Run the following command and confirm that `Ubuntu` is listed with `VERSION` set to `2`.
 
     ```powershell
@@ -279,7 +281,7 @@ wsl -l -v
 ```
 
 If `docker-desktop` is not listed, it is running on the Hyper-V backend.
-Follow the steps in [Install (Windows)](40-usbipd-windows.md#sec-usbipd-install-backend) to enable `Use the WSL 2 based engine`, turn on `Ubuntu` under `WSL integration`, and then run `start-usbipd.bat` again.
+Follow the steps in [Docker Desktop backend settings](40-usbipd-windows.md#sec-usbipd-install-backend) to enable `Use the WSL 2 based engine`, turn on `Ubuntu` under `WSL integration`, and then run `start-usbipd.bat` again.
 
 !!! note "Note"
 

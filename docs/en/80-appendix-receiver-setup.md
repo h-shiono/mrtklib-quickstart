@@ -1,8 +1,9 @@
 # Appendix: Receiver Setup
 
 <!-- Appendix: manual receiver configuration via RxControl.
-     The start script configures the receiver automatically; this chapter is
-     for understanding what it does and for manual fallback / verification.
+     The receiver is normally configured in the UI (Receiver tab), or by
+     start-usbipd.bat on the usbipd path; this chapter is for understanding
+     the settings and for manual fallback / verification.
      Consolidates the former Windows/Linux and macOS receiver-setup chapters. -->
 
 !!! note "Note"
@@ -23,9 +24,15 @@ The configuration below is the minimum setup for this.
 | --- | --- |
 | **Track the QZSL6 signal** | Needed to track and receive the L6 signal. This provides `QZSRawL6E` (MADOCA-PPP: orbit, clock, and bias corrections) and `QZSRawL6D` (wide-area ionospheric correction). |
 | **Track all constellations (All)** | Needed to obtain raw measurements for the augmented GPS / GLONASS / Galileo / BeiDou / QZSS constellations. |
-| **Output SBF to `USB1`** | The container reads SBF via USB serial. `COM1` is a physical serial port and is not exposed over USB, so select `USB1`. |
+| **Output SBF to a USB port (`USB1`)** | MRTKLIB receives SBF from the receiver's USB serial port. `COM1` is a physical serial port and is not exposed over USB. There are two USB ports, `USB1` and `USB2`; this chapter uses `USB1`. |
 | **`Support` message group** | Bundles raw measurements (`MeasEpoch`), navigation data, and `QZSRawL6D/E`, providing the inputs required for PPP. |
 | **Save to `Boot`** | Needed so the configuration persists after power-cycling. |
+
+!!! note "How the UI preset differs"
+
+    The `MADOCA-PPP (QZSS L6E)` preset in the `Receiver` tab of the UI selects the messages it needs one by one, instead of the `Support` group.
+    It outputs them on the port you are connected to at that moment (`USB1` or `USB2`).
+    Its navigation data covers GPS / Galileo / QZSS; navigation data for GLONASS and BeiDou is not included (mrtklib-docker-ui v0.5.1).
 
 The following are the steps to manually configure the above using the RxControl GUI (common to Windows / Linux; screenshots are from Windows).
 
@@ -125,7 +132,10 @@ Open `Communication` > `Output Settings` > `SBF Output...`.
 
 !!! danger "Important"
 
-    Be sure to select `USB1` as the output destination. `COM1` is a physical serial port, so SBF will not reach the container over USB.
+    Do not select `COM1` as the output destination. It is a physical serial port, so SBF does not arrive over USB.
+
+    With the standard steps (`start.bat`), the port you open in the web browser must match the output destination set here (`USB1`).
+    The `Receiver` tab of the UI shows the name of the port you are connected to. If it shows `USB2`, select the other COM port instead.
 
 ![](../assets/img/windows/rxcontrol-sbf-output.png)
 

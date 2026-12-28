@@ -101,10 +101,10 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
 
 ```powershell
 ==> Starting the mrtklib-docker-ui container
-==> Downloading the image (hatognss/mrtklib-docker-ui:0.5.0); this takes a few minutes the first time
-0.5.0: Pulling from hatognss/mrtklib-docker-ui
+==> Downloading the image (hatognss/mrtklib-docker-ui:0.5.1); this takes a few minutes the first time
+0.5.1: Pulling from hatognss/mrtklib-docker-ui
 ...
-==> docker run (hatognss/mrtklib-docker-ui:0.5.0)
+==> docker run (hatognss/mrtklib-docker-ui:0.5.1)
     If this waits, answer the Docker Desktop dialogs asking to share a folder (they may be behind this window).
     If there is none and it still waits after a minute, WSL is probably not installed: see docs 90-troubleshooting.
 ```
@@ -113,7 +113,7 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
 
 **フォルダの共有（Docker Desktop）**
 
-`mrtklib-quickstart` を展開したフォルダの隣に作られる `mrtklib-quickstart-data` フォルダ内の、`workspace` と `data` を共有してよいかを確認されます。
+`mrtklib-quickstart` を展開したフォルダの中に作られる `mrtklib-quickstart-data` フォルダ内の、`workspace` と `data` を共有してよいかを確認されます。
 フォルダごとに 1 回ずつ、**合計 2 回表示されます**ので、どちらも「Yes」をクリックして許可します。
 
 ![](../assets/img/windows/docker-filesharing.png)
@@ -140,11 +140,6 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
 ==> Waiting for the web UI at http://localhost:8080
 [OK] Web UI is up; opening http://localhost:8080 in Microsoft Edge
 ```
-
-Windows セキュリティ
-パブリックネットワークとプライベートネットワークにこのアプリへのアクセスを許可しますか？
-
-「許可」
 
 実行が完了すると、コマンド プロンプトの画面は次のようになります（初回の例）。
 

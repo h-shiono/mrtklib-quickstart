@@ -28,7 +28,7 @@ $ReceiverIdPattern = "VID_${ReceiverVendorId}&PID_${ReceiverProductId}"
 # it takes; the prerequisite check and run-container.ps1 both read these.
 $ContainerName = 'mrtklib-web-ui'
 # One image for both launchers (start.bat and start-usbipd.bat).
-$Image         = 'hatognss/mrtklib-docker-ui:0.5.0'   # alt: ghcr.io/h-shiono/mrtklib-docker-ui:0.5.0
+$Image         = 'hatognss/mrtklib-docker-ui:0.5.1'   # alt: ghcr.io/h-shiono/mrtklib-docker-ui:0.5.1
 $HostPort      = 8080   # web UI (MRTKLIB Console)
 $OutPort       = 2101   # TCP/IP output of the solution
 

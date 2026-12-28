@@ -46,8 +46,10 @@
 MRTKLIB の測位結果は様々な形で外部出力し、利活用することができます。
 本章では出力方法に応じた設定方法を説明します。
 
-出力の設定は、UI の `Output & Log Streams` にある `Output 1 (Solution)` で行います。
-複数の出力設定を行いたい場合には、`Output & Log Streams` の右側にある `+` をクリックすることで、出力設定を増やすことができます。
+出力の設定は、UI の `Output Streams` にある `Output 1 (Solution)` で行います。
+複数の出力設定を行いたい場合には、`Output Streams` の右側にある `+` をクリックすることで、出力設定を増やすことができます。
+
+<!-- TODO(screenshot): 見出しが旧表示（Output & Log Streams）のまま。撮り直す。 -->
 
 ![](../assets/img/mrtklib-output.png)
 
@@ -72,7 +74,7 @@ MRTKLIB の測位結果は様々な形で外部出力し、利活用すること
 
 `Type` を選ぶと `Path` と `Format` が入力できるようになります。
 `Path` の書式は出力方法ごとに異なるため、以下の各節を参照してください。
-`Output & Log Streams` の見出しの右にある `?` アイコンからも、書式の一覧を確認できます。
+`Output Streams` の見出しの右にある `?` アイコンからも、書式の一覧を確認できます。
 
 ## 出力フォーマットの選択 {#sec-output-format}
 

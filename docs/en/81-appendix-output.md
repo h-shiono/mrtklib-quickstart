@@ -46,8 +46,10 @@
 MRTKLIB's positioning solution can be output externally in various forms for use elsewhere.
 This chapter explains how to configure each output method.
 
-Output is configured in `Output 1 (Solution)` under `Output & Log Streams` in the UI.
-If you want to configure multiple outputs, click the `+` on the right side of `Output & Log Streams` to add more output configurations.
+Output is configured in `Output 1 (Solution)` under `Output Streams` in the UI.
+If you want to configure multiple outputs, click the `+` on the right side of `Output Streams` to add more output configurations.
+
+<!-- TODO(screenshot): still shows the old heading (Output & Log Streams); retake. -->
 
 ![](../assets/img/mrtklib-output.png)
 
@@ -72,7 +74,7 @@ Click `Type` to select the output method from the dropdown.
 
 Once you select `Type`, you can enter `Path` and `Format`.
 The `Path` format differs by output method, so refer to the sections below.
-You can also view the list of `Path` formats from the `?` icon to the right of the `Output & Log Streams` heading.
+You can also view the list of `Path` formats from the `?` icon to the right of the `Output Streams` heading.
 
 ## Selecting the output format {#sec-output-format}
 
