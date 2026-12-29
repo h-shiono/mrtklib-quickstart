@@ -32,7 +32,6 @@ MADOCA-PPP による測位は、受信機自身が測った**観測量**（擬�
 
     UI の `Receiver` タブのプリセット `MADOCA-PPP (QZSS L6E)` は、`Support` 群ではなく必要なメッセージを個別に選んで出力します。
     出力先は、そのとき接続しているポート（`USB1` または `USB2`）です。
-    航法データは GPS / Galileo / QZSS のもので、GLONASS と BeiDou の航法データは含まれません（mrtklib-docker-ui v0.5.1）。
 
 以下は、上記を RxControl の GUI で手動設定する手順です（Windows / Linux 共通、画面は Windows）。
 

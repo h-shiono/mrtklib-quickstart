@@ -240,7 +240,7 @@ Rewrite the values near the top of the following file to unused port numbers.
     When it is running
     ```powershell
     CONTAINER ID   IMAGE                                    COMMAND                   CREATED          STATUS                    PORTS                                         NAMES
-    afa58c127340   hatognss/mrtklib-docker-ui:0.5.1   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
+    afa58c127340   hatognss/mrtklib-docker-ui:0.5.2   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
     ```
 
     When it is not running

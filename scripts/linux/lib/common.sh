@@ -15,7 +15,7 @@ RECEIVER_VENDOR_ID='152a'
 RECEIVER_PRODUCT_ID='8231'
 
 CONTAINER_NAME='mrtklib-web-ui'
-IMAGE='hatognss/mrtklib-docker-ui:0.5.1'   # alt: ghcr.io/h-shiono/mrtklib-docker-ui:0.5.1
+IMAGE='hatognss/mrtklib-docker-ui:0.5.2'   # alt: ghcr.io/h-shiono/mrtklib-docker-ui:0.5.2
 HOST_PORT=8080   # web UI (MRTKLIB Console)
 OUT_PORT=2101    # TCP/IP output of the solution
 

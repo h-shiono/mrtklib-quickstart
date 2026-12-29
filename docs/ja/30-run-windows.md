@@ -101,10 +101,10 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
 
 ```powershell
 ==> Starting the mrtklib-docker-ui container
-==> Downloading the image (hatognss/mrtklib-docker-ui:0.5.1); this takes a few minutes the first time
-0.5.1: Pulling from hatognss/mrtklib-docker-ui
+==> Downloading the image (hatognss/mrtklib-docker-ui:0.5.2); this takes a few minutes the first time
+0.5.2: Pulling from hatognss/mrtklib-docker-ui
 ...
-==> docker run (hatognss/mrtklib-docker-ui:0.5.1)
+==> docker run (hatognss/mrtklib-docker-ui:0.5.2)
     If this waits, answer the Docker Desktop dialogs asking to share a folder (they may be behind this window).
     If there is none and it still waits after a minute, WSL is probably not installed: see docs 90-troubleshooting.
 ```

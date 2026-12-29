@@ -168,6 +168,11 @@ The number of satellites rises, and the solution type moves from `Single` to `PP
 Thanks to wide-area ionospheric correction, you can get a FIX solution within a few minutes under good conditions.
 Where the sky is obstructed, the solution may stay float and not reach FIX.
 
+!!! warning "Caution"
+
+    For a while after positioning starts, the position can be off by several metres even when `Fix` is shown.
+    Wait until the position in the `2D` view stops moving before you use the result.
+
 ### Switching charts {#sec-run-ppp-chart}
 
 In `Chart`, you can show or hide `2D` / `Map` / `Sky/SNR` / `Time series` by clicking each of them.

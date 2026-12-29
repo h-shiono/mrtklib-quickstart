@@ -32,7 +32,6 @@ The configuration below is the minimum setup for this.
 
     The `MADOCA-PPP (QZSS L6E)` preset in the `Receiver` tab of the UI selects the messages it needs one by one, instead of the `Support` group.
     It outputs them on the port you are connected to at that moment (`USB1` or `USB2`).
-    Its navigation data covers GPS / Galileo / QZSS; navigation data for GLONASS and BeiDou is not included (mrtklib-docker-ui v0.5.1).
 
 The following are the steps to manually configure the above using the RxControl GUI (common to Windows / Linux; screenshots are from Windows).
 
