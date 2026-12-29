@@ -43,6 +43,9 @@ You need no base station and no communication link, and you can try each one wit
 The Centimeter Level Augmentation Service (CLAS) is broadcast on the QZSS L6D signal, for use within Japan.
 In addition to satellite orbit, clock and bias corrections, it delivers ionospheric and tropospheric corrections, so **PPP-RTK** reaches centimeter-level accuracy in about 1 minute.
 
+At [live.hatognss.dev](https://live.hatognss.dev/), a public dashboard shows real-time CLAS positioning with MRTKLIB, using IGS stations as the test sites.
+Take a look if you are interested.
+
 How it compares with MADOCA-PPP is explained in [Correction data delivered by QZSS and how it fits in](10-concepts.md#sec-qzss-corrections).
 
 - Official information: [Centimeter Level Augmentation Service (CLAS)](https://qzss.go.jp/en/overview/services/sv06_clas.html) (QZSS website)

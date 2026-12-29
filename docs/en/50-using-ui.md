@@ -172,6 +172,8 @@ Where the sky is obstructed, the solution may stay float and not reach FIX.
 
 In `Chart`, you can show or hide `2D` / `Map` / `Sky/SNR` / `Time series` by clicking each of them.
 
+![](../assets/img/mrtklib-chart.png)
+
 ### Checking the positioning parameters {#sec-run-ppp-processing-config}
 
 Open each item of the configuration to check the details of the positioning parameters.

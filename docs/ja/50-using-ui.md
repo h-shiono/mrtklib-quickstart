@@ -172,6 +172,8 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
 `Chart` は `2D` / `Map` / `Sky/SNR` / `Time series` をクリックで表示・非表示することが可能です。
 
+![](../assets/img/mrtklib-chart.png)
+
 ### 測位パラメータの確認 {#sec-run-ppp-processing-config}
 
 設定の各項目を開くと、測位パラメータの詳細を確認することが可能です。

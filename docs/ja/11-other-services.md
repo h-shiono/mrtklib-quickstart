@@ -43,6 +43,9 @@ MADOCA-PPP のサービス範囲の外にいる方や、MADOCA-PPP を試した�
 センチメータ級測位補強サービス（CLAS）は、QZSS の L6D 信号から配信される、日本国内向けのサービスです。
 衛星の軌道・クロック・バイアスに加えて、電離圏・対流圏の補正情報も配信するため、**PPP-RTK** により約 1 分でセンチメータ級の精度が得られます。
 
+[live.hatognss.dev](https://live.hatognss.dev/) にて IGS 局を評価局として MRTKLIB で CLAS リアルタイム測位を行い、ダッシュボードとして公開しています。
+よろしければ参考にしてみてください。
+
 MADOCA-PPP との位置づけの違いは「[QZSS が配信する補正情報とその位置づけ](10-concepts.md#sec-qzss-corrections)」で説明しています。
 
 - 公式情報: [センチメータ級測位補強サービス（CLAS）](https://qzss.go.jp/technical/system/l6.html)（みちびき Web）
