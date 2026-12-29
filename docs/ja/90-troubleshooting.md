@@ -387,6 +387,6 @@ wsl -l -v
 
 Windows のスタートメニューから `Docker Desktop` を検索し、右クリックして「管理者として実行」をクリックします。
 
-![](../assets/img/windows/docker-run-as-admin.png)
+![](../assets/img/windows/docker-desktop-run-as-admin.png)
 
 管理者権限で起動し直した場合、Docker Desktop の設定はユーザごとに保存されるため、**[Docker Desktop のバックエンド設定](40-usbipd-windows.md#sec-usbipd-install-backend)** をあらためて確認してください。

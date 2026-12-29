@@ -61,7 +61,7 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
 === "Windows"
 
-    ![](../assets/img/mrtklib-streams-web-serial-api.png)
+    ![](../assets/img/windows/edge-serial-port.png)
 
 === "macOS"
 

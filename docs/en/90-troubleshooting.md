@@ -360,7 +360,7 @@ Hover over the 🐳 icon, right-click, and click `Quit Docker Desktop` to exit.
 
 Search for `Docker Desktop` in the Windows Start menu, right-click it, and click **Run as administrator**.
 
-![](../assets/img/windows/docker-run-as-admin.png)
+![](../assets/img/windows/docker-desktop-run-as-admin.png)
 
 If you relaunched it as administrator, note that Docker Desktop settings are saved per user, so go through **[Configure the Docker Desktop backend](40-usbipd-windows.md#sec-usbipd-install-backend)** again.
 

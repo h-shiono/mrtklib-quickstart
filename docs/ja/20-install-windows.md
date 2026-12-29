@@ -19,7 +19,7 @@ Docker Desktop が利用する Windows Subsystem for Linux (WSL) を、先にイ
 
 Windows のスタートメニューから `Windows PowerShell` を検索し、「管理者として実行」をクリックします。
 
-![](../assets/img/windows/power-shell-run-as-admin.png)
+![](../assets/img/windows/powershell-run-as-admin.png)
 
 画面に「このアプリがデバイスに変更を加えることを許可しますか？」と表示されるので、「はい」を選択します。
 
@@ -54,7 +54,7 @@ Docker Desktop を Microsoft Store からインストールします。
 
 Microsoft Store を開いて `Docker Desktop` を検索し、「インストール」をクリックします。
 
-![](../assets/img/windows/msstore-docker-desktop.png)
+![](../assets/img/windows/docker-desktop-msstore.png)
 
 インストール中に選択する項目はありません。
 
@@ -70,7 +70,7 @@ Microsoft Store を開いて `Docker Desktop` を検索し、「インストー�
 `Welcome to Docker` 画面が表示され、サインインするかどうかを確認されます。
 本ガイドの手順ではサインインは不要なので、`Skip` をクリックします。
 
-![](../assets/img/windows/welcome-to-docker.png)
+![](../assets/img/windows/docker-desktop-welcome.png)
 
 ### Docker Desktop の動作確認 {#sec-win-docker-backend}
 
@@ -126,7 +126,7 @@ Microsoft Store を利用できない場合は、Docker 公式サイトのイン
 
 ダウンロードした `Docker Desktop Installer` を実行します。
 
-![](../assets/img/windows/install-docker-desktop.png)
+![](../assets/img/windows/docker-desktop-install.png)
 
 必要に応じて、 `All-users installation` か `Per-user installation` を選択します。
 Desktop にショートカットを作成する場合は `Add shortcut to desktop` にチェックを入れます。
@@ -144,11 +144,11 @@ Desktop にショートカットを作成する場合は `Add shortcut to deskto
 
 インストールが完了すると、以下の画面が表示されるので、`Close and restart` をクリックして PC を再起動します。
 
-![](../assets/img/windows/install-docker-desktop-complete.png)
+![](../assets/img/windows/docker-desktop-install-complete.png)
 
 再起動後に Docker Desktop を起動すると、サービス利用規約の同意を求められます。内容を確認して「Accept」をクリックします。
 
-![](../assets/img/windows/docker-subscription-service-agreement.png)
+![](../assets/img/windows/docker-desktop-service-agreement.png)
 
 以降は「[Docker Desktop の初回起動](#sec-win-docker-desktop-first-run)」と同じです。[Docker Desktop の動作確認](#sec-win-docker-backend) も忘れずに行ってください。
 

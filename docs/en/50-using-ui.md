@@ -61,7 +61,7 @@ Select a port labeled `Septentrio USB Device` from the list, and click **Connect
 
 === "Windows"
 
-    ![](../assets/img/mrtklib-streams-web-serial-api.png)
+    ![](../assets/img/windows/edge-serial-port.png)
 
 === "Linux"
 

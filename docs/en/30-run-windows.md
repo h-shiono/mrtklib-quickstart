@@ -116,7 +116,7 @@ On the first run, two kinds of confirmation are shown while the container starts
 You are asked whether to share `workspace` and `data`, which are inside the `mrtklib-quickstart-data` folder created inside the folder where you extracted `mrtklib-quickstart`.
 It is shown once per folder, **twice in total**; click "Yes" both times to allow it.
 
-![](../assets/img/windows/docker-filesharing.png)
+![](../assets/img/windows/docker-desktop-file-sharing.png)
 
 !!! warning "Caution"
 
@@ -143,7 +143,7 @@ Confirm that `[OK]` is displayed.
 
 When the run completes, the Command Prompt window looks like this (an example of the first run).
 
-![](../assets/img/windows/start-batch.png)
+![](../assets/img/windows/start-script.png)
 
 After `[OK] Web UI is up; ...` is displayed, Microsoft Edge launches and shows the MRTKLIB Console screen.
 

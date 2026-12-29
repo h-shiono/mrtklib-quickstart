@@ -116,7 +116,7 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
 `mrtklib-quickstart` を展開したフォルダの中に作られる `mrtklib-quickstart-data` フォルダ内の、`workspace` と `data` を共有してよいかを確認されます。
 フォルダごとに 1 回ずつ、**合計 2 回表示されます**ので、どちらも「Yes」をクリックして許可します。
 
-![](../assets/img/windows/docker-filesharing.png)
+![](../assets/img/windows/docker-desktop-file-sharing.png)
 
 !!! warning "注意"
 
@@ -143,7 +143,7 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
 
 実行が完了すると、コマンド プロンプトの画面は次のようになります（初回の例）。
 
-![](../assets/img/windows/start-batch.png)
+![](../assets/img/windows/start-script.png)
 
 `[OK] Web UI is up; ...` が表示された後、Microsoft Edge が起動して MRTKLIB Console の画面が表示されます。
 

@@ -19,7 +19,7 @@ First install the Windows Subsystem for Linux (WSL), which Docker Desktop uses.
 
 Search for `PowerShell` from the Windows Start menu, right-click it, and click "Run as administrator".
 
-![](../assets/img/windows/power-shell-run-as-admin.png)
+![](../assets/img/windows/powershell-run-as-admin.png)
 
 When the screen displays "Do you want to allow this app to make changes to your device?", select "Yes".
 
@@ -54,7 +54,7 @@ Install Docker Desktop from the Microsoft Store.
 
 Open the Microsoft Store, search for `Docker Desktop`, and click "Install" (「インストール」 in the screenshot below).
 
-![](../assets/img/windows/msstore-docker-desktop.png)
+![](../assets/img/windows/docker-desktop-msstore.png)
 
 There is nothing to choose during the installation.
 
@@ -70,7 +70,7 @@ From the second time on, you can launch it from the Start menu.
 The `Welcome to Docker` screen is displayed and asks whether you want to sign in.
 The steps in this guide do not need you to sign in, so click `Skip`.
 
-![](../assets/img/windows/welcome-to-docker.png)
+![](../assets/img/windows/docker-desktop-welcome.png)
 
 ### Check that Docker Desktop works {#sec-win-docker-backend}
 
@@ -126,7 +126,7 @@ From the [Docker website](https://www.docker.com/products/docker-desktop/), down
 
 Run the downloaded `Docker Desktop Installer`.
 
-![](../assets/img/windows/install-docker-desktop.png)
+![](../assets/img/windows/docker-desktop-install.png)
 
 If needed, choose either `All-users installation` or `Per-user installation`.
 To create a shortcut on the desktop, check `Add shortcut to desktop`.
@@ -144,11 +144,11 @@ If you choose `All-users installation`, you will be prompted for administrator p
 
 When the installation completes, the following screen is displayed; click `Close and restart` to restart the PC.
 
-![](../assets/img/windows/install-docker-desktop-complete.png)
+![](../assets/img/windows/docker-desktop-install-complete.png)
 
 When you launch Docker Desktop after restarting, you are asked to agree to the subscription service agreement; review the content and click "Accept".
 
-![](../assets/img/windows/docker-subscription-service-agreement.png)
+![](../assets/img/windows/docker-desktop-service-agreement.png)
 
 The rest is the same as [Launch Docker Desktop for the first time](#sec-win-docker-desktop-first-run). Do not skip [Check that Docker Desktop works](#sec-win-docker-backend).
 
