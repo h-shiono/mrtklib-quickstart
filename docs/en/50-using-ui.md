@@ -26,7 +26,7 @@ flowchart LR
     Closing or reloading the tab disconnects the receiver, and positioning stops.
     Keep the tab open while positioning.
 
-    To keep positioning after the tab is closed, use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md).
+    On Windows, to keep positioning after the tab is closed, use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md).
 
 ## Connecting and configuring the receiver {#sec-connect-receiver}
 
@@ -57,13 +57,21 @@ Open `Streams` from the top of the screen, and set the following values on `Stre
 Click `Start All` to start the stream.
 The web browser shows a dialog for choosing a serial port.
 
-Select a port labeled `Septentrio USB Device` from the list, and click **Connect** (「接続」 in the screenshot below).
+Select a port labeled `Septentrio USB Device` from the list, and click **Connect** (「接続」 in the Windows screenshot).
 
-![](../assets/img/mrtklib-streams-web-serial-api.png)
+=== "Windows"
+
+    ![](../assets/img/mrtklib-streams-web-serial-api.png)
+
+=== "Linux"
+
+    ![](../assets/img/linux/chrome-serial-port.png)
+
+    `ttyS0` and similar entries are the PC's own serial ports, not the receiver. Do not select them.
 
 !!! note "Note"
 
-    The receiver appears as two COM ports (for example `COM4` and `COM5`).
+    The receiver appears as two ports (for example `COM4` and `COM5` on Windows, or `ttyACM0` and `ttyACM1` on Linux).
     The receiver configuration in the next step sets the receiver **to output SBF on the port you connected to**, so you can choose either.
 
     This guide was verified on one of the two ports.
@@ -160,7 +168,7 @@ Open each item of the configuration to check the details of the positioning para
 
 ## This completes the MADOCA-PPP experience 🎉
 
-When you're finished, follow [Shutdown (Windows)](60-stop-windows.md) to stop the container.
+When you're finished, follow the shutdown steps ([Windows](60-stop-windows.md) / [Linux](62-stop-linux.md)) to stop the container.
 
 !!! tip "Tip"
 

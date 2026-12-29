@@ -1,34 +1,59 @@
 # Troubleshooting
 
 <!-- Organized by symptom, roughly in the order a user reaches them during setup.
-     Windows-first; macOS/Linux specifics are TODO. -->
+     Where the remedy differs by OS, the Linux one follows the Windows one.
+     macOS specifics are TODO. -->
 
 If things are not working, first check the error message that was displayed (the `[ERROR]` line and the `Next step:` hint). Below are remedies organized by symptom.
 
-## Cannot run due to a security warning {#sec-troubleshooting-security-warning}
+## Cannot run due to a security warning (Windows) {#sec-troubleshooting-security-warning}
 
 - **"Open File - Security Warning"** — Click **Run**.
 - **"Windows protected your PC" (SmartScreen)** — Click **More info**; a **Run anyway** button appears, so click that. See [Run (Windows)](30-run-windows.md) for details.
 
 ## Receiver (COM port) not found {#sec-troubleshooting-com-not-found}
 
-When `start.bat` shows `No receiver COM port found`, or the receiver is not listed in the web browser's serial port chooser.
+When the startup script shows `No receiver COM port found` (Windows) or `No receiver serial port found` (Linux), or the receiver is not listed in the web browser's serial port chooser.
 
 - **Is the receiver connected by USB?** — Re-plug the cable and confirm that the receiver's `PWR` LED is lit red.
-- **Is it still attached to WSL?** — Once attached to WSL with usbipd-win, the COM ports are no longer visible from Windows. Run `scripts\windows\stop.bat` or `scripts\windows\detach.bat`, then try again.
-- **Is another application holding the COM port?** — If RxControl or a similar tool has the receiver open, the web browser cannot open it. Close it and try again.
-- **Is it already open in another tab or stream?** — A COM port can be open in only one place at a time.
+- **Is it still attached to WSL? (Windows)** — Once attached to WSL with usbipd-win, the COM ports are no longer visible from Windows. Run `scripts\windows\stop.bat` or `scripts\windows\detach.bat`, then try again.
+- **Is another application holding the port?** — If RxControl or a similar tool has the receiver open, the web browser cannot open it. Close it and try again.
+- **Is it already open in another tab or stream?** — A port can be open in only one place at a time.
 
-!!! tip "Tip"
+!!! tip "Tip (Windows)"
 
     If Device Manager shows two entries named `Septentrio USB Device - CDC Abstract Control Model (ACM)` under "Ports (COM & LPT)", Windows recognizes the receiver.
     It is recognized by the driver that comes with Windows, so no driver installation is needed.
+
+!!! tip "Tip (Linux)"
+
+    If the following command shows `Septentrio USB Device`, the PC recognizes the receiver as a USB device. If it shows nothing, check the cable and the connection.
+
+    ```bash
+    lsusb -d 152a:8231
+    ```
+
+    Then run `ls -l /dev/ttyACM*` and confirm that two ports are listed.
+
+## Cannot open the receiver's port (Linux) {#sec-troubleshooting-linux-serial-permission}
+
+When `start.sh` shows `No permission to open the receiver's serial port(s)`, or the connection fails after you choose the port in the web browser.
+
+Only root and users in the `dialout` group can open the receiver's serial ports (`/dev/ttyACM*`).
+Check whether the output of the following command includes `dialout`.
+
+```bash
+id -nG
+```
+
+- **`dialout` is not included** — Set up [User permissions](22-install-linux.md#sec-linux-groups) and restart the PC. The group change does not take effect until you log in again.
+- **`dialout` is included, but the port cannot be opened** — Check whether another application is using the port. If you are using the Firefox that comes with Ubuntu (the snap version), try Google Chrome ([Web browser](22-install-linux.md#sec-linux-browser)).
 
 ## Browser serial cannot be selected {#sec-troubleshooting-browser-serial-disabled}
 
 When `Browser serial` cannot be selected (is disabled) as the Input in `Streams`.
 
-- **Is the page open in a browser that supports Web Serial API?** — Use Microsoft Edge, Google Chrome, or a Firefox version released since May 2026 ([Web browser](20-install-windows.md#sec-win-browser)).
+- **Is the page open in a browser that supports Web Serial API?** — Use Microsoft Edge, Google Chrome, or a Firefox version released since May 2026 (Web browser: [Windows](20-install-windows.md#sec-win-browser) / [Linux](22-install-linux.md#sec-linux-browser)).
 - **Is the address `http://localhost:8080`?** — Web Serial API works only on pages at `localhost` or on `https`. It cannot be selected when the page is opened by IP address, such as `http://192.168.x.x:8080`.
 
 ## No messages arrive from the receiver {#sec-troubleshooting-no-messages}
@@ -36,7 +61,7 @@ When `Browser serial` cannot be selected (is disabled) as the Input in `Streams`
 When the stream started but the `Messages` tab stays empty.
 
 - **Has the receiver been configured?** — A receiver used for the first time is not set to output SBF. Apply the preset in the `Receiver` tab ([Configuring the receiver](50-using-ui.md#sec-connect-receiver-config)).
-- **Try the other port** — Stop the stream and choose the other COM port in the serial port chooser.
+- **Try the other port** — Stop the stream and choose the other port in the serial port chooser.
 - **Does the `Receiver` tab recognize the receiver?** — If no receiver model is shown, the port you chose may not belong to the receiver.
 
 ## The receiver disconnects while positioning {#sec-troubleshooting-stream-stops}
@@ -45,20 +70,22 @@ When the stream started but the `Messages` tab stays empty.
 - **The USB cable came out** — Reconnect it, then start the stream again.
 - **The PC went to sleep** — After waking it, start the stream again.
 
-To keep positioning after the tab is closed, use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md).
+On Windows, to keep positioning after the tab is closed, use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md).
 
 ## Container does not start {#sec-troubleshooting-container-not-starting}
 
 If you see `docker run failed` or `docker command not found`, or startup does not proceed.
 
-- **Is Docker Desktop running?** — Hover over the 🐳 icon in the taskbar's hidden icons and confirm `Docker Desktop Running`. If it is not running, start Docker Desktop and try again.
-- **It stays at `==> docker run (...)` and goes no further** — First check whether Docker Desktop's folder sharing confirmation (`Docker Desktop - Filesharing`) is open behind another window, and click "Yes" if it is ([Starting the Docker container](30-run-windows.md#sec-win-mrtklib-run-container)). If there is no confirmation and it still goes no further, WSL is not installed. Without WSL, Docker Desktop still shows `Docker Desktop Running`, but no container starts. Interrupt with `Ctrl` + `C`, complete [Install WSL](20-install-windows.md#sec-win-wsl2-install) and restart, then redo [Check that Docker Desktop works](20-install-windows.md#sec-win-docker-backend).
-- **`docker command not found`** — Docker Desktop itself is not installed. See [Install (Windows)](20-install-windows.md).
+- **Is Docker Desktop running? (Windows)** — Hover over the 🐳 icon in the taskbar's hidden icons and confirm `Docker Desktop Running`. If it is not running, start Docker Desktop and try again.
+- **It stays at `==> docker run (...)` and goes no further (Windows)** — First check whether Docker Desktop's folder sharing confirmation (`Docker Desktop - Filesharing`) is open behind another window, and click "Yes" if it is ([Starting the Docker container](30-run-windows.md#sec-win-mrtklib-run-container)). If there is no confirmation and it still goes no further, WSL is not installed. Without WSL, Docker Desktop still shows `Docker Desktop Running`, but no container starts. Interrupt with `Ctrl` + `C`, complete [Install WSL](20-install-windows.md#sec-win-wsl2-install) and restart, then redo [Check that Docker Desktop works](20-install-windows.md#sec-win-docker-backend).
+- **`Cannot reach the Docker daemon` (Linux)** — Docker is not running. Run `sudo systemctl start docker`, then run `start.sh` again.
+- **`User '...' is not allowed to use Docker` (Linux)** — Your user is not in the `docker` group, or the change has not taken effect. Set up [User permissions](22-install-linux.md#sec-linux-groups) and restart the PC.
+- **`docker command not found`** — Docker is not installed. See the install page ([Windows](20-install-windows.md) / [Linux](22-install-linux.md)).
 - **Port 8080 / 2101 is in use** — If an existing container or another application is using these ports, startup fails. See [Cannot start because a port is in use](#sec-troubleshooting-port-in-use) for details.
 - **Pulling the image is slow / fails** — The first run takes a few minutes to download the image. Check your network connection and try again after a while.
 - **It stops right after starting** — Check the logs with the following command.
 
-    ```powershell
+    ```bash
     docker logs mrtklib-web-ui
     ```
 
@@ -79,7 +106,8 @@ The container uses two ports. If either one is occupied, `docker run` fails and 
 
     `2101` is reserved at startup even if you are not using TCP/IP output. Even if you do not plan to use the output feature, startup fails if this port is occupied.
 
-The following error is displayed.
+The startup script checks the ports before starting; if one is in use, it shows `Port(s) ... already in use` and stops.
+If the conflict is found when the container starts, an error like the following is displayed (an example on Windows).
 
 ```
 docker: Error response from daemon: Ports are not available: exposing port TCP 0.0.0.0:2101 -> 127.0.0.1:0: listen tcp 0.0.0.0:2101: bind: Only one usage of each socket address ... is normally permitted.
@@ -87,25 +115,36 @@ docker: Error response from daemon: Ports are not available: exposing port TCP 0
 
 ### A previous container is still present {#sec-troubleshooting-port-stale-container}
 
-This is the most common cause. Remove it with the following command, then run `start.bat` again.
+This is the most common cause. Remove it with the following command, then run the startup script again.
 
-```powershell
+```bash
 docker rm -f mrtklib-web-ui
 ```
 
 ### Another application is using the port {#sec-troubleshooting-port-other-app}
 
-Find the PID of the process using the port with the following command.
+Find the process using the port with the following command.
 
-```powershell
-netstat -ano | findstr :2101
-```
+=== "Windows"
 
-The rightmost column of the displayed line is the PID. You can check the process name with the following command.
+    ```powershell
+    netstat -ano | findstr :2101
+    ```
 
-```powershell
-tasklist /FI "PID eq 1234"
-```
+    The rightmost column of the displayed line is the PID. You can check the process name with the following command.
+
+    ```powershell
+    tasklist /FI "PID eq 1234"
+    ```
+
+=== "Linux"
+
+    ```bash
+    sudo ss -ltnp 'sport = :2101'
+    ```
+
+    The process name and PID are shown in the `users:(("process name",pid=...))` part.
+    If it shows `docker-proxy`, another Docker container is using the port. Check the `PORTS` column of `docker ps`.
 
 If you cannot close that application, see [Change the port in use](#sec-troubleshooting-port-change).
 
@@ -134,27 +173,40 @@ If it is not released, see [Change the port in use](#sec-troubleshooting-port-ch
 
 ### Change the port in use {#sec-troubleshooting-port-change}
 
-Rewrite the following values, near the top of `scripts\windows\lib\common.ps1`, to unused port numbers.
+Rewrite the values near the top of the following file to unused port numbers.
 
-```powershell
-$HostPort      = 8080   # web UI (MRTKLIB Console)
-$OutPort       = 2101   # TCP/IP output of the solution
-```
+=== "Windows"
+
+    `scripts\windows\lib\common.ps1`
+
+    ```powershell
+    $HostPort      = 8080   # web UI (MRTKLIB Console)
+    $OutPort       = 2101   # TCP/IP output of the solution
+    ```
+
+=== "Linux"
+
+    `scripts/linux/lib/common.sh`
+
+    ```bash
+    HOST_PORT=8080   # web UI (MRTKLIB Console)
+    OUT_PORT=2101    # TCP/IP output of the solution
+    ```
 
 !!! note "Note"
 
-    These two values are defined in one place in `common.ps1` and are referenced by both the prerequisite checks and the container startup. You do not need to edit any other file.
+    These two values are defined only in this file and are referenced by both the prerequisite checks and the container startup. You do not need to edit any other file.
 
 !!! danger "Important"
 
-    If you change `$OutPort`, also match the TCP Server port number set in `Output Streams` in the UI to the same value. If the numbers do not match, external connections will not work.
+    If you change `$OutPort` (`OUT_PORT` on Linux), also match the TCP Server port number set in `Output Streams` in the UI to the same value. If the numbers do not match, external connections will not work.
 
 ## UI does not open in the browser {#sec-troubleshooting-browser-not-opening}
 
 - **Fetching the image takes time on the first run** — Even if the startup wait times out, the container may still be running. Wait a moment, then manually open [http://localhost:8080](http://localhost:8080).
-- **Check whether the container is running** — Check whether `mrtklib-web-ui` shows `Up` with the following command. If it is not listed, run `start.bat` again.
+- **Check whether the container is running** — Check whether `mrtklib-web-ui` shows `Up` with the following command. If it is not listed, run the startup script (`start.bat` / `start.sh`) again.
 
-    ```powershell
+    ```bash
     docker ps
     ```
 
@@ -312,4 +364,4 @@ Search for `Docker Desktop` in the Windows Start menu, right-click it, and click
 
 If you relaunched it as administrator, note that Docker Desktop settings are saved per user, so go through **[Configure the Docker Desktop backend](40-usbipd-windows.md#sec-usbipd-install-backend)** again.
 
-<!-- TODO: Add macOS / Linux specific symptoms (driver, /dev path, permissions) as subsections. -->
+<!-- TODO: Add macOS specific symptoms. -->

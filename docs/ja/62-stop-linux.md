@@ -1,6 +1,6 @@
 # 終了処理（Linux）
 
-<!-- Linux teardown: stop the container. The English page is still a stub. -->
+<!-- Linux teardown: stop the container. -->
 
 体験が終わったら、コンテナを停止します。
 これにより、MRTKLIB と Web UI を動かしていたコンテナが停止し、ポートが解放されます。

@@ -127,7 +127,7 @@ nav:
       - macOS (in preparation):
           - en/21-install-macos.md
           - en/31-run-macos.md
-      - Linux (in preparation):
+      - Linux:
           - en/22-install-linux.md
           - en/32-run-linux.md
           - en/62-stop-linux.md

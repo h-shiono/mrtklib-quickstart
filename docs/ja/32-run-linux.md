@@ -1,8 +1,7 @@
 # 起動（Linux）
 
 <!-- Linux: how to run start.sh. The receiver is opened later from the browser.
-     Verified on Ubuntu 26.04 with a mosaic-G5 and Google Chrome. The English
-     page is still a stub. -->
+     Verified on Ubuntu 26.04 with a mosaic-G5 and Google Chrome. -->
 
 ## mrtklib-quickstart のダウンロード {#sec-linux-quickstart-download}
 

@@ -1,8 +1,37 @@
 # Shutdown (Linux)
 
-<!-- Linux teardown. Drafted in Japanese first: docs/ja/62-stop-linux.md. -->
+<!-- Linux teardown: stop the container. -->
 
-!!! info "In preparation"
+When you are done, stop the container.
+This stops the container that was running MRTKLIB and the web UI, and frees up the ports.
 
-    This page is in preparation.
-    The steps verified so far are those for [Windows](20-install-windows.md).
+## Run `stop.sh` {#sec-linux-stop-script}
+
+In the `mrtklib-quickstart` folder, run the following command.
+
+```bash
+./scripts/linux/stop.sh
+```
+
+It is done once `[OK]` is displayed as shown below.
+
+```text
+==> Stopping the mrtklib-docker-ui container
+[OK] Container 'mrtklib-web-ui' stopped and removed
+```
+
+!!! note "Note"
+
+    - The data saved in the `mrtklib-quickstart-data` folder is kept.
+    - Next time, you can run `start.sh` again as-is.
+    - You can close the tab that showed the MRTKLIB Console.
+
+This completes the shutdown process.
+
+## Doing it manually {#sec-linux-stop-manual}
+
+If you do not use `stop.sh`, stop and remove the container with the following command.
+
+```bash
+docker rm -f mrtklib-web-ui
+```

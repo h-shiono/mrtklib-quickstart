@@ -2,7 +2,7 @@
 
 <!-- Installing Docker Engine and the serial-port permission on Ubuntu. The apt
      steps follow https://docs.docker.com/engine/install/ubuntu/. Verified
-     with a mosaic-G5 and Google Chrome; the English page is still a stub. -->
+     with a mosaic-G5 and Google Chrome. -->
 
 本ガイドは **Ubuntu 26.04 LTS** を対象としています。
 必要な準備は、**Docker Engine** のインストール、**シリアルポートへのアクセス権**の設定、**Web ブラウザ**の用意の 3 つです。

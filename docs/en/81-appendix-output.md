@@ -28,6 +28,10 @@
        - The mrtk process inherits the server's cwd, /app (Dockerfile WORKDIR),
          so a relative output path is NOT written to the mounted volume.
 
+       - Published ports bypass ufw: docs.docker.com "Docker and ufw".
+       - Linux: start-browser.sh passes no device; the Serial section has the
+         reader add one --device line.
+
      TODO(open decision):
        - Serial: attaching additional USB devices is not implemented yet
          (an opt-in VID:PID list was proposed). Until then this chapter
@@ -146,26 +150,43 @@ For `Path`, write the port number after `:`.
 !!! danger "Important"
 
     The number you specify here **must match the port published by the startup script**. If you specify a different number, you won't be able to connect from outside.
-    Only `$OutPort` in `scripts\windows\lib\common.ps1` (default `2101`) is published. If you want to change it, see [Change the port in use](90-troubleshooting.md#sec-troubleshooting-port-change).
+    The only port published is the one set in `$OutPort` in `scripts\windows\lib\common.ps1` on Windows, or `OUT_PORT` in `scripts/linux/lib/common.sh` on Linux (both default to `2101`). If you want to change it, see [Change the port in use](90-troubleshooting.md#sec-troubleshooting-port-change).
 
 ### Verifying the connection {#sec-output-tcpsvr-verify}
 
-To verify from the same PC, run the following command in PowerShell.
-If `TcpTestSucceeded : True` is displayed, the port is reachable.
+To verify from the same PC, run the following command.
 
-```powershell
-Test-NetConnection localhost -Port 2101
-```
+=== "Windows"
 
-!!! note "Note"
+    Run it in PowerShell. If `TcpTestSucceeded : True` is displayed, the port is reachable.
+
+    ```powershell
+    Test-NetConnection localhost -Port 2101
+    ```
 
     This command only checks whether the port is reachable. To confirm that the positioning solution is actually flowing, verify that the connecting application can receive NMEA sentences.
 
+=== "Linux"
+
+    Run it in a terminal. If NMEA sentences such as `$GPGGA` keep flowing while positioning is running, the solution is being received. Press `Ctrl` + `C` to stop.
+
+    ```bash
+    nc localhost 2101
+    ```
+
 To connect from another device, specify the IP address of the PC running MRTKLIB instead of `localhost`. You can check the IP address with the following command.
 
-```powershell
-ipconfig
-```
+=== "Windows"
+
+    ```powershell
+    ipconfig
+    ```
+
+=== "Linux"
+
+    ```bash
+    ip -4 -brief address
+    ```
 
 ### Note on the scope of exposure {#sec-output-tcpsvr-security}
 
@@ -175,13 +196,32 @@ ipconfig
     MRTKLIB's TCP Server has no authentication feature.
     Please be careful when using it on an untrusted network, such as shared Wi-Fi.
 
+!!! danger "Important (Linux)"
+
+    **ufw rules do not apply** to ports published by Docker. Even if ufw denies `2101`, other devices can connect to it.
+    To restrict connections, change the scope of exposure as described below.
+
 Writing an address in `Path` does not change the scope of exposure.
 MRTKLIB's TCP Server always listens on all interfaces, regardless of what is written in the path.
-If you want to restrict it to the same PC only, rewrite the publish setting in `scripts\windows\lib\run-container.ps1` as follows.
+If you want to restrict it to the same PC only, rewrite the publish setting in the startup script as follows, then start it again.
 
-```powershell
-'-p', "127.0.0.1:${OutPort}:${OutPort}"
-```
+=== "Windows"
+
+    Rewrite the `"${OutPort}:${OutPort}"` line in `scripts\windows\lib\start-browser.ps1` (or `run-container.ps1` if you use `start-usbipd.bat`).
+
+    ```powershell
+    '-p', "127.0.0.1:${OutPort}:${OutPort}",
+    ```
+
+    In `run-container.ps1`, leave out the `,` at the end of the line.
+
+=== "Linux"
+
+    Rewrite the `-p "$OUT_PORT:$OUT_PORT"` line in `scripts/linux/lib/start-browser.sh`.
+
+    ```bash
+    -p "127.0.0.1:$OUT_PORT:$OUT_PORT" \
+    ```
 
 ## Serial (USB) output {#sec-output-serial}
 
@@ -189,8 +229,10 @@ Stream the positioning solution to an external device via a USB serial converter
 
 !!! warning "Caution"
 
-    The steps in this section assume **the usbipd-win method** ([Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md)).
+    On Windows, this section assumes **the usbipd-win method** ([Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md)).
     With the standard steps (`start.bat`) no serial device is passed into the container, so this is not available.
+
+    On Linux, it works with the standard steps (`start.sh`). Go to [On Linux](#sec-output-serial-linux).
 
 !!! warning "Warning"
 
@@ -203,10 +245,10 @@ Stream the positioning solution to an external device via a USB serial converter
     Because the target devices vary widely, this is **outside the scope of automatic configuration**.
     The steps below are manual.
     Also, the device passed to the container can only be specified at startup.
-    **Be sure to connect the output device before running `start-usbipd.bat`**.
+    **Be sure to connect the output device before running the startup script**.
     If you connect it after the container has started, it will not be recognized.
 
-### Attaching the output device {#sec-output-serial-attach}
+### Attaching the output device (Windows) {#sec-output-serial-attach}
 
 Just like the receiver, the output device also needs to be attached to WSL.
 
@@ -232,7 +274,7 @@ wsl ls /dev/ttyUSB* /dev/ttyACM*
 Common USB serial converters such as FTDI, CP210x, and CH340 appear as something like `/dev/ttyUSB0`.
 Use the name you confirmed here in the next step and in the UI configuration.
 
-### Adding the device to the container {#sec-output-serial-device}
+### Adding the device to the container (Windows) {#sec-output-serial-device}
 
 `start-usbipd.bat` passes only the single port carrying the receiver's SBF to the container.
 To pass the output device as well, edit the following line in `scripts\windows\lib\run-container.ps1`.
@@ -251,6 +293,31 @@ After editing, run `stop.bat`, then run `start-usbipd.bat` again. The container 
     If the output device is a CDC-ACM device such as an Arduino (one that appears as `/dev/ttyACM*`), the SBF port detection process in `start-usbipd.bat` reads from that port for about 3 seconds at startup.
     Be careful with devices that have side effects when read from.
 
+### On Linux {#sec-output-serial-linux}
+
+Connect the output device via USB and check its device name.
+
+```bash
+ls -l /dev/ttyUSB* /dev/ttyACM*
+```
+
+Common USB serial converters such as FTDI, CP210x, and CH340 appear as something like `/dev/ttyUSB0`.
+`/dev/ttyACM*` also includes the receiver's ports, so be careful not to confuse them with the output device.
+
+Add a `--device` line to the `docker run` command in `scripts/linux/lib/start-browser.sh`. Replace `/dev/ttyUSB0` with the name you confirmed.
+
+```bash
+docker run -d --name "$CONTAINER_NAME" \
+    --device /dev/ttyUSB0:/dev/ttyUSB0 \
+    -p "127.0.0.1:$HOST_PORT:$CONTAINER_PORT" \
+```
+
+Run `start.sh` again; the container is recreated and the added device is passed through. Then continue with the UI configuration below.
+
+!!! note "Note"
+
+    If you leave this line in place, the container will not start when the output device is not connected. Remove the line when you no longer use serial output.
+
 ### UI configuration {#sec-output-serial-config}
 
 | Item | Setting |
@@ -264,9 +331,9 @@ Set the baud rate to match the configuration on the output device side.
 
 !!! note "Note"
 
-    `ttyACM0` is the port used for the receiver input (Rover). Do not specify it as an output destination.
+    `ttyACM0` is the port used for the receiver input (Rover) when you use usbipd-win. In that case, do not specify it as an output destination.
 
-### Detaching at shutdown {#sec-output-serial-detach}
+### Detaching at shutdown (Windows) {#sec-output-serial-detach}
 
 `stop.bat` only detaches the receiver (mosaic-G5).
 The output device you added remains attached to WSL, and stays invisible from Windows.
