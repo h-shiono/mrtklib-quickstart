@@ -153,4 +153,4 @@ USB ケーブルを使用して、受信機を Windows または Linux の PC �
 
 ## 受信機の設定（macOS） {#sec-appendix-config-macos}
 
-TBD
+macOS では、[UI の使い方](50-using-ui.md#sec-connect-receiver-config) の手順で、UI の `Receiver` タブから設定します。

@@ -15,7 +15,7 @@ This guide has been verified to work in the following environments.
 
 - Windows 11 25H2 (AMD64)
 - macOS 27.3 (Apple Silicon)
-- Ubuntu 24.04 (AMD64)
+- Ubuntu 26.04 (AMD64)
 
 ### Checking the service area {#sec-prerequisites-coverage}
 

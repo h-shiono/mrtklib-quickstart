@@ -153,4 +153,4 @@ This completes the receiver configuration.
 
 ## Configuring the receiver (macOS) {#sec-appendix-config-macos}
 
-TBD
+On macOS, configure the receiver in the `Receiver` tab of the UI, as described in [Using the UI](50-using-ui.md#sec-connect-receiver-config).

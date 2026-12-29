@@ -50,7 +50,6 @@
 
 Docker Desktop の画面の左下に `Engine running` と表示されれば、起動は完了です。
 
-
 ## Docker の動作確認 {#sec-mac-docker-verify}
 
 コンテナを実際に起動できることを確認します。

@@ -141,7 +141,7 @@ For `Path`, write the port number after `:`.
 !!! danger "Important"
 
     The number you specify here **must match the port published by the startup script**. If you specify a different number, you won't be able to connect from outside.
-    The only port published is the one set in `$OutPort` in `scripts\windows\lib\common.ps1` on Windows, or `OUT_PORT` in `scripts/linux/lib/common.sh` on Linux (both default to `2101`). If you want to change it, see [Change the port in use](90-troubleshooting.md#sec-troubleshooting-port-change).
+    The only port published is the one set in `$OutPort` in `scripts\windows\lib\common.ps1` on Windows, or `OUT_PORT` in `scripts/macos/lib/common.sh` on macOS and `scripts/linux/lib/common.sh` on Linux (all default to `2101`). If you want to change it, see [Change the port in use](90-troubleshooting.md#sec-troubleshooting-port-change).
 
 ### Verifying the connection {#sec-output-tcpsvr-verify}
 
@@ -156,6 +156,14 @@ To verify from the same PC, run the following command.
     ```
 
     This command only checks whether the port is reachable. To confirm that the positioning solution is actually flowing, verify that the connecting application can receive NMEA sentences.
+
+=== "macOS"
+
+    Run it in Terminal. If NMEA sentences such as `$GPGGA` keep flowing while positioning is running, the solution is being received. Press `Ctrl` + `C` to stop.
+
+    ```bash
+    nc localhost 2101
+    ```
 
 === "Linux"
 
@@ -172,6 +180,14 @@ To connect from another device, specify the IP address of the PC running MRTKLIB
     ```powershell
     ipconfig
     ```
+
+=== "macOS"
+
+    ```bash
+    ifconfig | grep 'inet '
+    ```
+
+    Use the address other than `127.0.0.1`.
 
 === "Linux"
 
@@ -205,6 +221,14 @@ If you want to restrict it to the same PC only, rewrite the publish setting in t
     ```
 
     In `run-container.ps1`, leave out the `,` at the end of the line.
+
+=== "macOS"
+
+    Rewrite the `-p "$OUT_PORT:$OUT_PORT"` line in `scripts/macos/lib/start-browser.sh`.
+
+    ```bash
+    -p "127.0.0.1:$OUT_PORT:$OUT_PORT" \
+    ```
 
 === "Linux"
 

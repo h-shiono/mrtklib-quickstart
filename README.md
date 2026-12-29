@@ -10,9 +10,9 @@ so it runs even if you are not comfortable with Docker.
 This repository wraps
 [mrtklib-docker-ui](https://github.com/h-shiono/mrtklib-docker-ui) with
 OS-specific launch / first-run scripts (Windows / macOS / Linux) and the
-OS-independent teaching material, all in one place. On Windows and Linux, a
-single `start` script launches the container and opens the web UI, where you
-connect and configure the receiver.
+OS-independent teaching material, all in one place. A single `start` script
+launches the container and opens the web UI, where you connect and configure the
+receiver.
 
 ## What you'll need
 
@@ -24,8 +24,9 @@ connect and configure the receiver.
 
 **Software**
 
-- Windows 11 or Ubuntu 26.04 LTS (macOS in preparation)
+- Windows 11, macOS, or Ubuntu 26.04 LTS
 - Windows: Docker Desktop, with WSL installed first
+- macOS: Docker Desktop and Google Chrome
 - Linux: Docker Engine and Google Chrome
 
 On Windows nothing else is needed: no receiver driver, and no usbipd-win unless
@@ -79,6 +80,9 @@ the browser then opens the receiver's COM port (Web Serial API), so nothing beyo
 Docker Desktop is installed. For long unattended sessions,
 [`start-usbipd.bat`](scripts/windows/start-usbipd.bat) passes the receiver into
 the container instead ([guide](docs/en/40-usbipd-windows.md)).
+
+On macOS, `start.command` works the same way with Google Chrome; Safari cannot
+open the receiver ([install guide](docs/en/21-install-macos.md)).
 
 On Linux, `start.sh` works the same way with Google Chrome. Your user must be in
 the `docker` and `dialout` groups ([install guide](docs/en/22-install-linux.md)).

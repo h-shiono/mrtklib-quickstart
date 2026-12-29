@@ -15,7 +15,7 @@ MRTKLIB は、初期設定済みの Docker コンテナとして起動し、Web 
 
 - Windows 11 25H2 (AMD64)
 - macOS 27.3 (Apple Silicon)
-- Ubuntu 24.04 (AMD64)
+- Ubuntu 26.04 (AMD64)
 
 ### サービス範囲の確認 {#sec-prerequisites-coverage}
 

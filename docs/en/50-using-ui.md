@@ -35,7 +35,7 @@ flowchart LR
 Open `Streams` from the top of the screen, and set the following values on `Stream 1`.
 
 <figure class="md-table-figure" markdown id="tbl-setup-stream">
-<figcaption>Settings of `Stream 1`</figcaption>
+<figcaption>Settings of Stream 1</figcaption>
 
 | Item | Value |
 | --- | --- |
@@ -57,11 +57,17 @@ Open `Streams` from the top of the screen, and set the following values on `Stre
 Click `Start All` to start the stream.
 The web browser shows a dialog for choosing a serial port.
 
-Select a port labeled `Septentrio USB Device` from the list, and click **Connect** (「接続」 in the Windows screenshot).
+Select a port labeled `Septentrio USB Device` from the list, and click **Connect** (「接続」 in the Windows and macOS screenshots).
 
 === "Windows"
 
     ![](../assets/img/windows/edge-serial-port.png)
+
+=== "macOS"
+
+    ![](../assets/img/macos/chrome-serial-port.png)
+
+    `cu.Bluetooth-Incoming-Port`, `cu.debug-console`, and the names of Bluetooth devices are not the receiver. Do not select them.
 
 === "Linux"
 
@@ -71,7 +77,7 @@ Select a port labeled `Septentrio USB Device` from the list, and click **Connect
 
 !!! note "Note"
 
-    The receiver appears as two ports (for example `COM4` and `COM5` on Windows, or `ttyACM0` and `ttyACM1` on Linux).
+    The receiver appears as two ports (for example `COM4` and `COM5` on Windows, two names starting with `cu.usbmodem` on macOS, or `ttyACM0` and `ttyACM1` on Linux).
     The receiver configuration in the next step sets the receiver **to output SBF on the port you connected to**, so you can choose either.
 
     This guide was verified on one of the two ports.
@@ -177,7 +183,7 @@ Open each item of the configuration to check the details of the positioning para
 
 ## This completes the MADOCA-PPP experience 🎉
 
-When you're finished, follow the shutdown steps ([Windows](60-stop-windows.md) / [Linux](62-stop-linux.md)) to stop the container.
+When you're finished, follow the shutdown steps ([Windows](60-stop-windows.md) / [macOS](61-stop-macos.md) / [Linux](62-stop-linux.md)) to stop the container.
 
 !!! tip "Tip"
 

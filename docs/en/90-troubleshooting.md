@@ -1,8 +1,7 @@
 # Troubleshooting
 
 <!-- Organized by symptom, roughly in the order a user reaches them during setup.
-     Where the remedy differs by OS, the Linux one follows the Windows one.
-     macOS specifics are TODO. -->
+     Where the remedy differs by OS, the order is Windows, macOS, Linux. -->
 
 If things are not working, first check the error message that was displayed (the `[ERROR]` line and the `Next step:` hint). Below are remedies organized by symptom.
 
@@ -13,10 +12,11 @@ If things are not working, first check the error message that was displayed (the
 
 ## Receiver (COM port) not found {#sec-troubleshooting-com-not-found}
 
-When the startup script shows `No receiver COM port found` (Windows) or `No receiver serial port found` (Linux), or the receiver is not listed in the web browser's serial port chooser.
+When the startup script shows `No receiver COM port found` (Windows) or `No receiver serial port found` (macOS / Linux), or the receiver is not listed in the web browser's serial port chooser.
 
 - **Is the receiver connected by USB?** — Re-plug the cable and confirm that the receiver's `PWR` LED is lit red.
 - **Is it still attached to WSL? (Windows)** — Once attached to WSL with usbipd-win, the COM ports are no longer visible from Windows. Run `scripts\windows\stop.bat` or `scripts\windows\detach.bat`, then try again.
+- **Did you allow the accessory to connect? (macOS)** — On a MacBook with Apple silicon, a USB device that has not been allowed to connect is not recognized. Re-plug the receiver, and allow it if macOS asks. If macOS does not ask, check the setting in `System Settings` > `Privacy & Security` > `Accessories` ([Apple Support](https://support.apple.com/en-us/102282)).
 - **Is another application holding the port?** — If RxControl or a similar tool has the receiver open, the web browser cannot open it. Close it and try again.
 - **Is it already open in another tab or stream?** — A port can be open in only one place at a time.
 
@@ -24,6 +24,14 @@ When the startup script shows `No receiver COM port found` (Windows) or `No rece
 
     If Device Manager shows two entries named `Septentrio USB Device - CDC Abstract Control Model (ACM)` under "Ports (COM & LPT)", Windows recognizes the receiver.
     It is recognized by the driver that comes with Windows, so no driver installation is needed.
+
+!!! tip "Tip (macOS)"
+
+    If the following command lists two ports, macOS recognizes the receiver. It is recognized by the driver that comes with macOS, so no driver installation is needed.
+
+    ```bash
+    ls /dev/cu.usbmodem*
+    ```
 
 !!! tip "Tip (Linux)"
 
@@ -53,7 +61,7 @@ id -nG
 
 When `Browser serial` cannot be selected (is disabled) as the Input in `Streams`.
 
-- **Is the page open in a browser that supports Web Serial API?** — Use Microsoft Edge, Google Chrome, or a Firefox version released since May 2026 (Web browser: [Windows](20-install-windows.md#sec-win-browser) / [Linux](22-install-linux.md#sec-linux-browser)).
+- **Is the page open in a browser that supports Web Serial API?** — Use Microsoft Edge, Google Chrome, or a Firefox version released since May 2026. Safari, which comes with macOS, is not supported (Web browser: [Windows](20-install-windows.md#sec-win-browser) / [macOS](21-install-macos.md#sec-mac-browser) / [Linux](22-install-linux.md#sec-linux-browser)).
 - **Is the address `http://localhost:8080`?** — Web Serial API works only on pages at `localhost` or on `https`. It cannot be selected when the page is opened by IP address, such as `http://192.168.x.x:8080`.
 
 ## No messages arrive from the receiver {#sec-troubleshooting-no-messages}
@@ -78,9 +86,10 @@ If you see `docker run failed` or `docker command not found`, or startup does no
 
 - **Is Docker Desktop running? (Windows)** — Hover over the 🐳 icon in the taskbar's hidden icons and confirm `Docker Desktop Running`. If it is not running, start Docker Desktop and try again.
 - **It stays at `==> docker run (...)` and goes no further (Windows)** — First check whether Docker Desktop's folder sharing confirmation (`Docker Desktop - Filesharing`) is open behind another window, and click "Yes" if it is ([Starting the Docker container](30-run-windows.md#sec-win-mrtklib-run-container)). If there is no confirmation and it still goes no further, WSL is not installed. Without WSL, Docker Desktop still shows `Docker Desktop Running`, but no container starts. Interrupt with `Ctrl` + `C`, complete [Install WSL](20-install-windows.md#sec-win-wsl2-install) and restart, then redo [Check that Docker Desktop works](20-install-windows.md#sec-win-docker-backend).
+- **Is Docker Desktop running? (macOS)** — Confirm that `Engine running` is shown at the bottom left of the Docker Desktop window. If it is not running, start `Docker` from the Applications folder, then run `start.command` again.
 - **`Cannot reach the Docker daemon` (Linux)** — Docker is not running. Run `sudo systemctl start docker`, then run `start.sh` again.
 - **`User '...' is not allowed to use Docker` (Linux)** — Your user is not in the `docker` group, or the change has not taken effect. Set up [User permissions](22-install-linux.md#sec-linux-groups) and restart the PC.
-- **`docker command not found`** — Docker is not installed. See the install page ([Windows](20-install-windows.md) / [Linux](22-install-linux.md)).
+- **`docker command not found`** — Docker is not installed. See the install page ([Windows](20-install-windows.md) / [macOS](21-install-macos.md) / [Linux](22-install-linux.md)).
 - **Port 8080 / 2101 is in use** — If an existing container or another application is using these ports, startup fails. See [Cannot start because a port is in use](#sec-troubleshooting-port-in-use) for details.
 - **Pulling the image is slow / fails** — The first run takes a few minutes to download the image. Check your network connection and try again after a while.
 - **It stops right after starting** — Check the logs with the following command.
@@ -137,6 +146,15 @@ Find the process using the port with the following command.
     tasklist /FI "PID eq 1234"
     ```
 
+=== "macOS"
+
+    ```bash
+    sudo lsof -nP -iTCP:2101 -sTCP:LISTEN
+    ```
+
+    The process name and PID are shown in the `COMMAND` and `PID` columns.
+    If it shows `com.docke`, another Docker container is using the port. Check the `PORTS` column of `docker ps`.
+
 === "Linux"
 
     ```bash
@@ -184,6 +202,15 @@ Rewrite the values near the top of the following file to unused port numbers.
     $OutPort       = 2101   # TCP/IP output of the solution
     ```
 
+=== "macOS"
+
+    `scripts/macos/lib/common.sh`
+
+    ```bash
+    HOST_PORT=8080   # web UI (MRTKLIB Console)
+    OUT_PORT=2101    # TCP/IP output of the solution
+    ```
+
 === "Linux"
 
     `scripts/linux/lib/common.sh`
@@ -199,12 +226,12 @@ Rewrite the values near the top of the following file to unused port numbers.
 
 !!! danger "Important"
 
-    If you change `$OutPort` (`OUT_PORT` on Linux), also match the TCP Server port number set in `Output Streams` in the UI to the same value. If the numbers do not match, external connections will not work.
+    If you change `$OutPort` (`OUT_PORT` on macOS / Linux), also match the TCP Server port number set in `Output Streams` in the UI to the same value. If the numbers do not match, external connections will not work.
 
 ## UI does not open in the browser {#sec-troubleshooting-browser-not-opening}
 
 - **Fetching the image takes time on the first run** — Even if the startup wait times out, the container may still be running. Wait a moment, then manually open [http://localhost:8080](http://localhost:8080).
-- **Check whether the container is running** — Check whether `mrtklib-web-ui` shows `Up` with the following command. If it is not listed, run the startup script (`start.bat` / `start.sh`) again.
+- **Check whether the container is running** — Check whether `mrtklib-web-ui` shows `Up` with the following command. If it is not listed, run the startup script (`start.bat` / `start.command` / `start.sh`) again.
 
     ```bash
     docker ps
@@ -363,5 +390,3 @@ Search for `Docker Desktop` in the Windows Start menu, right-click it, and click
 ![](../assets/img/windows/docker-desktop-run-as-admin.png)
 
 If you relaunched it as administrator, note that Docker Desktop settings are saved per user, so go through **[Configure the Docker Desktop backend](40-usbipd-windows.md#sec-usbipd-install-backend)** again.
-
-<!-- TODO: Add macOS specific symptoms. -->
