@@ -59,7 +59,15 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
 一覧から `Septentrio USB Device` と書かれたポートを選択し、「**接続**」をクリックします。
 
-![](../assets/img/mrtklib-streams-web-serial-api.png)
+=== "Windows"
+
+    ![](../assets/img/mrtklib-streams-web-serial-api.png)
+
+=== "Linux"
+
+    ![](../assets/img/linux/chrome-serial-port.png)
+
+    `ttyS0` などは PC 本体のシリアルポートです。受信機ではないので、選択しないでください。
 
 !!! note "ノート"
 

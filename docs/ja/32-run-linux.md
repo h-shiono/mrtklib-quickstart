@@ -110,6 +110,10 @@ crw-rw---- 1 root dialout 166, 1 Dec 29 13:58 /dev/ttyACM1
 [OK] Opening http://localhost:8080 in google-chrome
 ```
 
+実行が完了すると、端末の表示は次のようになります（2 回目以降の例）。
+
+![](../assets/img/linux/start-script.png)
+
 Google Chrome が起動し、MRTKLIB Console の画面が表示されます。端末は閉じても構いません。
 
 ![](../assets/img/mrtklib-console.png)
