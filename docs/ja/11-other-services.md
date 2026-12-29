@@ -76,6 +76,7 @@ BDS-3 の静止衛星（GEO）が、B2b 信号から軌道・クロック・コ�
 
     - MRTKLIB は PPP-B2b を **BeiDou のみ**で測位します。GPS の軌道・クロック補正も配信されていますが、GPS のコードバイアスが配信されていないためです。
     - 補正情報を受信するには、配信している GEO（2026年4月の PRN 再割り当て以降は C01～C04）を受信機が追尾している必要があります。
+    - 測位が始まるまで、最大 1 時間ほどかかることがあります。測位に必要な航法データを、受信機が 1 時間に 1 回ほどしか出力しないためです。
 
 - 公式情報: [BeiDou Navigation Satellite System](http://en.beidou.gov.cn/)
 
@@ -104,7 +105,7 @@ SouthPAN は 2022年9月から early Open Service として提供されていま
 2. **測位の設定**: そのサービス用の Preset を読み込みます。
 
 <figure class="md-table-figure" markdown id="tbl-other-services-presets">
-<figcaption>サービスごとの設定（mrtklib-docker-ui v0.5.2）</figcaption>
+<figcaption>サービスごとの設定（mrtklib-docker-ui v0.5.3）</figcaption>
 
 | サービス | 受信機の出力プリセット（Streams > Receiver） | 測位の Preset（Real-time） |
 | --- | --- | --- |

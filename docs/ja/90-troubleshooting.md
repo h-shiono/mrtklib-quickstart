@@ -240,7 +240,7 @@ net start winnat
     動作している場合
     ```powershell
     CONTAINER ID   IMAGE                                    COMMAND                   CREATED          STATUS                    PORTS                                         NAMES
-    afa58c127340   hatognss/mrtklib-docker-ui:0.5.2   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
+    afa58c127340   hatognss/mrtklib-docker-ui:0.5.3   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
     ```
 
     動作していない場合
@@ -253,6 +253,7 @@ net start winnat
 - **ローバの入力が受信中になっているか** — `Rover` は Type `TCP Client`、Path `localhost:9000`、Format `Septentrio SBF` に設定します（[UI の使い方](50-using-ui.md#sec-run-ppp-configure-rover)）。ポート番号は `Streams` で設定した TCP Server のポート番号と同じ値にします。`Streams` のストリームが動いていることも確認してください。usbipd-win を使う場合は Type `Serial`、Path `ttyACM0` です。
 - **アンテナが遮蔽されていないか** — 屋内や上空が遮られる場所では衛星を捕捉できません。空の開けた場所にアンテナを設置してください。
 - **初回は航法データの取得に時間がかかる** — 測位が始まるまで数分待ちます。
+- **以前の版のプリセットで受信機を設定していないか** — 衛星数が `0` のまま変わらない場合は、受信機に mrtklib-docker-ui 0.5.2 以前のプリセットの設定が残っている可能性があります。この設定では、航法データが届くまで最大 2 時間ほどかかることがあります。[受信機の設定](50-using-ui.md#sec-connect-receiver-config) の手順で、プリセットの適用と `Save to boot` をもう一度行ってください。
 - **QZSS L6 が受信できているか** — MADOCA-PPP は QZSS L6 の補正情報が必要です。QZS の可視状況（仰角）を確認してください（[GNSS View](https://app.qzss.go.jp/GNSSView/gnssview.html)）。
 
 ## usbipd-win を使う場合 {#sec-troubleshooting-usbipd}

@@ -29,7 +29,7 @@ The container itself reads the receiver, so positioning and data recording conti
 !!! warning "Caution"
 
     The steps in this chapter were verified with mrtklib-docker-ui v0.3.0-alpha.
-    The startup script has been updated to start v0.5.2, but **the combination with v0.5.2 has not been verified yet**.
+    The startup script has been updated to start v0.5.3, but **the combination with v0.5.3 has not been verified yet**.
 
 ## Additional installation {#sec-usbipd-install}
 

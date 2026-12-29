@@ -240,7 +240,7 @@ Rewrite the values near the top of the following file to unused port numbers.
     When it is running
     ```powershell
     CONTAINER ID   IMAGE                                    COMMAND                   CREATED          STATUS                    PORTS                                         NAMES
-    afa58c127340   hatognss/mrtklib-docker-ui:0.5.2   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
+    afa58c127340   hatognss/mrtklib-docker-ui:0.5.3   "uvicorn mrtklib_web…"   47 seconds ago   Up 46 seconds (healthy)   127.0.0.1:8080->8000/tcp, 0.0.0.0:2101->2101/tcp   mrtklib-web-ui
     ```
 
     When it is not running
@@ -253,6 +253,7 @@ Rewrite the values near the top of the following file to unused port numbers.
 - **Is the rover input receiving?** — Set `Rover` to Type `TCP Client`, Path `localhost:9000`, Format `Septentrio SBF` ([Using the UI](50-using-ui.md#sec-run-ppp-configure-rover)). The port number must match the TCP Server port set in `Streams`. Also check that the stream in `Streams` is running. With usbipd-win, it is Type `Serial`, Path `ttyACM0`.
 - **Is the antenna obstructed?** — Satellites cannot be acquired indoors or in places where the sky is blocked. Place the antenna somewhere with a clear view of the sky.
 - **Acquiring navigation data takes time on the first run** — Wait a few minutes for positioning to start.
+- **Was the receiver configured with a preset from an earlier version?** — If the number of satellites stays at `0`, the receiver may still have the settings of a preset from mrtklib-docker-ui 0.5.2 or earlier. With those settings, the navigation data can take up to about two hours to arrive. Follow [Configuring the receiver](50-using-ui.md#sec-connect-receiver-config) to apply the preset and `Save to boot` again.
 - **Is QZSS L6 being received?** — MADOCA-PPP requires the QZSS L6 correction data. Check QZS visibility (elevation) ([GNSS View](https://app.qzss.go.jp/GNSSView/gnssview.html)).
 
 ## When using usbipd-win {#sec-troubleshooting-usbipd}

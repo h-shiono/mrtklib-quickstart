@@ -76,6 +76,7 @@ The service area is China and the surrounding region, and the GEOs that broadcas
 
     - MRTKLIB positions with **BeiDou only** on PPP-B2b. The service also broadcasts orbit and clock corrections for GPS, but no GPS code biases.
     - To receive the corrections, the receiver must track the GEOs that broadcast them (C01–C04 since the PRN reassignment of April 2026).
+    - Positioning can take up to about an hour to start, because the receiver outputs the navigation data it needs only about once an hour.
 
 - Official information: [BeiDou Navigation Satellite System](http://en.beidou.gov.cn/)
 
@@ -104,7 +105,7 @@ The flow is the same as for MADOCA-PPP for every service. Only two things change
 2. **Positioning settings**: load the preset for the service.
 
 <figure class="md-table-figure" markdown id="tbl-other-services-presets">
-<figcaption>Settings per service (mrtklib-docker-ui v0.5.2)</figcaption>
+<figcaption>Settings per service (mrtklib-docker-ui v0.5.3)</figcaption>
 
 | Service | Receiver output preset (Streams > Receiver) | Positioning preset (Real-time) |
 | --- | --- | --- |

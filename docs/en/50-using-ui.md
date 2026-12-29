@@ -114,7 +114,7 @@ Open the `Messages` tab and confirm that messages from the receiver (`MeasEpoch`
 !!! note "Note"
 
     - Click a message in the list to see its reception per satellite on the right.
-    - The receiver in the screenshot also outputs messages that are not in the preset. With only the preset applied, the list shows fewer kinds.
+    - Messages whose names end in `Nav`, such as `GPSNav` and `QZSNav`, arrive only when their content is updated. It is fine if they do not appear in the list right away.
 
 If no messages arrive, see [No messages arrive from the receiver](90-troubleshooting.md#sec-troubleshooting-no-messages).
 
