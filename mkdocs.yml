@@ -130,6 +130,7 @@ nav:
       - Linux (in preparation):
           - en/22-install-linux.md
           - en/32-run-linux.md
+          - en/62-stop-linux.md
       - en/50-using-ui.md
       - Appendix:
           - en/80-appendix-receiver-setup.md
@@ -148,9 +149,10 @@ nav:
       - macOS（準備中）:
           - ja/21-install-macos.md
           - ja/31-run-macos.md
-      - Linux（準備中）:
+      - Linux:
           - ja/22-install-linux.md
           - ja/32-run-linux.md
+          - ja/62-stop-linux.md
       - ja/50-using-ui.md
       - 付録:
           - ja/80-appendix-receiver-setup.md

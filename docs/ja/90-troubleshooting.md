@@ -1,34 +1,59 @@
 # トラブルシューティング
 
 <!-- Organized by symptom, roughly in the order a user reaches them during setup.
-     Windows-first; macOS/Linux specifics are TODO. -->
+     Where the remedy differs by OS, the Linux one follows the Windows one.
+     macOS specifics are TODO. -->
 
 うまく動かないときは、まず表示されたエラーメッセージ（`[ERROR]` の行と `Next step:` のヒント）を確認してください。以下は症状別の対処です。
 
-## セキュリティ警告で実行できない {#sec-troubleshooting-security-warning}
+## セキュリティ警告で実行できない（Windows） {#sec-troubleshooting-security-warning}
 
 - **「開いているファイル - セキュリティの警告」** — 「実行」をクリックします。
 - **「WindowsによってPCが保護されました」（SmartScreen）** — 「詳細情報」をクリックすると「実行」が現れるので、これをクリックします。詳細は[起動（Windows）](30-run-windows.md)をご参照ください。
 
 ## 受信機（COM ポート）が見つからない {#sec-troubleshooting-com-not-found}
 
-`start.bat` が `No receiver COM port found` と表示する場合や、Web ブラウザのシリアル ポート選択ダイアログに受信機が表示されない場合。
+起動スクリプトが `No receiver COM port found`（Windows）または `No receiver serial port found`（Linux）と表示する場合や、Web ブラウザのシリアル ポート選択ダイアログに受信機が表示されない場合。
 
 - **受信機が USB 接続されているか** — ケーブルを挿し直し、受信機の `PWR` LED が赤色に点灯していることを確認します。
-- **WSL へアタッチしたままになっていないか** — usbipd-win で一度 WSL にアタッチすると、Windows からは COM ポートが見えなくなります。`scripts\windows\stop.bat` または `scripts\windows\detach.bat` を実行してから、やり直してください。
-- **他のアプリケーションが COM ポートを掴んでいないか** — RxControl などで受信機を開いていると、Web ブラウザからは開けません。閉じてからやり直してください。
-- **別のタブやストリームで既に開いていないか** — 1 つの COM ポートを同時に開けるのは 1 か所だけです。
+- **WSL へアタッチしたままになっていないか（Windows）** — usbipd-win で一度 WSL にアタッチすると、Windows からは COM ポートが見えなくなります。`scripts\windows\stop.bat` または `scripts\windows\detach.bat` を実行してから、やり直してください。
+- **他のアプリケーションがポートを掴んでいないか** — RxControl などで受信機を開いていると、Web ブラウザからは開けません。閉じてからやり直してください。
+- **別のタブやストリームで既に開いていないか** — 1 つのポートを同時に開けるのは 1 か所だけです。
 
-!!! tip "ヒント"
+!!! tip "ヒント（Windows）"
 
     デバイス マネージャーの「ポート (COM と LPT)」に `Septentrio USB Device - CDC Abstract Control Model (ACM)` が 2 つ表示されていれば、Windows は受信機を認識できています。
     Windows 標準のドライバで認識されるため、ドライバのインストールは不要です。
+
+!!! tip "ヒント（Linux）"
+
+    次のコマンドで `Septentrio USB Device` が表示されれば、PC は受信機を USB 機器として認識できています。何も表示されない場合は、ケーブルと接続を確認してください。
+
+    ```bash
+    lsusb -d 152a:8231
+    ```
+
+    続いて `ls -l /dev/ttyACM*` を実行し、ポートが 2 つ表示されることを確認します。
+
+## 受信機のポートを開けない（Linux） {#sec-troubleshooting-linux-serial-permission}
+
+`start.sh` が `No permission to open the receiver's serial port(s)` と表示する場合や、Web ブラウザでポートを選択しても接続に失敗する場合。
+
+受信機のシリアルポート（`/dev/ttyACM*`）を開けるのは、root または `dialout` グループのユーザーだけです。
+次のコマンドの結果に `dialout` が含まれているかを確認します。
+
+```bash
+id -nG
+```
+
+- **`dialout` が含まれていない** — [ユーザーの権限](22-install-linux.md#sec-linux-groups) の設定を行い、PC を再起動してください。グループの変更は、ログインし直すまで反映されません。
+- **`dialout` が含まれているのに開けない** — 他のアプリケーションがポートを使用していないかを確認してください。Ubuntu 標準の Firefox（snap 版）を使っている場合は、Google Chrome で試してください（[Web ブラウザ](22-install-linux.md#sec-linux-browser)）。
 
 ## Browser serial を選択できない {#sec-troubleshooting-browser-serial-disabled}
 
 `Streams` の Input で `Browser serial` を選択できない（無効になっている）場合。
 
-- **Web Serial API に対応したブラウザで開いているか** — Microsoft Edge、Google Chrome、または 2026年5月以降のバージョンの Firefox を使用してください（[Web ブラウザ](20-install-windows.md#sec-win-browser)）。
+- **Web Serial API に対応したブラウザで開いているか** — Microsoft Edge、Google Chrome、または 2026年5月以降のバージョンの Firefox を使用してください（Web ブラウザ：[Windows](20-install-windows.md#sec-win-browser) / [Linux](22-install-linux.md#sec-linux-browser)）。
 - **アドレスが `http://localhost:8080` になっているか** — Web Serial API は `localhost` または `https` のページでのみ動作します。`http://192.168.x.x:8080` のように IP アドレスで開いていると選択できません。
 
 ## 受信機からメッセージが届かない {#sec-troubleshooting-no-messages}
@@ -36,7 +61,7 @@
 ストリームは開始できたが、`Messages` タブに何も表示されない場合。
 
 - **受信機の設定が済んでいるか** — 初めて使う受信機は、SBF を出力するように設定されていません。`Receiver` タブでプリセットを適用してください（[受信機の設定](50-using-ui.md#sec-connect-receiver-config)）。
-- **もう一方のポートを試す** — ストリームを停止し、シリアル ポート選択ダイアログでもう一方の COM ポートを選び直します。
+- **もう一方のポートを試す** — ストリームを停止し、シリアル ポート選択ダイアログでもう一方のポートを選び直します。
 - **`Receiver` タブで受信機が認識されているか** — 受信機の機種が表示されない場合は、選択したポートが受信機のものではない可能性があります。
 
 ## 測位中に受信機との接続が切れる {#sec-troubleshooting-stream-stops}
@@ -45,20 +70,22 @@
 - **USB ケーブルが抜けた** — 接続し直してから、ストリームを開始し直します。
 - **PC がスリープした** — スリープから復帰したあとは、ストリームを開始し直してください。
 
-タブを閉じても測位を続けたい場合は、「[usbipd-win で受信機をコンテナに渡す（Windows）](40-usbipd-windows.md)」の方法をご利用ください。
+Windows でタブを閉じても測位を続けたい場合は、「[usbipd-win で受信機をコンテナに渡す（Windows）](40-usbipd-windows.md)」の方法をご利用ください。
 
 ## コンテナが起動しない {#sec-troubleshooting-container-not-starting}
 
 `docker run failed` や `docker command not found`、あるいは起動が進まない場合。
 
-- **Docker Desktop が起動しているか** — タスクバーの隠れているインジケーターで 🐳 にカーソルを重ね、`Docker Desktop Running` を確認します。起動していなければ Docker Desktop を起動してから再実行してください。
-- **`==> docker run (...)` と表示されたまま先に進まない** — まず、Docker Desktop のフォルダ共有の確認（`Docker Desktop - Filesharing`）が他のウィンドウの後ろに表示されていないかを確認し、表示されていれば「Yes」をクリックします（[Docker コンテナの起動](30-run-windows.md#sec-win-mrtklib-run-container)）。確認の画面がないのに進まない場合は、WSL がインストールされていません。WSL がなくても Docker Desktop は `Docker Desktop Running` と表示されますが、コンテナは起動しません。`Ctrl` + `C` で中断し、[WSL のインストール](20-install-windows.md#sec-win-wsl2-install) と再起動を行ってから、[Docker Desktop の動作確認](20-install-windows.md#sec-win-docker-backend) をやり直してください。
-- **`docker command not found`** — Docker Desktop 自体が未インストールです。[インストール（Windows）](20-install-windows.md)をご参照ください。
+- **Docker Desktop が起動しているか（Windows）** — タスクバーの隠れているインジケーターで 🐳 にカーソルを重ね、`Docker Desktop Running` を確認します。起動していなければ Docker Desktop を起動してから再実行してください。
+- **`==> docker run (...)` と表示されたまま先に進まない（Windows）** — まず、Docker Desktop のフォルダ共有の確認（`Docker Desktop - Filesharing`）が他のウィンドウの後ろに表示されていないかを確認し、表示されていれば「Yes」をクリックします（[Docker コンテナの起動](30-run-windows.md#sec-win-mrtklib-run-container)）。確認の画面がないのに進まない場合は、WSL がインストールされていません。WSL がなくても Docker Desktop は `Docker Desktop Running` と表示されますが、コンテナは起動しません。`Ctrl` + `C` で中断し、[WSL のインストール](20-install-windows.md#sec-win-wsl2-install) と再起動を行ってから、[Docker Desktop の動作確認](20-install-windows.md#sec-win-docker-backend) をやり直してください。
+- **`Cannot reach the Docker daemon`（Linux）** — Docker が起動していません。`sudo systemctl start docker` を実行してから、`start.sh` を再実行してください。
+- **`User '...' is not allowed to use Docker`（Linux）** — ログインユーザーが `docker` グループに入っていないか、変更が反映されていません。[ユーザーの権限](22-install-linux.md#sec-linux-groups) の設定を行い、PC を再起動してください。
+- **`docker command not found`** — Docker が未インストールです。インストールのページ（[Windows](20-install-windows.md) / [Linux](22-install-linux.md)）をご参照ください。
 - **ポート 8080 / 2101 が使用中** — 既存コンテナや他アプリがこれらのポートを使っていると起動に失敗します。詳しくは [ポートが使用中で起動できない](#sec-troubleshooting-port-in-use) を参照してください。
 - **イメージの取得（pull）が遅い / 失敗する** — 初回はイメージのダウンロードに数分かかります。ネットワークを確認し、時間をおいて再実行してください。
 - **起動直後に落ちる** — 次のコマンドでログを確認します。
 
-    ```powershell
+    ```bash
     docker logs mrtklib-web-ui
     ```
 
@@ -79,7 +106,8 @@
 
     `2101` は TCP/IP 出力を使わない場合でも起動時に確保されます。出力機能を使う予定がなくても、このポートが埋まっていると起動に失敗します。
 
-次のようなエラーが表示されます。
+起動スクリプトは起動前にポートを確認し、使用中の場合は `Port(s) ... already in use` と表示して中断します。
+コンテナの起動時に検出された場合は、次のようなエラーが表示されます（Windows の例）。
 
 ```
 docker: Error response from daemon: Ports are not available: exposing port TCP 0.0.0.0:2101 -> 127.0.0.1:0: listen tcp 0.0.0.0:2101: bind: Only one usage of each socket address ... is normally permitted.
@@ -87,25 +115,36 @@ docker: Error response from daemon: Ports are not available: exposing port TCP 0
 
 ### 前回のコンテナが残っている場合 {#sec-troubleshooting-port-stale-container}
 
-最も多い原因です。次のコマンドで削除してから `start.bat` を再実行します。
+最も多い原因です。次のコマンドで削除してから、起動スクリプトを再実行します。
 
-```powershell
+```bash
 docker rm -f mrtklib-web-ui
 ```
 
 ### 他のアプリがポートを使用している場合 {#sec-troubleshooting-port-other-app}
 
-次のコマンドで、ポートを使用しているプロセスの PID を調べます。
+次のコマンドで、ポートを使用しているプロセスを調べます。
 
-```powershell
-netstat -ano | findstr :2101
-```
+=== "Windows"
 
-表示された行の右端が PID です。プロセス名は次のコマンドで確認できます。
+    ```powershell
+    netstat -ano | findstr :2101
+    ```
 
-```powershell
-tasklist /FI "PID eq 1234"
-```
+    表示された行の右端が PID です。プロセス名は次のコマンドで確認できます。
+
+    ```powershell
+    tasklist /FI "PID eq 1234"
+    ```
+
+=== "Linux"
+
+    ```bash
+    sudo ss -ltnp 'sport = :2101'
+    ```
+
+    `users:(("プロセス名",pid=...))` の部分に、プロセス名と PID が表示されます。
+    `docker-proxy` と表示された場合は、別の Docker コンテナが使用しています。`docker ps` の `PORTS` 列で確認してください。
 
 そのアプリを終了できない場合は、[使用するポートを変更する](#sec-troubleshooting-port-change) を参照してください。
 
@@ -134,27 +173,40 @@ net start winnat
 
 ### 使用するポートを変更する {#sec-troubleshooting-port-change}
 
-`scripts\windows\lib\common.ps1` の冒頭にある次の値を、空いているポート番号に書き換えます。
+次のファイルの冒頭にある値を、空いているポート番号に書き換えます。
 
-```powershell
-$HostPort      = 8080   # web UI (MRTKLIB Console)
-$OutPort       = 2101   # TCP/IP output of the solution
-```
+=== "Windows"
+
+    `scripts\windows\lib\common.ps1`
+
+    ```powershell
+    $HostPort      = 8080   # web UI (MRTKLIB Console)
+    $OutPort       = 2101   # TCP/IP output of the solution
+    ```
+
+=== "Linux"
+
+    `scripts/linux/lib/common.sh`
+
+    ```bash
+    HOST_PORT=8080   # web UI (MRTKLIB Console)
+    OUT_PORT=2101    # TCP/IP output of the solution
+    ```
 
 !!! note "ノート"
 
-    この2つの値は `common.ps1` の1箇所で定義され、前提条件の確認とコンテナ起動の両方から参照されます。他のファイルを書き換える必要はありません。
+    この2つの値はこのファイルの1箇所で定義され、前提条件の確認とコンテナ起動の両方から参照されます。他のファイルを書き換える必要はありません。
 
 !!! danger "重要"
 
-    `$OutPort` を変更した場合は、UI の `Output Streams` で設定する TCP Server のポート番号も同じ値に合わせてください。数字が一致していないと外部から接続できません。
+    `$OutPort`（Linux では `OUT_PORT`）を変更した場合は、UI の `Output Streams` で設定する TCP Server のポート番号も同じ値に合わせてください。数字が一致していないと外部から接続できません。
 
 ## ブラウザで UI が開かない {#sec-troubleshooting-browser-not-opening}
 
 - **初回はイメージ取得に時間がかかる** — 起動待ちがタイムアウトしても、コンテナは動いている場合があります。少し待ってから手動で [http://localhost:8080](http://localhost:8080) を開いてください。
-- **コンテナが動いているか確認** — 次のコマンドで `mrtklib-web-ui` が `Up` かを確認します。無ければ `start.bat` を再実行します。
+- **コンテナが動いているか確認** — 次のコマンドで `mrtklib-web-ui` が `Up` かを確認します。無ければ起動スクリプト（`start.bat` / `start.sh`）を再実行します。
 
-    ```powershell
+    ```bash
     docker ps
     ```
 
@@ -312,4 +364,4 @@ Windows のスタートメニューから `Docker Desktop` を検索し、右ク
 
 管理者権限で起動し直した場合、Docker Desktop の設定はユーザごとに保存されるため、**[Docker Desktop のバックエンド設定](40-usbipd-windows.md#sec-usbipd-install-backend)** をあらためて確認してください。
 
-<!-- TODO: macOS / Linux 固有の症状（ドライバ、/dev パス、権限）を小節として追加。 -->
+<!-- TODO: macOS 固有の症状を追加。 -->

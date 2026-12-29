@@ -18,7 +18,7 @@ desktop.ini
 *.log
 tmp/
 
-# Runtime data created by scripts/windows (container volumes)
+# Runtime data created by the start scripts (container volumes)
 /mrtklib-quickstart-data/
 
 # Claude Code
