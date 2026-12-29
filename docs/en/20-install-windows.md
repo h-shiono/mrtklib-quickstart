@@ -129,6 +129,8 @@ Run the downloaded `Docker Desktop Installer`.
 ![](../assets/img/windows/docker-desktop-install.png)
 
 If needed, choose either `All-users installation` or `Per-user installation`.
+For the backend, which runs the containers, the screenshot has `Docker VMM` selected.
+If you will use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md), select `WSL 2` instead. You can change this after installation in Docker Desktop under `Settings` > `General`.
 To create a shortcut on the desktop, check `Add shortcut to desktop`.
 
 `Per-user installation` installs without administrator privileges.

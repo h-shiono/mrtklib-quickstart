@@ -129,6 +129,8 @@ Microsoft Store を利用できない場合は、Docker 公式サイトのイン
 ![](../assets/img/windows/docker-desktop-install.png)
 
 必要に応じて、 `All-users installation` か `Per-user installation` を選択します。
+コンテナを動かす仕組み（バックエンド）は、画像では `Docker VMM` を選択しています。
+「[usbipd-win で受信機をコンテナに渡す（Windows）](40-usbipd-windows.md)」の方法を使う場合は、`WSL 2` を選択してください。この設定は、インストール後に Docker Desktop の `Settings` > `General` で変更できます。
 Desktop にショートカットを作成する場合は `Add shortcut to desktop` にチェックを入れます。
 
 `Per-user installation` は管理者権限なしでインストールできます。
