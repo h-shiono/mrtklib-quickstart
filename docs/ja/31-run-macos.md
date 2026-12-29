@@ -137,7 +137,7 @@ ls /dev/cu.usbmodem*
 [OK] Opening http://localhost:8080 in Google Chrome
 ```
 
-実行が完了すると、ターミナルの表示は次のようになります（2 回目以降の例）。
+実行が完了すると、ターミナルの表示は次のようになります（初回の例）。
 
 ![](../assets/img/macos/start-script.png)
 

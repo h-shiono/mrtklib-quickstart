@@ -109,7 +109,7 @@ The first run downloads the `mrtklib-docker-ui` image, which may take a few minu
 [OK] Opening http://localhost:8080 in google-chrome
 ```
 
-When the run completes, the terminal output looks like this (an example of a later run).
+When the run completes, the terminal output looks like this (an example of the first run).
 
 ![](../assets/img/linux/start-script.png)
 
