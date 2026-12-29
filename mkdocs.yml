@@ -127,6 +127,7 @@ nav:
       - macOS (in preparation):
           - en/21-install-macos.md
           - en/31-run-macos.md
+          - en/61-stop-macos.md
       - Linux:
           - en/22-install-linux.md
           - en/32-run-linux.md
@@ -146,9 +147,10 @@ nav:
           - ja/30-run-windows.md
           - ja/60-stop-windows.md
           - ja/40-usbipd-windows.md
-      - macOS（準備中）:
+      - macOS:
           - ja/21-install-macos.md
           - ja/31-run-macos.md
+          - ja/61-stop-macos.md
       - Linux:
           - ja/22-install-linux.md
           - ja/32-run-linux.md

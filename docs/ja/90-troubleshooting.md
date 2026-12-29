@@ -1,8 +1,7 @@
 # トラブルシューティング
 
 <!-- Organized by symptom, roughly in the order a user reaches them during setup.
-     Where the remedy differs by OS, the Linux one follows the Windows one.
-     macOS specifics are TODO. -->
+     Where the remedy differs by OS, the order is Windows, macOS, Linux. -->
 
 うまく動かないときは、まず表示されたエラーメッセージ（`[ERROR]` の行と `Next step:` のヒント）を確認してください。以下は症状別の対処です。
 
@@ -13,10 +12,11 @@
 
 ## 受信機（COM ポート）が見つからない {#sec-troubleshooting-com-not-found}
 
-起動スクリプトが `No receiver COM port found`（Windows）または `No receiver serial port found`（Linux）と表示する場合や、Web ブラウザのシリアル ポート選択ダイアログに受信機が表示されない場合。
+起動スクリプトが `No receiver COM port found`（Windows）または `No receiver serial port found`（macOS / Linux）と表示する場合や、Web ブラウザのシリアル ポート選択ダイアログに受信機が表示されない場合。
 
 - **受信機が USB 接続されているか** — ケーブルを挿し直し、受信機の `PWR` LED が赤色に点灯していることを確認します。
 - **WSL へアタッチしたままになっていないか（Windows）** — usbipd-win で一度 WSL にアタッチすると、Windows からは COM ポートが見えなくなります。`scripts\windows\stop.bat` または `scripts\windows\detach.bat` を実行してから、やり直してください。
+- **アクセサリの接続を許可したか（macOS）** — Apple シリコン搭載の MacBook では、接続を許可していない USB 機器は認識されません。受信機を挿し直し、確認が表示されたら許可してください。確認が表示されない場合は、`システム設定` > `プライバシーとセキュリティ` > `アクセサリ` の設定を確認してください（[Apple サポート](https://support.apple.com/ja-jp/102282)）。
 - **他のアプリケーションがポートを掴んでいないか** — RxControl などで受信機を開いていると、Web ブラウザからは開けません。閉じてからやり直してください。
 - **別のタブやストリームで既に開いていないか** — 1 つのポートを同時に開けるのは 1 か所だけです。
 
@@ -24,6 +24,14 @@
 
     デバイス マネージャーの「ポート (COM と LPT)」に `Septentrio USB Device - CDC Abstract Control Model (ACM)` が 2 つ表示されていれば、Windows は受信機を認識できています。
     Windows 標準のドライバで認識されるため、ドライバのインストールは不要です。
+
+!!! tip "ヒント（macOS）"
+
+    次のコマンドでポートが 2 つ表示されれば、macOS は受信機を認識できています。macOS 標準のドライバで認識されるため、ドライバのインストールは不要です。
+
+    ```bash
+    ls /dev/cu.usbmodem*
+    ```
 
 !!! tip "ヒント（Linux）"
 
@@ -53,7 +61,7 @@ id -nG
 
 `Streams` の Input で `Browser serial` を選択できない（無効になっている）場合。
 
-- **Web Serial API に対応したブラウザで開いているか** — Microsoft Edge、Google Chrome、または 2026年5月以降のバージョンの Firefox を使用してください（Web ブラウザ：[Windows](20-install-windows.md#sec-win-browser) / [Linux](22-install-linux.md#sec-linux-browser)）。
+- **Web Serial API に対応したブラウザで開いているか** — Microsoft Edge、Google Chrome、または 2026年5月以降のバージョンの Firefox を使用してください。macOS 標準の Safari は対応していません（Web ブラウザ：[Windows](20-install-windows.md#sec-win-browser) / [macOS](21-install-macos.md#sec-mac-browser) / [Linux](22-install-linux.md#sec-linux-browser)）。
 - **アドレスが `http://localhost:8080` になっているか** — Web Serial API は `localhost` または `https` のページでのみ動作します。`http://192.168.x.x:8080` のように IP アドレスで開いていると選択できません。
 
 ## 受信機からメッセージが届かない {#sec-troubleshooting-no-messages}
@@ -77,10 +85,11 @@ Windows でタブを閉じても測位を続けたい場合は、「[usbipd-win 
 `docker run failed` や `docker command not found`、あるいは起動が進まない場合。
 
 - **Docker Desktop が起動しているか（Windows）** — タスクバーの隠れているインジケーターで 🐳 にカーソルを重ね、`Docker Desktop Running` を確認します。起動していなければ Docker Desktop を起動してから再実行してください。
+- **Docker Desktop が起動しているか（macOS）** — Docker Desktop の画面の左下に `Engine running` と表示されていることを確認します。起動していなければ、「アプリケーション」フォルダの `Docker` を起動してから `start.command` を再実行してください。
 - **`==> docker run (...)` と表示されたまま先に進まない（Windows）** — まず、Docker Desktop のフォルダ共有の確認（`Docker Desktop - Filesharing`）が他のウィンドウの後ろに表示されていないかを確認し、表示されていれば「Yes」をクリックします（[Docker コンテナの起動](30-run-windows.md#sec-win-mrtklib-run-container)）。確認の画面がないのに進まない場合は、WSL がインストールされていません。WSL がなくても Docker Desktop は `Docker Desktop Running` と表示されますが、コンテナは起動しません。`Ctrl` + `C` で中断し、[WSL のインストール](20-install-windows.md#sec-win-wsl2-install) と再起動を行ってから、[Docker Desktop の動作確認](20-install-windows.md#sec-win-docker-backend) をやり直してください。
 - **`Cannot reach the Docker daemon`（Linux）** — Docker が起動していません。`sudo systemctl start docker` を実行してから、`start.sh` を再実行してください。
 - **`User '...' is not allowed to use Docker`（Linux）** — ログインユーザーが `docker` グループに入っていないか、変更が反映されていません。[ユーザーの権限](22-install-linux.md#sec-linux-groups) の設定を行い、PC を再起動してください。
-- **`docker command not found`** — Docker が未インストールです。インストールのページ（[Windows](20-install-windows.md) / [Linux](22-install-linux.md)）をご参照ください。
+- **`docker command not found`** — Docker が未インストールです。インストールのページ（[Windows](20-install-windows.md) / [macOS](21-install-macos.md) / [Linux](22-install-linux.md)）をご参照ください。
 - **ポート 8080 / 2101 が使用中** — 既存コンテナや他アプリがこれらのポートを使っていると起動に失敗します。詳しくは [ポートが使用中で起動できない](#sec-troubleshooting-port-in-use) を参照してください。
 - **イメージの取得（pull）が遅い / 失敗する** — 初回はイメージのダウンロードに数分かかります。ネットワークを確認し、時間をおいて再実行してください。
 - **起動直後に落ちる** — 次のコマンドでログを確認します。
@@ -137,6 +146,15 @@ docker rm -f mrtklib-web-ui
     tasklist /FI "PID eq 1234"
     ```
 
+=== "macOS"
+
+    ```bash
+    sudo lsof -nP -iTCP:2101 -sTCP:LISTEN
+    ```
+
+    `COMMAND` と `PID` の列に、プロセス名と PID が表示されます。
+    `com.docke` と表示された場合は、別の Docker コンテナが使用しています。`docker ps` の `PORTS` 列で確認してください。
+
 === "Linux"
 
     ```bash
@@ -184,6 +202,15 @@ net start winnat
     $OutPort       = 2101   # TCP/IP output of the solution
     ```
 
+=== "macOS"
+
+    `scripts/macos/lib/common.sh`
+
+    ```bash
+    HOST_PORT=8080   # web UI (MRTKLIB Console)
+    OUT_PORT=2101    # TCP/IP output of the solution
+    ```
+
 === "Linux"
 
     `scripts/linux/lib/common.sh`
@@ -199,12 +226,12 @@ net start winnat
 
 !!! danger "重要"
 
-    `$OutPort`（Linux では `OUT_PORT`）を変更した場合は、UI の `Output Streams` で設定する TCP Server のポート番号も同じ値に合わせてください。数字が一致していないと外部から接続できません。
+    `$OutPort`（macOS / Linux では `OUT_PORT`）を変更した場合は、UI の `Output Streams` で設定する TCP Server のポート番号も同じ値に合わせてください。数字が一致していないと外部から接続できません。
 
 ## ブラウザで UI が開かない {#sec-troubleshooting-browser-not-opening}
 
 - **初回はイメージ取得に時間がかかる** — 起動待ちがタイムアウトしても、コンテナは動いている場合があります。少し待ってから手動で [http://localhost:8080](http://localhost:8080) を開いてください。
-- **コンテナが動いているか確認** — 次のコマンドで `mrtklib-web-ui` が `Up` かを確認します。無ければ起動スクリプト（`start.bat` / `start.sh`）を再実行します。
+- **コンテナが動いているか確認** — 次のコマンドで `mrtklib-web-ui` が `Up` かを確認します。無ければ起動スクリプト（`start.bat` / `start.command` / `start.sh`）を再実行します。
 
     ```bash
     docker ps
@@ -363,5 +390,3 @@ Windows のスタートメニューから `Docker Desktop` を検索し、右ク
 ![](../assets/img/windows/docker-run-as-admin.png)
 
 管理者権限で起動し直した場合、Docker Desktop の設定はユーザごとに保存されるため、**[Docker Desktop のバックエンド設定](40-usbipd-windows.md#sec-usbipd-install-backend)** をあらためて確認してください。
-
-<!-- TODO: macOS 固有の症状を追加。 -->

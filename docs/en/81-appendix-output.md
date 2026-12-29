@@ -36,13 +36,6 @@
        - Serial: attaching additional USB devices is not implemented yet
          (an opt-in VID:PID list was proposed). Until then this chapter
          documents the manual usbipd + one-line script edit procedure.
-
-     CAUTION for the macOS / Linux implementations:
-       "The UI's Path is always ttyACM0" is now asserted OS-independently in
-       10-concepts.md, 50-using-ui.md and 90-troubleshooting.md. When
-       scripts/macos/lib and the Linux equivalent are written, they MUST
-       reproduce the same `--device <detected>:/dev/ttyACM0` renaming, or
-       those three statements become wrong.
 -->
 
 ## Overview {#sec-output-overview}

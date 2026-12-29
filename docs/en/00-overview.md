@@ -14,7 +14,7 @@ MRTKLIB runs as a preconfigured Docker container, and you operate it from a GUI 
 This guide has been verified to work in the following environments.
 
 - Windows 11 25H2 (AMD64)
-- macOS Tahoe 26.5.2 (Apple Silicon)
+- macOS 27.3 (Apple Silicon)
 - Ubuntu 24.04 (AMD64)
 
 ### Checking the service area {#sec-prerequisites-coverage}

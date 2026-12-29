@@ -63,6 +63,12 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
     ![](../assets/img/mrtklib-streams-web-serial-api.png)
 
+=== "macOS"
+
+    ![](../assets/img/macos/chrome-serial-port.png)
+
+    `cu.Bluetooth-Incoming-Port` や `cu.debug-console`、Bluetooth 機器の名前などは、受信機ではないので選択しないでください。
+
 === "Linux"
 
     ![](../assets/img/linux/chrome-serial-port.png)
@@ -71,7 +77,7 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
 !!! note "ノート"
 
-    受信機は 2 つのポートとして表示されます（例: Windows では `COM4` と `COM5`、Linux では `ttyACM0` と `ttyACM1`）。
+    受信機は 2 つのポートとして表示されます（例: Windows では `COM4` と `COM5`、macOS では `cu.usbmodem` で始まる 2 つ、Linux では `ttyACM0` と `ttyACM1`）。
     次の手順で行う受信機の設定は、**接続したポートへ SBF を出力するように**行われるため、どちらを選んでも構いません。
 
     本ガイドの確認は、片方のポートで行っています。
@@ -168,7 +174,7 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
 ## 以上で MADOCA-PPP の体験は完了です 🎉
 
-体験を終えるときは、終了処理（[Windows](60-stop-windows.md) / [Linux](62-stop-linux.md)）を行いコンテナを停止してください。
+体験を終えるときは、終了処理（[Windows](60-stop-windows.md) / [macOS](61-stop-macos.md) / [Linux](62-stop-linux.md)）を行いコンテナを停止してください。
 
 !!! tip "ヒント"
 

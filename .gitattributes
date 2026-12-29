@@ -2,6 +2,7 @@
 # them (e.g. detect-sbf-port.sh invoked from run-container.ps1) does not choke
 # on CR characters.
 *.sh text eol=lf
+*.command text eol=lf
 
 # Windows-native scripts stay CRLF.
 *.bat text eol=crlf

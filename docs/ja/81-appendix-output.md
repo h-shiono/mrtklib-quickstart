@@ -36,13 +36,6 @@
        - Serial: attaching additional USB devices is not implemented yet
          (an opt-in VID:PID list was proposed). Until then this chapter
          documents the manual usbipd + one-line script edit procedure.
-
-     CAUTION for the macOS / Linux implementations:
-       「UI の Path は常に ttyACM0」is now asserted OS-independently in
-       10-concepts.md, 50-using-ui.md and 90-troubleshooting.md. When
-       scripts/macos/lib and the Linux equivalent are written, they MUST
-       reproduce the same `--device <detected>:/dev/ttyACM0` renaming, or
-       those three statements become wrong.
 -->
 
 ## 概要 {#sec-output-overview}
@@ -150,7 +143,7 @@ MRTKLIB を TCP サーバとして動作させ、別のアプリケーション�
 !!! danger "重要"
 
     ここで指定する番号は、**起動スクリプトが公開しているポートと一致させる**必要があります。それ以外の番号を指定しても外部からは接続できません。
-    公開されているのは、Windows では `scripts\windows\lib\common.ps1` の `$OutPort`、Linux では `scripts/linux/lib/common.sh` の `OUT_PORT` に設定された番号（既定ではどちらも `2101`）だけです。変更したい場合は [使用するポートを変更する](90-troubleshooting.md#sec-troubleshooting-port-change) を参照してください。
+    公開されているのは、Windows では `scripts\windows\lib\common.ps1` の `$OutPort`、macOS では `scripts/macos/lib/common.sh`、Linux では `scripts/linux/lib/common.sh` の `OUT_PORT` に設定された番号（既定ではいずれも `2101`）だけです。変更したい場合は [使用するポートを変更する](90-troubleshooting.md#sec-troubleshooting-port-change) を参照してください。
 
 ### 接続の確認 {#sec-output-tcpsvr-verify}
 
@@ -165,6 +158,14 @@ MRTKLIB を TCP サーバとして動作させ、別のアプリケーション�
     ```
 
     このコマンドが確認するのは、ポートに到達できるかどうかだけです。実際に測位結果が流れているかは、接続先のアプリケーションで NMEA センテンスが受信できることをもって確認してください。
+
+=== "macOS"
+
+    ターミナルで実行します。測位の実行中に `$GPGGA` などの NMEA センテンスが流れ続ければ、測位結果を受信できています。`Ctrl` + `C` で終了します。
+
+    ```bash
+    nc localhost 2101
+    ```
 
 === "Linux"
 
@@ -181,6 +182,14 @@ MRTKLIB を TCP サーバとして動作させ、別のアプリケーション�
     ```powershell
     ipconfig
     ```
+
+=== "macOS"
+
+    ```bash
+    ifconfig | grep 'inet '
+    ```
+
+    `127.0.0.1` 以外のアドレスです。
 
 === "Linux"
 
@@ -214,6 +223,14 @@ MRTKLIB の TCP Server は、パスに何を書いても常にすべてのイン
     ```
 
     `run-container.ps1` では、行末の `,` は不要です。
+
+=== "macOS"
+
+    `scripts/macos/lib/start-browser.sh` の、`-p "$OUT_PORT:$OUT_PORT"` の行を書き換えます。
+
+    ```bash
+    -p "127.0.0.1:$OUT_PORT:$OUT_PORT" \
+    ```
 
 === "Linux"
 
