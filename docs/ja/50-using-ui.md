@@ -35,7 +35,7 @@ flowchart LR
 画面上部から `Streams` を開き、`Stream 1` に、次の値を設定します。
 
 <figure class="md-table-figure" markdown id="tbl-setup-stream">
-<figcaption>`Stream 1`の設定</figcaption>
+<figcaption>Stream 1 の設定</figcaption>
 
 | 項目 | 設定値 |
 | --- | --- |
@@ -89,15 +89,18 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 受信機の機種（`mosaic-G5`）と現在の設定が読み込まれ、接続しているポート名（`USB1` または `USB2`）が表示されます。
 
 1. `Preset` から `MADOCA-PPP (QZSS L6E)` を選択します。
-2. `Load into` で、読み込み先とする受信機の SBF 出力ストリーム（例: `Stream 3`）を選択します。
-3. `Apply` をクリックします。送信するコマンドが表示されるので、確認して送信します。
-4. `Save to boot` をクリックし、設定を受信機に保存します。
+2. その右の `into Stream…` は、最初に選ばれているもののままにして、`Load` をクリックします。
+3. 画面の下部に `… commands to send` と `Apply` が表示されます。`Apply` をクリックして、設定を受信機に送信します。
+4. `Save to boot` をクリックし、表示された確認で `Save` をクリックして、設定を受信機に保存します。
 
-<!-- TODO(screenshot): Receiver タブ（Preset 選択後）と Apply の確認ダイアログ。 -->
+![](../assets/img/mrtklib-receiver.png)
 
 !!! note "ノート"
 
-    - `Load into` で選択する `Stream` は、**受信機が持つ SBF 出力の番号**です。[ストリームの作成](#sec-connect-receiver-stream) で設定した MRTKLIB Console の `Stream 1` とは別のものです。他の用途で使用していない番号を選択してください。
+    - `into Stream…` の番号は、**受信機が持つ SBF 出力の番号**です。[ストリームの作成](#sec-connect-receiver-stream) で設定した MRTKLIB Console の `Stream 1` とは別のものです。
+    - 最初に選ばれているのは、接続中のポートに出力しているストリームです。その出力内容は、プリセットの内容に置き換わります。該当するものがなければ、未使用の番号（`(new)` と表示）が選ばれます。
+    - 別のポートに出力しているストリームを選ぶと、出力先はそのポートのまま変わらないため、メッセージが届きません。
+    - 送信するコマンドの内容は、`… commands to send` をクリックすると確認できます。
     - `MADOCA-PPP (QZSS L6E)` のプリセットは、QZSS L6 信号の追尾と、MADOCA-PPP に必要なメッセージ（観測量、航法データ、L6E の補正情報、L6D の広域電離圏補正）の出力を設定します。
     - `Save to boot` を行うと、受信機の電源を入れ直しても設定が残ります。**2 回目以降は、本節の手順を省略できます。**
     - 設定の内容を詳しく知りたい方は、「[付録：受信機の手動設定](80-appendix-receiver-setup.md)」を参照してください。
@@ -106,7 +109,12 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
 `Messages` タブを開き、受信機からのメッセージ（`MeasEpoch`、`QZSRawL6E` など）が届いていることを確認します。
 
-<!-- TODO(screenshot): Messages タブ。 -->
+![](../assets/img/mrtklib-messages.png)
+
+!!! note "ノート"
+
+    - 一覧のメッセージをクリックすると、右側に衛星ごとの受信状況が表示されます。
+    - 画像の受信機は、プリセット以外のメッセージも出力しています。プリセットだけを適用した場合、一覧に表示される種類はこれより少なくなります。
 
 メッセージが届いていない場合は、[受信機からメッセージが届かない](90-troubleshooting.md#sec-troubleshooting-no-messages) を参照してください。
 
@@ -114,11 +122,12 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
 ### 設定ファイルの読み込み {#sec-run-ppp-load-preset}
 
-画面上部から `Real-time` を開き、`Presets` を開きます。
+画面上部から `Real-time` を開き、しおりの形のアイコンをクリックして `Presets` を開きます。
 
-`QZSS MADOCA (PPP-Kinematic)` と書かれた Preset（`Built-in` の表示があるもの）を読み込みます。
+`QZSS MADOCA (PPP-Kinematic)` と書かれた Preset（`BUILT-IN` の表示があるもの）を、右の ↓ のアイコンをクリックして読み込みます。確認が表示されたら `Load` をクリックします。
+一覧では、名前は `QZSS MADO...` のように途中まで表示されます。
 
-<!-- TODO(screenshot): Real-time の Presets。 -->
+![](../assets/img/mrtklib-presets.png)
 
 !!! note "ノート"
 
@@ -139,7 +148,7 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
 </figure>
 
-<!-- TODO(screenshot): Real-time の Rover 設定（TCP Client / localhost:9000）。 -->
+![](../assets/img/mrtklib-rover.png)
 
 !!! note "ノート"
 

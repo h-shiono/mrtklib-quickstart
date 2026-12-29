@@ -83,15 +83,18 @@ With the stream still running, open the `Receiver` tab.
 The receiver model (`mosaic-G5`) and its current settings are read, and the name of the port you are connected to (`USB1` or `USB2`) is shown.
 
 1. Select `MADOCA-PPP (QZSS L6E)` from `Preset`.
-2. With `Load into`, select the receiver's SBF output stream to load it into (for example `Stream 3`).
-3. Click `Apply`. The commands to be sent are shown; check them and send.
-4. Click `Save to boot` to save the settings in the receiver.
+2. Leave `into Stream…`, to its right, as it is first selected, and click `Load`.
+3. `… commands to send` and `Apply` appear at the bottom. Click `Apply` to send the settings to the receiver.
+4. Click `Save to boot`, then `Save` in the confirmation, to save the settings in the receiver.
 
-<!-- TODO(screenshot): the Receiver tab (after choosing the preset) and the Apply confirmation. -->
+![](../assets/img/mrtklib-receiver.png)
 
 !!! note "Note"
 
-    - The `Stream` you select with `Load into` is **the number of an SBF output of the receiver**. It is not the MRTKLIB Console's `Stream 1` that you set up in [Creating a stream](#sec-connect-receiver-stream). Select a number that is not in use for anything else.
+    - The number in `into Stream…` is **the number of an SBF output of the receiver**. It is not the MRTKLIB Console's `Stream 1` that you set up in [Creating a stream](#sec-connect-receiver-stream).
+    - The one selected at first is the stream that outputs to the port you are connected to. The preset replaces what it outputs. If there is none, an unused number (marked `(new)`) is selected.
+    - If you select a stream that outputs to another port, it keeps outputting to that port, and no messages arrive.
+    - Click `… commands to send` to see the commands.
     - The `MADOCA-PPP (QZSS L6E)` preset sets up tracking of the QZSS L6 signal and output of the messages MADOCA-PPP needs (observations, navigation data, the L6E corrections and the L6D wide-area ionospheric corrections).
     - After `Save to boot`, the settings survive a power cycle of the receiver. **From the second time on, you can skip this section.**
     - To learn what the settings are in detail, see [Appendix: Receiver Setup](80-appendix-receiver-setup.md).
@@ -100,7 +103,12 @@ The receiver model (`mosaic-G5`) and its current settings are read, and the name
 
 Open the `Messages` tab and confirm that messages from the receiver (`MeasEpoch`, `QZSRawL6E` and so on) are arriving.
 
-<!-- TODO(screenshot): the Messages tab. -->
+![](../assets/img/mrtklib-messages.png)
+
+!!! note "Note"
+
+    - Click a message in the list to see its reception per satellite on the right.
+    - The receiver in the screenshot also outputs messages that are not in the preset. With only the preset applied, the list shows fewer kinds.
 
 If no messages arrive, see [No messages arrive from the receiver](90-troubleshooting.md#sec-troubleshooting-no-messages).
 
@@ -108,11 +116,12 @@ If no messages arrive, see [No messages arrive from the receiver](90-troubleshoo
 
 ### Loading the configuration file {#sec-run-ppp-load-preset}
 
-Open `Real-time` from the top of the screen, and open `Presets`.
+Open `Real-time` from the top of the screen, and click the bookmark icon to open `Presets`.
 
-Load the preset labeled `QZSS MADOCA (PPP-Kinematic)` (the one marked `Built-in`).
+Load the preset labeled `QZSS MADOCA (PPP-Kinematic)` (the one marked `BUILT-IN`) by clicking the ↓ icon to its right, then `Load` in the confirmation.
+The list cuts the name off, as in `QZSS MADO...`.
 
-<!-- TODO(screenshot): Presets in Real-time. -->
+![](../assets/img/mrtklib-presets.png)
 
 !!! note "Note"
 
@@ -133,7 +142,7 @@ In `Rover` under `I/O Streams`, set the following values.
 
 </figure>
 
-<!-- TODO(screenshot): the Rover settings in Real-time (TCP Client / localhost:9000). -->
+![](../assets/img/mrtklib-rover.png)
 
 !!! note "Note"
 

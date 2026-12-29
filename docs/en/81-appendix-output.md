@@ -46,8 +46,6 @@ This chapter explains how to configure each output method.
 Output is configured in `Output 1 (Solution)` under `Output Streams` in the UI.
 If you want to configure multiple outputs, click the `+` on the right side of `Output Streams` to add more output configurations.
 
-<!-- TODO(screenshot): still shows the old heading (Output & Log Streams); retake. -->
-
 ![](../assets/img/mrtklib-output.png)
 
 | Output method | Main use | Supported OS | Prerequisite |

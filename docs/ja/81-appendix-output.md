@@ -46,8 +46,6 @@ MRTKLIB の測位結果は様々な形で外部出力し、利活用すること
 出力の設定は、UI の `Output Streams` にある `Output 1 (Solution)` で行います。
 複数の出力設定を行いたい場合には、`Output Streams` の右側にある `+` をクリックすることで、出力設定を増やすことができます。
 
-<!-- TODO(screenshot): 見出しが旧表示（Output & Log Streams）のまま。撮り直す。 -->
-
 ![](../assets/img/mrtklib-output.png)
 
 | 出力方法 | 主な用途 | 対応 OS | 事前準備 |
