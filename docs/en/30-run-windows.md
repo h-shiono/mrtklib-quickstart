@@ -109,7 +109,7 @@ The first run downloads the `mrtklib-docker-ui` image, which takes a few minutes
     If there is none and it still waits after a minute, WSL is probably not installed: see docs 90-troubleshooting.
 ```
 
-On the first run, two kinds of confirmation are shown while the container starts.
+On the first run, the following confirmations may be shown while the container starts.
 
 **Folder sharing (Docker Desktop)**
 

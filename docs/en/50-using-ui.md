@@ -163,7 +163,9 @@ On the first run, it takes a little time before positioning starts because navig
 At the bottom of the screen, confirm that the input is *receiving*.
 The number of satellites rises, and the solution type moves from `Single` to `PPP` (a float solution) and then `Fix`.
 
-<!-- TODO(screenshot): Real-time while positioning. -->
+The following is an example of the screen with a FIX solution, from a mosaic-G5 P3 with an open sky view. The configuration panel on the left is collapsed.
+
+![](../assets/img/mrtklib-realtime.png)
 
 Thanks to wide-area ionospheric correction, you can get a FIX solution within a few minutes under good conditions.
 Where the sky is obstructed, the solution may stay float and not reach FIX.

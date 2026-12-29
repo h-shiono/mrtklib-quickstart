@@ -109,7 +109,7 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
     If there is none and it still waits after a minute, WSL is probably not installed: see docs 90-troubleshooting.
 ```
 
-初回は、コンテナの起動時に次の 2 種類の確認が表示されます。
+初回は、コンテナの起動時に次の確認が表示されることがあります。
 
 **フォルダの共有（Docker Desktop）**
 
