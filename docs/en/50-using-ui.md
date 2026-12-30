@@ -78,7 +78,7 @@ Select a port labeled `Septentrio USB Device` from the list, and click **Connect
 !!! note "Note"
 
     The receiver appears as two ports (for example `COM4` and `COM5` on Windows, two names starting with `cu.usbmodem` on macOS, or `ttyACM0` and `ttyACM1` on Linux).
-    The receiver configuration in the next step sets the receiver **to output SBF on the port you connected to**, so you can choose either.
+    The receiver configuration in the next step sets the receiver **to output SBF on the port you connected to**, so you can choose either the first time. From the second time on, choose the port you configured.
 
     This guide was verified on one of the two ports.
     If it does not work, stop the stream and choose the other port.
@@ -102,7 +102,7 @@ The receiver model (`mosaic-G5`) and its current settings are read, and the name
     - If you select a stream that outputs to another port, it keeps outputting to that port, and no messages arrive.
     - Click `… commands to send` to see the commands.
     - The `MADOCA-PPP (QZSS L6E)` preset sets up tracking of the QZSS L6 signal and output of the messages MADOCA-PPP needs (observations, navigation data, the L6E corrections and the L6D wide-area ionospheric corrections).
-    - After `Save to boot`, the settings survive a power cycle of the receiver. **From the second time on, you can skip this section.**
+    - After `Save to boot`, the settings survive a power cycle of the receiver. **From the second time on, you can skip this section if you choose the port you configured.** No messages arrive on the other port until you repeat the steps in this section with it.
     - To learn what the settings are in detail, see [Appendix: Receiver Setup](80-appendix-receiver-setup.md).
 
 ### Checking reception {#sec-connect-receiver-verify}
