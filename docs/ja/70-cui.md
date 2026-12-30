@@ -86,6 +86,11 @@ MRTKLIB に含まれている、MADOCA-PPP + 広域電離圏補正用の設定�
 cp conf/madocalib/rtkrcv_madoca_pppar_iono.toml madoca.toml
 ```
 
+!!! note "ノート"
+
+    日本国内では、広域電離圏補正をまだ受信できません（[MADOCA-PPP の概要](10-concepts.md#fig-madoca-ppp-iono-service-area)）。
+    その場合も、同じ設定ファイルのまま、広域電離圏補正を使わない MADOCA-PPP として測位できます。
+
 受信機のポート名を確認します。
 
 === "macOS"
@@ -98,6 +103,13 @@ cp conf/madocalib/rtkrcv_madoca_pppar_iono.toml madoca.toml
 
     ```bash
     ls /dev/ttyACM*
+    ```
+
+    ポートを開くには、ユーザーが `dialout` グループに入っている必要があります。
+    `id -nG` の表示に `dialout` が含まれていない場合は、次のコマンドで追加し、PC を再起動してください。
+
+    ```bash
+    sudo usermod -aG dialout $USER
     ```
 
 2 つ表示されるうちの 1 つを使用します。
@@ -183,9 +195,6 @@ Web UI で設定した受信機は、**設定したときに接続していた�
 | `pos xyz float std (m) rover` | 推定した位置の標準偏差。収束するにつれて小さくなる |
 
 `status 1` のように秒数を付けると、その間隔で表示を更新します。`Ctrl` + `C` で更新を止めます。
-
-<!-- TODO: 収束までの目安を、実機の結果で確認して書く。2026-12-29 の実行は、約 5 分でポートが
-     Web ブラウザに開かれて止まった（その時点で標準偏差は水平約 0.2 m、FIX なし）。 -->
 
 ## 測位結果 {#sec-cui-output}
 
