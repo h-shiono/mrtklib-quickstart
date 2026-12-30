@@ -56,9 +56,10 @@ ls /dev/cu.usbmodem*
 
 ### start.command の実行 {#sec-mac-mrtklib-run-script}
 
-`mrtklib-quickstart` のフォルダで、次のコマンドを実行します。`sudo` は付けません。
+ターミナルで `mrtklib-quickstart` のフォルダに移動し、スクリプトを実行します。ホームフォルダ以外にダウンロードした場合は、`cd` の後をその場所に読み替えてください。`sudo` は付けません。
 
 ```bash
+cd ~/mrtklib-quickstart
 ./scripts/macos/start.command
 ```
 

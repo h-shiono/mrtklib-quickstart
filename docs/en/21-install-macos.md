@@ -27,7 +27,7 @@ Open the downloaded `Docker.dmg`, and follow the window to drag and drop the Doc
 
 ![](../assets/img/macos/docker-desktop-install.png)
 
-When the copy is complete, close the window. Then right-click `Docker.dmg` on the desktop and choose `Eject "Docker"`.
+When the copy is complete, close the window. Then right-click `Docker` on the desktop and choose `Eject "Docker"`.
 
 ### Launch Docker Desktop for the first time {#sec-mac-docker-desktop-first-run}
 

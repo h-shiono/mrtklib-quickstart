@@ -82,7 +82,7 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
     ```powershell
     [ERROR] Prerequisite checks failed (1 problem(s))
       1. Cannot reach the Docker daemon
-         Next step: Start Docker Desktop and wait for 'Docker Desktop running'. ...
+         Next step: Start Docker Desktop and wait for 'Docker Desktop running': see docs 90-troubleshooting
     ```
 
 !!! note "ノート"
@@ -160,4 +160,5 @@ COM ポートの番号（`COM4`, `COM5`）は環境によって異なります�
 ## 次のステップ
 
 - [UI の使い方](50-using-ui.md) へ
+- 体験が終わったら → [終了処理（Windows）](60-stop-windows.md)
 - うまくいかない場合 → [トラブルシューティング](90-troubleshooting.md)

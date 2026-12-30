@@ -7,9 +7,10 @@
 
 ## stop.command の実行 {#sec-mac-stop-script}
 
-`mrtklib-quickstart` のフォルダで、次のコマンドを実行します。
+ターミナルで `mrtklib-quickstart` のフォルダに移動し、スクリプトを実行します。ホームフォルダ以外にダウンロードした場合は、`cd` の後をその場所に読み替えてください。
 
 ```bash
+cd ~/mrtklib-quickstart
 ./scripts/macos/stop.command
 ```
 

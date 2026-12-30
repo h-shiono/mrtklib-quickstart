@@ -39,9 +39,10 @@ crw-rw---- 1 root dialout 166, 1 Dec 29 13:58 /dev/ttyACM1
 
 ### start.sh の実行 {#sec-linux-mrtklib-run-script}
 
-`mrtklib-quickstart` のフォルダで、次のコマンドを実行します。`sudo` は付けません。
+端末で `mrtklib-quickstart` のフォルダに移動し、スクリプトを実行します。ホームフォルダ以外にダウンロードした場合は、`cd` の後をその場所に読み替えてください。`sudo` は付けません。
 
 ```bash
+cd ~/mrtklib-quickstart
 ./scripts/linux/start.sh
 ```
 
@@ -99,7 +100,7 @@ crw-rw---- 1 root dialout 166, 1 Dec 29 13:58 /dev/ttyACM1
 !!! note "ノート"
 
     測位結果などのデータは、`mrtklib-quickstart` の中に作られる `mrtklib-quickstart-data` フォルダに保存されます。
-    コンテナが作成したファイルの所有者は `root` になるため、編集や削除に `sudo` が必要になる場合があります。
+    コンテナが作成したファイルは、`start.sh` を実行したユーザーの所有になるので、`sudo` なしで編集や削除ができます。
 
 ### Web ブラウザの起動 {#sec-linux-mrtklib-run-browser}
 

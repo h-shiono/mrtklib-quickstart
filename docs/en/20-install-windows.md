@@ -17,7 +17,7 @@ First install the Windows Subsystem for Linux (WSL), which Docker Desktop uses.
 
 ### Run PowerShell as administrator {#sec-win-wsl2-powershell}
 
-Search for `PowerShell` from the Windows Start menu, right-click it, and click "Run as administrator".
+Search for `Windows PowerShell` from the Windows Start menu, and click "Run as administrator".
 
 ![](../assets/img/windows/powershell-run-as-admin.png)
 
@@ -106,7 +106,7 @@ Use a web browser that supports Web Serial API.
 
 - **Microsoft Edge** — comes with Windows, so there is nothing more to install. The steps in this guide were verified with Microsoft Edge.
 - **Google Chrome**
-- **Firefox** — supports Web Serial API in versions released since May 2026.
+- **Firefox** — supports Web Serial API in versions released since May 2026. The steps in this guide have not been verified with it.
 
 !!! note "Note"
 

@@ -167,7 +167,7 @@ The following is an example of the screen with a FIX solution, from a mosaic-G5 
 
 ![](../assets/img/mrtklib-realtime.png)
 
-Thanks to wide-area ionospheric correction, you can get a FIX solution within a few minutes under good conditions.
+Where the [wide-area ionospheric correction](10-concepts.md#fig-madoca-ppp-iono-service-area) can be received, it takes less time to get a FIX solution. Within Japan, it cannot be received until QZS7 starts its services (planned for late February 2027).
 Where the sky is obstructed, the solution may stay float and not reach FIX.
 
 !!! warning "Caution"
@@ -177,7 +177,7 @@ Where the sky is obstructed, the solution may stay float and not reach FIX.
 
 ### Switching charts {#sec-run-ppp-chart}
 
-In `Chart`, you can show or hide `2D` / `Map` / `Sky/SNR` / `Time series` by clicking each of them.
+In `Chart`, you can show or hide `2D` / `Map` / `Sky / SNR` / `Time series` by clicking each of them.
 
 ![](../assets/img/mrtklib-chart.png)
 

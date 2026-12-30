@@ -110,10 +110,12 @@ fi
 
 # The UI is published on this computer only: it has no login unless a token is
 # set. OUT_PORT is the solution's TCP output (docs 81-appendix-output).
+# PUID/PGID: the container writes the workspace as this user (default 1000:1000).
 step "docker run ($IMAGE)"
 docker run -d --name "$CONTAINER_NAME" \
     -p "127.0.0.1:$HOST_PORT:$CONTAINER_PORT" \
     -p "$OUT_PORT:$OUT_PORT" \
+    -e PUID="$(id -u)" -e PGID="$(id -g)" \
     -v "$WORKSPACE:/workspace:rw" \
     -v "$DATA_DIR:/data:ro" \
     "$IMAGE" >/dev/null ||

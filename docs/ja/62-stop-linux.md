@@ -7,9 +7,10 @@
 
 ## stop.sh の実行 {#sec-linux-stop-script}
 
-`mrtklib-quickstart` のフォルダで、次のコマンドを実行します。
+端末で `mrtklib-quickstart` のフォルダに移動し、スクリプトを実行します。ホームフォルダ以外にダウンロードした場合は、`cd` の後をその場所に読み替えてください。
 
 ```bash
+cd ~/mrtklib-quickstart
 ./scripts/linux/stop.sh
 ```
 

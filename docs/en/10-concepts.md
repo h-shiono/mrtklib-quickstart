@@ -38,11 +38,12 @@ Used together with the existing L6E signal, this has made it possible to shorten
 
     [Quasi-Zenith Satellite System Service Level Information for Multi-GNSS Advanced Orbit and Clock Augmentation – Precise Point Positioning Technology Demonstration (Ionospheric Correction) (SLI-MDC-ION, Draft)](https://qzss.go.jp/en/technical/download/pdf/ps-is-qzss/sli-mdc-ion-draft.pdf) (February 2022)
 
-    In addition, as of 2026-08-30, QZS7 ([QZS satellites and their high-precision positioning services](#tbl-qzs-has)), which will deliver L6D covering Japan, is undergoing on-board equipment functional checks and **is not yet transmitting a signal**[^3].
-    Since the wide-area ionospheric correction cannot be received within Japan, convergence remains about 30 minutes with MADOCA-PPP alone.
+    In addition, as of 2026-12-30, QZS7 ([QZS satellites and their high-precision positioning services](#tbl-qzs-has)), which will deliver L6D covering Japan, **has not started its services yet**. They are planned to start in late February 2027 (subject to change)[^3].
+    Until then, the wide-area ionospheric correction cannot be received within Japan, so convergence remains about 30 minutes with MADOCA-PPP alone.
     In the Philippines, Indonesia, and western Australia, delivery from QZS6 is available.
 
 Through this guide, you will experience this MADOCA-PPP wide-area ionospheric correction service.
+Within Japan, until QZS7 starts its services, you will experience MADOCA-PPP without the wide-area ionospheric correction. The steps are the same.
 
 ## Correction data delivered by QZSS and how it fits in {#sec-qzss-corrections}
 
@@ -91,10 +92,10 @@ The high-precision positioning services delivered via the L6 signal by each QZS 
 - L6E: all satellites deliver MADOCA-PPP (orbit, clock, and phase bias corrections).
 - The number in parentheses for CLAS indicates the delivery pattern.
 - (\*1) Pattern 1 is normally delivered, but pattern 2 may be delivered if another satellite becomes unavailable for an extended period for some reason.
-- (\*2) As of 2026-08-30, the status is In commissioning (trial operation); no signal is transmitted yet because on-board equipment functional checks are in progress.
+- (\*2) As of 2026-12-30, its services have not started yet (planned for late February 2027)[^3].
 - QZS1 has been replaced by QZS1R. QZS5 was lost due to the launch failure of H3 Launch Vehicle No. 8 (2025-12-22) and is therefore not included in this table[^4].
 
-[^3]: Michibiki-7 has entered a quasi-geostationary orbit, QSS, https://qzss.go.jp/info/information/qzs7_260822.html, accessed 2026-08-30
+[^3]: Preparation Status of QZS-7, Cabinet Office, https://qzss.go.jp/en/overview/notices/qzs7_261113.html, accessed 2026-12-30
 
 [^4]: Regarding the launch failure of H3 Launch Vehicle No. 8 and the loss of Quasi-Zenith Satellite System "Michibiki-5", QSS, https://qzss.go.jp/info/information/qzs-5_251225.html, accessed 2026-08-30
 
@@ -109,6 +110,7 @@ PPP convergence time varies greatly depending on how the **integer ambiguity** o
 - **PPP-AR/Iono** — applying the wide-area ionospheric correction (L6D) further helps resolve the ambiguity, shortening convergence time to about 10 minutes.
 
 In this guide, you will run this **PPP-AR/Iono** mode and observe the convergence behavior in the UI.
+Where the wide-area ionospheric correction cannot be received, the same settings work as PPP-AR.
 
 ## Data output by the receiver {#sec-receiver-output}
 

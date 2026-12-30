@@ -27,7 +27,7 @@
 
 ![](../assets/img/macos/docker-desktop-install.png)
 
-コピーが完了したら上記画面を閉じ、デスクトップに出ている `Docker.dmg` を `右クリック > "Docker" を取り出す` で取り出します。
+コピーが完了したら上記画面を閉じ、デスクトップに出ている `Docker` を `右クリック > "Docker" を取り出す` で取り出します。
 
 ### Docker Desktop の初回起動 {#sec-mac-docker-desktop-first-run}
 

@@ -39,9 +39,10 @@ crw-rw---- 1 root dialout 166, 1 Dec 29 13:58 /dev/ttyACM1
 
 ### Running start.sh {#sec-linux-mrtklib-run-script}
 
-In the `mrtklib-quickstart` folder, run the following command. Do not use `sudo`.
+In a terminal, move to the `mrtklib-quickstart` folder and run the script. If you downloaded it somewhere other than your home folder, change the path after `cd`. Do not use `sudo`.
 
 ```bash
+cd ~/mrtklib-quickstart
 ./scripts/linux/start.sh
 ```
 
@@ -99,7 +100,7 @@ The first run downloads the `mrtklib-docker-ui` image, which may take a few minu
 !!! note "Note"
 
     Data such as the positioning solution is saved in the `mrtklib-quickstart-data` folder, which is created inside `mrtklib-quickstart`.
-    Files created by the container are owned by `root`, so you may need `sudo` to edit or delete them.
+    Files created by the container belong to the user who ran `start.sh`, so you can edit or delete them without `sudo`.
 
 ### Launching the web browser {#sec-linux-mrtklib-run-browser}
 

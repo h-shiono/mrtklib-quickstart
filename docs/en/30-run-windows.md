@@ -82,7 +82,7 @@ The COM port numbers (`COM4`, `COM5`) depend on your environment.
     ```powershell
     [ERROR] Prerequisite checks failed (1 problem(s))
       1. Cannot reach the Docker daemon
-         Next step: Start Docker Desktop and wait for 'Docker Desktop running'. ...
+         Next step: Start Docker Desktop and wait for 'Docker Desktop running': see docs 90-troubleshooting
     ```
 
 !!! note "Note"
@@ -160,4 +160,5 @@ This completes starting MRTKLIB and the web UI.
 ## Next steps
 
 - Go to [Using the UI](50-using-ui.md)
+- When you are done → [Shutdown (Windows)](60-stop-windows.md)
 - If it doesn't work → [Troubleshooting](90-troubleshooting.md)

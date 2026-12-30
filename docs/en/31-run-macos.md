@@ -56,9 +56,10 @@ If two ports are listed as below, the receiver is recognized. The numbers depend
 
 ### Running start.command {#sec-mac-mrtklib-run-script}
 
-In the `mrtklib-quickstart` folder, run the following command. Do not use `sudo`.
+In a terminal, move to the `mrtklib-quickstart` folder and run the script. If you downloaded it somewhere other than your home folder, change the path after `cd`. Do not use `sudo`.
 
 ```bash
+cd ~/mrtklib-quickstart
 ./scripts/macos/start.command
 ```
 

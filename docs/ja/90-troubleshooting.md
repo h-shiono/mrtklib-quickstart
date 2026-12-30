@@ -61,7 +61,7 @@ id -nG
 
 `Streams` の Input で `Browser serial` を選択できない（無効になっている）場合。
 
-- **Web Serial API に対応したブラウザで開いているか** — Microsoft Edge、Google Chrome、または 2026年5月以降のバージョンの Firefox を使用してください。macOS 標準の Safari は対応していません（Web ブラウザ：[Windows](20-install-windows.md#sec-win-browser) / [macOS](21-install-macos.md#sec-mac-browser) / [Linux](22-install-linux.md#sec-linux-browser)）。
+- **Web Serial API に対応したブラウザで開いているか** — Microsoft Edge、Google Chrome、または 2026年5月以降のバージョンの Firefox を使用してください（Firefox は動作未確認です）。macOS 標準の Safari は対応していません（Web ブラウザ：[Windows](20-install-windows.md#sec-win-browser) / [macOS](21-install-macos.md#sec-mac-browser) / [Linux](22-install-linux.md#sec-linux-browser)）。
 - **アドレスが `http://localhost:8080` になっているか** — Web Serial API は `localhost` または `https` のページでのみ動作します。`http://192.168.x.x:8080` のように IP アドレスで開いていると選択できません。
 
 ## 受信機からメッセージが届かない {#sec-troubleshooting-no-messages}

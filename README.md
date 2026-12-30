@@ -29,7 +29,7 @@ receiver.
 - macOS: Docker Desktop and Google Chrome
 - Linux: Docker Engine and Google Chrome
 
-On Windows nothing else is needed: no receiver driver, and no usbipd-win unless
+On Windows nothing beyond WSL and Docker Desktop is needed: no receiver driver, and no usbipd-win unless
 you choose that optional path — see the install chapter for your OS.
 
 ## How it works
@@ -77,7 +77,7 @@ Run the script for your OS. See the docs for detailed steps.
 
 On Windows, `start.bat` starts the container and opens the UI in Microsoft Edge;
 the browser then opens the receiver's COM port (Web Serial API), so nothing beyond
-Docker Desktop is installed. For long unattended sessions,
+WSL and Docker Desktop is installed. For long unattended sessions,
 [`start-usbipd.bat`](scripts/windows/start-usbipd.bat) passes the receiver into
 the container instead ([guide](docs/en/40-usbipd-windows.md)).
 

@@ -61,7 +61,7 @@ id -nG
 
 When `Browser serial` cannot be selected (is disabled) as the Input in `Streams`.
 
-- **Is the page open in a browser that supports Web Serial API?** — Use Microsoft Edge, Google Chrome, or a Firefox version released since May 2026. Safari, which comes with macOS, is not supported (Web browser: [Windows](20-install-windows.md#sec-win-browser) / [macOS](21-install-macos.md#sec-mac-browser) / [Linux](22-install-linux.md#sec-linux-browser)).
+- **Is the page open in a browser that supports Web Serial API?** — Use Microsoft Edge, Google Chrome, or a Firefox version released since May 2026 (not verified with this guide). Safari, which comes with macOS, is not supported (Web browser: [Windows](20-install-windows.md#sec-win-browser) / [macOS](21-install-macos.md#sec-mac-browser) / [Linux](22-install-linux.md#sec-linux-browser)).
 - **Is the address `http://localhost:8080`?** — Web Serial API works only on pages at `localhost` or on `https`. It cannot be selected when the page is opened by IP address, such as `http://192.168.x.x:8080`.
 
 ## No messages arrive from the receiver {#sec-troubleshooting-no-messages}

@@ -22,7 +22,7 @@ flowchart LR
 
 !!! danger "重要"
 
-    受信機との接続は、**MRTKLIB Console を開いているタブが開いている間だけ**続きます。
+    受信機との接続は、**MRTKLIB Console のタブを開いている間だけ**続きます。
     タブを閉じたり再読み込みしたりすると、受信機との接続が切れ、測位も止まります。
     測位中は、タブを開いたままにしてください。
 
@@ -167,7 +167,7 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
 ![](../assets/img/mrtklib-realtime.png)
 
-広域電離圏補正により、条件が良ければ数分で FIX 解が得られます。
+[広域電離圏補正](10-concepts.md#fig-madoca-ppp-iono-service-area)を受信できる地域では、FIX 解が得られるまでの時間が短くなります。日本国内では、みちびき7号機のサービス開始（2027年2月下旬予定）まで受信できません。
 上空が遮られている場所では、Float 解のまま FIX しないことがあります。
 
 !!! warning "注意"
@@ -177,7 +177,7 @@ Web ブラウザが、シリアル ポートを選択するダイアログを表
 
 ### Chart の切り替え {#sec-run-ppp-chart}
 
-`Chart` は `2D` / `Map` / `Sky/SNR` / `Time series` をクリックで表示・非表示することが可能です。
+`Chart` は `2D` / `Map` / `Sky / SNR` / `Time series` をクリックで表示・非表示することが可能です。
 
 ![](../assets/img/mrtklib-chart.png)
 

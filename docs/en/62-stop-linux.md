@@ -7,9 +7,10 @@ This stops the container that was running MRTKLIB and the web UI, and frees up t
 
 ## Run `stop.sh` {#sec-linux-stop-script}
 
-In the `mrtklib-quickstart` folder, run the following command.
+In a terminal, move to the `mrtklib-quickstart` folder and run the script. If you downloaded it somewhere other than your home folder, change the path after `cd`.
 
 ```bash
+cd ~/mrtklib-quickstart
 ./scripts/linux/stop.sh
 ```
 

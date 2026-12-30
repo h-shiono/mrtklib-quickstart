@@ -106,7 +106,7 @@ Web Serial API に対応した Web ブラウザを使用してください。
 
 - **Microsoft Edge** — Windows に標準でインストールされているため、追加のインストールは不要です。本ガイドの手順は Microsoft Edge で確認しています。
 - **Google Chrome**
-- **Firefox** — 2026年5月以降のバージョンで Web Serial API に対応しています。
+- **Firefox** — 2026年5月以降のバージョンで Web Serial API に対応しています。本ガイドの手順では動作を確認していません。
 
 !!! note "ノート"
 
