@@ -11,8 +11,8 @@ This repository wraps
 [mrtklib-docker-ui](https://github.com/h-shiono/mrtklib-docker-ui) with
 OS-specific launch / first-run scripts (Windows / macOS / Linux) and the
 OS-independent teaching material, all in one place. A single `start` script
-configures the receiver, attaches its USB, launches the container, and opens the
-web UI.
+launches the container and opens the web UI, where you connect and configure the
+receiver.
 
 ## What you'll need
 
@@ -24,11 +24,13 @@ web UI.
 
 **Software**
 
-- Windows 11 (macOS / Linux also supported)
-- Docker Desktop
+- Windows 11, macOS, or Ubuntu 26.04 LTS
+- Windows: Docker Desktop, with WSL installed first
+- macOS: Docker Desktop and Google Chrome
+- Linux: Docker Engine and Google Chrome
 
-WSL2, usbipd-win and the receiver driver (RxTools) are installed as part of the
-guide — see the install chapter for your OS.
+On Windows nothing beyond WSL and Docker Desktop is needed: no receiver driver, and no usbipd-win unless
+you choose that optional path — see the install chapter for your OS.
 
 ## How it works
 
@@ -41,20 +43,23 @@ flowchart LR
   qzs((QZS)) -.-> ant
 
   ant -- RF --> rcv(mosaic-G5 P6)
-  rcv -- "USB Serial<br/>(SBF)" --> engine["MRTKLIB Engine"]
+  rcv -- "USB Serial<br/>(SBF)" --> ui
 
   subgraph Host
+    ui["Web UI<br/>(Web browser)"]
     subgraph Docker
-      engine <--> ui[Web UI]
+      engine["MRTKLIB Engine"]
     end
+    ui <--> engine
   end
 
   ui -.- user((User))
 ```
 
 The receiver observes GPS / GLONASS / Galileo / BeiDou / QZSS and outputs the raw
-measurements plus the QZSS L6 corrections as SBF; MRTKLIB (in Docker) computes the
-PPP solution and shows it in the web UI.
+measurements plus the QZSS L6 corrections as SBF. The web browser reads the
+receiver's USB serial port and passes the data to MRTKLIB (in Docker), which
+computes the PPP solution; the web UI shows the result.
 
 ---
 
@@ -68,7 +73,19 @@ Run the script for your OS. See the docs for detailed steps.
 |----|-------------|-------|
 | Windows | [`scripts/windows/start.bat`](scripts/windows/start.bat) | [Windows guide](docs/en/30-run-windows.md) |
 | macOS | [`scripts/macos/start.command`](scripts/macos/start.command) | [macOS guide](docs/en/31-run-macos.md) |
-| Linux | (coming soon) | — |
+| Linux | [`scripts/linux/start.sh`](scripts/linux/start.sh) | [Linux guide](docs/en/32-run-linux.md) |
+
+On Windows, `start.bat` starts the container and opens the UI in Microsoft Edge;
+the browser then opens the receiver's COM port (Web Serial API), so nothing beyond
+WSL and Docker Desktop is installed. For long unattended sessions,
+[`start-usbipd.bat`](scripts/windows/start-usbipd.bat) passes the receiver into
+the container instead ([guide](docs/en/40-usbipd-windows.md)).
+
+On macOS, `start.command` works the same way with Google Chrome; Safari cannot
+open the receiver ([install guide](docs/en/21-install-macos.md)).
+
+On Linux, `start.sh` works the same way with Google Chrome. Your user must be in
+the `docker` and `dialout` groups ([install guide](docs/en/22-install-linux.md)).
 
 ### 2. Learner — "I want to understand how it works"
 
@@ -90,6 +107,7 @@ See the technical notes for each script group.
 
 - [`scripts/windows/README.md`](scripts/windows/README.md)
 - [`scripts/macos/README.md`](scripts/macos/README.md)
+- [`scripts/linux/README.md`](scripts/linux/README.md)
 
 ---
 
@@ -100,7 +118,8 @@ mrtklib-quickstart/
 ├─ README.md              # this entry point
 ├─ scripts/               # OS-specific launch/setup scripts (the shell)
 │  ├─ windows/
-│  └─ macos/
+│  ├─ macos/
+│  └─ linux/
 ├─ docs/                  # OS-independent body text (the substance); bilingual (en/ ja/)
 ├─ mkdocs.yml             # documentation site config (read by Zensical)
 ├─ pyproject.toml         # docs toolchain, locked in uv.lock

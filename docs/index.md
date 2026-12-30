@@ -42,3 +42,11 @@ Get started in three steps: <span class="top-hero__step">1. connect the receiver
     [Read in English](en/00-overview.md){ .md-button .md-button--primary }
 
 </div>
+
+<figure class="top-goal" markdown>
+![Real-time PPP in MRTKLIB Console: horizontal plot, map, sky plot and signal strength](assets/img/mrtklib-realtime.png){ width="1600" height="916" }
+<figcaption markdown>
+<span lang=ja>本ガイドのゴール：MADOCA-PPP の測位結果をブラウザで確認（上空が開けた場所での FIX 解の例）</span><br>
+Where this guide takes you: MADOCA-PPP results in your browser (example of a FIX solution under an open sky)
+</figcaption>
+</figure>

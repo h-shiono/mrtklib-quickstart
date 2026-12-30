@@ -18,5 +18,13 @@ desktop.ini
 *.log
 tmp/
 
-# Runtime data created by scripts/windows (container volumes)
+# Runtime data created by the start scripts (container volumes)
 /mrtklib-quickstart-data/
+
+# Diagram sources: kept elsewhere, only the exported images are published.
+# Export without "Include a copy of my diagram", which embeds the source.
+*.drawio
+*.drawio.*
+
+# Claude Code
+tasks/

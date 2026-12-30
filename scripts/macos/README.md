@@ -1,31 +1,24 @@
 # macOS launch scripts (maintainer technical notes)
 
-Participant-facing instructions live in [`docs/ja/31-run-macos.qmd`](../../docs/ja/31-run-macos.qmd).
+Participant-facing instructions live in [`docs/ja/31-run-macos.md`](../../docs/ja/31-run-macos.md).
 This file is for **people who edit the scripts**.
-
-## Files and responsibilities
 
 | File | Responsibility |
 |------|----------------|
-| `start.command` | Double-click entry point. Fixes the working directory and calls `lib/` |
-| `lib/` | macOS core logic (to be implemented) |
+| `start.command` | Entry point (Terminal or double-click); runs `lib/start-browser.sh` |
+| `stop.command` | Teardown; runs `lib/stop-container.sh` |
+| `lib/common.sh` | Shared constants, `PATH` for Docker Desktop's commands, output helpers, and receiver detection by USB id |
+| `lib/start-browser.sh` | Prerequisite checks, `docker run` with no device, wait for the UI, open it in Chrome or Edge |
+| `lib/stop-container.sh` | Stop and remove the container |
 
-## Differences from Windows (important)
+- The container name, image and ports must match `scripts/windows/lib/common.ps1`.
+- Docker Desktop for Mac has no serial / `--device` passthrough: containers run
+  in a VM that does not see the Mac's USB devices. The browser opens the
+  receiver instead.
+- Keep the scripts compatible with **bash 3.2**, the version macOS ships.
+- `start.command` and `stop.command` need the execute bit (tracked by git).
+- Gatekeeper blocks a double-click on files a browser downloaded (quarantine
+  attribute). The guide therefore uses `git clone` (or `curl`), which does not set it.
 
-- macOS has no `usbipd-win` concept. How USB / serial devices are passed into the
-  container differs fundamentally from Windows, so `lib/` is a separate implementation.
-- Mind Docker Desktop for Mac's device-passthrough constraints (handling of `--device`).
-
-## Distribution notes
-
-- **Execute permission**: `chmod +x start.command` is required. The execute bit is
-  easily lost under git, so handle it in CI or document it.
-- **Gatekeeper / notarization**: the first run is blocked. Provide guidance in the docs
-  for right-click -> Open, or `xattr -d com.apple.quarantine start.command`.
-
-## TODO (skeleton stage, before implementation)
-
-- [ ] `lib/common.sh`: prerequisite checks (verify Docker Desktop is running, etc.)
-- [ ] `lib/configure-receiver.sh`: receiver setup over serial
-- [ ] `lib/run-container.sh`: `docker run` -> open the browser
-- [ ] Decide the device-passthrough approach (investigate the Mac USB path)
+Verified on macOS 27.3 (Apple silicon) with a mosaic-G5 and Google Chrome.
+Not tested on an Intel Mac.

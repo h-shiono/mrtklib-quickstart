@@ -104,37 +104,61 @@ markdown_extensions:
       emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
 
 # Page titles come from each file's h1, so they cannot drift from the content.
+# Sections have no h1, so they are named here.
+#
+# Within a language the chapters are grouped by OS: a reader follows one OS
+# group, then the shared chapters. No page is duplicated per OS.
+#
+# Each language starts with a plain page (00-overview), not a section:
+# overrides/partials/nav.html tells the languages apart by the URL of the
+# first child, and a section has none.
 nav:
   - Home: index.md
   - English:
       - en/00-overview.md
-      - en/10-concepts.md
-      - en/11-other-services.md
-      - en/20-install-windows.md
-      - en/21-install-macos.md
-      - en/22-install-linux.md
-      - en/30-run-windows.md
-      - en/31-run-macos.md
-      - en/32-run-linux.md
+      - Background:
+          - en/10-concepts.md
+          - en/11-other-services.md
+      - Windows:
+          - en/20-install-windows.md
+          - en/30-run-windows.md
+          - en/60-stop-windows.md
+          - en/40-usbipd-windows.md
+      - macOS:
+          - en/21-install-macos.md
+          - en/31-run-macos.md
+          - en/61-stop-macos.md
+      - Linux:
+          - en/22-install-linux.md
+          - en/32-run-linux.md
+          - en/62-stop-linux.md
       - en/50-using-ui.md
-      - en/60-stop-windows.md
-      - en/80-appendix-receiver-setup.md
-      - en/81-appendix-output.md
+      - Appendix:
+          - en/80-appendix-receiver-setup.md
+          - en/81-appendix-output.md
       - en/90-troubleshooting.md
   - 日本語:
       - ja/00-overview.md
-      - ja/10-concepts.md
-      - ja/11-other-services.md
-      - ja/20-install-windows.md
-      - ja/21-install-macos.md
-      - ja/22-install-linux.md
-      - ja/30-run-windows.md
-      - ja/31-run-macos.md
-      - ja/32-run-linux.md
+      - 背景知識:
+          - ja/10-concepts.md
+          - ja/11-other-services.md
+      - Windows:
+          - ja/20-install-windows.md
+          - ja/30-run-windows.md
+          - ja/60-stop-windows.md
+          - ja/40-usbipd-windows.md
+      - macOS:
+          - ja/21-install-macos.md
+          - ja/31-run-macos.md
+          - ja/61-stop-macos.md
+      - Linux:
+          - ja/22-install-linux.md
+          - ja/32-run-linux.md
+          - ja/62-stop-linux.md
       - ja/50-using-ui.md
-      - ja/60-stop-windows.md
-      - ja/80-appendix-receiver-setup.md
-      - ja/81-appendix-output.md
+      - 付録:
+          - ja/80-appendix-receiver-setup.md
+          - ja/81-appendix-output.md
       - ja/90-troubleshooting.md
 
 extra:

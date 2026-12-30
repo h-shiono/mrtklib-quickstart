@@ -1,13 +1,18 @@
 # Appendix: Receiver Setup
 
 <!-- Appendix: manual receiver configuration via RxControl.
-     The start script configures the receiver automatically; this chapter is
-     for understanding what it does and for manual fallback / verification.
+     The receiver is normally configured in the UI (Receiver tab), or by
+     start-usbipd.bat on the usbipd path; this chapter is for understanding
+     the settings and for manual fallback / verification.
      Consolidates the former Windows/Linux and macOS receiver-setup chapters. -->
 
 !!! note "Note"
 
-    The startup script (`start.bat`) performs the configuration in this chapter **automatically**. This chapter is a reference for cases where you want to **understand how it works**, or where **the automatic configuration doesn't work and you need to configure / verify it manually**.
+    You normally configure the receiver in the `Receiver` tab of the UI ([Using the UI](50-using-ui.md#sec-connect-receiver-config)).
+    If you use usbipd-win, the startup script (`start-usbipd.bat`) does it automatically.
+
+    This chapter is a reference for when you want to **understand what those settings are**, or to **configure / verify them manually** with Septentrio's tool (RxControl).
+    Installing RxTools, which this chapter uses, is optional; no other step of this guide needs it.
 
 ## Why this configuration is needed {#sec-appendix-why}
 
@@ -19,17 +24,52 @@ The configuration below is the minimum setup for this.
 | --- | --- |
 | **Track the QZSL6 signal** | Needed to track and receive the L6 signal. This provides `QZSRawL6E` (MADOCA-PPP: orbit, clock, and bias corrections) and `QZSRawL6D` (wide-area ionospheric correction). |
 | **Track all constellations (All)** | Needed to obtain raw measurements for the augmented GPS / GLONASS / Galileo / BeiDou / QZSS constellations. |
-| **Output SBF to `USB1`** | The container reads SBF via USB serial. `COM1` is a physical serial port and is not exposed over USB, so select `USB1`. |
+| **Output SBF to a USB port (`USB1`)** | MRTKLIB receives SBF from the receiver's USB serial port. `COM1` is a physical serial port and is not exposed over USB. There are two USB ports, `USB1` and `USB2`; this chapter uses `USB1`. |
 | **`Support` message group** | Bundles raw measurements (`MeasEpoch`), navigation data, and `QZSRawL6D/E`, providing the inputs required for PPP. |
 | **Save to `Boot`** | Needed so the configuration persists after power-cycling. |
 
+!!! note "How the UI preset differs"
+
+    The `MADOCA-PPP (QZSS L6E)` preset in the `Receiver` tab of the UI selects the messages it needs one by one, instead of the `Support` group.
+    It outputs them on the port you are connected to at that moment (`USB1` or `USB2`).
+
 The following are the steps to manually configure the above using the RxControl GUI (common to Windows / Linux; screenshots are from Windows).
+
+## Installing RxTools {#sec-win-rxtools}
+
+### Download RxTools {#sec-win-rxtools-download}
+
+From [https://www.septentrio.com/en/products/gps-gnss-receiver-software/rxtools#resources](https://www.septentrio.com/en/products/gps-gnss-receiver-software/rxtools#resources), download `RxTools v26.1.0 Installer (Windows 64-bit)`.
+
+!!! note "Note"
+
+    When downloading, you must enter the following information:
+
+    Email address, name, country, affiliation, industry
+
+### Install RxTools {#sec-win-rxtools-install}
+
+Run the downloaded `RxTools v26.1.0 Installer (Windows 64-bit)` and follow the installer's prompts to proceed with the installation.
+
+On the "Select Components" screen, leave everything checked and click "Next".
+
+![](../assets/img/windows/rxtools-install-component.png)
+
+As you proceed, "Ready to Install" is displayed; click "Install".
+
+When the screen displays "Do you want to allow this app to make changes to your device?", select "Yes".
+
+As the installation proceeds, the following popup is displayed; click "OK".
+
+![](../assets/img/windows/rxtools-install-usb-driver.png)
+
+This completes the installation of RxTools.
 
 ## Connecting the receiver (Windows, Linux) {#sec-appendix-connect}
 
 !!! warning "Caution"
 
-    Before reading this section, complete the "RxTools" installation ([Windows](20-install-windows.md#sec-win-rxtools)) first.
+    Before reading this section, complete the "RxTools" installation ([Windows](#sec-win-rxtools)) first.
 
 Using a USB cable, connect the receiver to a Windows or Linux PC.
 When the connection succeeds, the receiver's PWR LED lights up red.
@@ -91,7 +131,10 @@ Open `Communication` > `Output Settings` > `SBF Output...`.
 
 !!! danger "Important"
 
-    Be sure to select `USB1` as the output destination. `COM1` is a physical serial port, so SBF will not reach the container over USB.
+    Do not select `COM1` as the output destination. It is a physical serial port, so SBF does not arrive over USB.
+
+    With the standard steps (`start.bat`), the port you open in the web browser must match the output destination set here (`USB1`).
+    The `Receiver` tab of the UI shows the name of the port you are connected to. If it shows `USB2`, select the other COM port instead.
 
 ![](../assets/img/windows/rxcontrol-sbf-output.png)
 
@@ -109,4 +152,4 @@ This completes the receiver configuration.
 
 ## Configuring the receiver (macOS) {#sec-appendix-config-macos}
 
-TBD
+On macOS, configure the receiver in the `Receiver` tab of the UI, as described in [Using the UI](50-using-ui.md#sec-connect-receiver-config).

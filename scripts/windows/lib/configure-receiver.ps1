@@ -4,7 +4,7 @@
 #  Role: BEFORE attaching the USB device to WSL, send the receiver's ASCII
 #        configuration commands from the Windows side. Once usbipd attaches the
 #        device to WSL, Windows can no longer see the COM port, so this must run
-#        first (start.bat orders it before usb-attach.ps1).
+#        first (start-usbipd.bat orders it before usb-attach.ps1).
 #
 #  What it configures (mirrors the manual RxControl steps, see receiver setup
 #  doc). Command syntax is from the mosaic-G5 Firmware Reference Guide:

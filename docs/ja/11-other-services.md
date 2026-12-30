@@ -43,6 +43,9 @@ MADOCA-PPP のサービス範囲の外にいる方や、MADOCA-PPP を試した�
 センチメータ級測位補強サービス（CLAS）は、QZSS の L6D 信号から配信される、日本国内向けのサービスです。
 衛星の軌道・クロック・バイアスに加えて、電離圏・対流圏の補正情報も配信するため、**PPP-RTK** により約 1 分でセンチメータ級の精度が得られます。
 
+[live.hatognss.dev](https://live.hatognss.dev/) にて IGS 局を評価局として MRTKLIB で CLAS リアルタイム測位を行い、ダッシュボードとして公開しています。
+よろしければ参考にしてみてください。
+
 MADOCA-PPP との位置づけの違いは「[QZSS が配信する補正情報とその位置づけ](10-concepts.md#sec-qzss-corrections)」で説明しています。
 
 - 公式情報: [センチメータ級測位補強サービス（CLAS）](https://qzss.go.jp/technical/system/l6.html)（みちびき Web）
@@ -73,6 +76,7 @@ BDS-3 の静止衛星（GEO）が、B2b 信号から軌道・クロック・コ�
 
     - MRTKLIB は PPP-B2b を **BeiDou のみ**で測位します。GPS の軌道・クロック補正も配信されていますが、GPS のコードバイアスが配信されていないためです。
     - 補正情報を受信するには、配信している GEO（2026年4月の PRN 再割り当て以降は C01～C04）を受信機が追尾している必要があります。
+    - 測位が始まるまで、最大 1 時間ほどかかることがあります。測位に必要な航法データを、受信機が 1 時間に 1 回ほどしか出力しないためです。
 
 - 公式情報: [BeiDou Navigation Satellite System](http://en.beidou.gov.cn/)
 
@@ -101,7 +105,7 @@ SouthPAN は 2022年9月から early Open Service として提供されていま
 2. **測位の設定**: そのサービス用の Preset を読み込みます。
 
 <figure class="md-table-figure" markdown id="tbl-other-services-presets">
-<figcaption>サービスごとの設定（mrtklib-docker-ui v0.5.0）</figcaption>
+<figcaption>サービスごとの設定（mrtklib-docker-ui v0.5.3）</figcaption>
 
 | サービス | 受信機の出力プリセット（Streams > Receiver） | 測位の Preset（Real-time） |
 | --- | --- | --- |
@@ -117,13 +121,6 @@ SouthPAN は 2022年9月から early Open Service として提供されていま
 観測量・航法データ・補正情報が 1 本の SBF ストリームにまとまっているため、補正情報用の入力を別に設定する必要はありません。
 
 手順の詳細は、mrtklib-docker-ui のドキュメント「[Real-time with open correction services](https://h-shiono.github.io/mrtklib-docker-ui/guides/realtime-services/)」を参照してください。
-
-!!! warning "注意"
-
-    上表は **mrtklib-docker-ui v0.5.0** の内容です。
-    本ガイドの起動スクリプトは、現時点ではそれより前のバージョン（v0.3.0-alpha）を起動します。
-    このバージョンには、Galileo HAS、BeiDou PPP-B2b、SouthPAN PVS の Preset と、UI 上の受信機設定がありません。
-    起動スクリプトは v0.5.0 へ更新する予定です。
 
 !!! note "対応する受信機"
 

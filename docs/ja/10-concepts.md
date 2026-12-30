@@ -36,13 +36,14 @@ MADOCA-PPP の補正情報を用いることで、精密単独測位（Precise P
     広域電離圏情報配信については、現在技術実証中です。
     詳細は下記 Service Level Information をご覧ください。
 
-    [Quasi-Zenith Satellite System Service Level Information for Multi-GNSS Advanced Orbit and Clock Augmentation – Precise Point Positioning Technology Demonstration (Ionospehric Correction) (SLI-MDC-ION, Draft)](https://qzss.go.jp/en/technical/download/pdf/ps-is-qzss/sli-mdc-ion-draft.pdf)（2022年2月）
+    [Quasi-Zenith Satellite System Service Level Information for Multi-GNSS Advanced Orbit and Clock Augmentation – Precise Point Positioning Technology Demonstration (Ionospheric Correction) (SLI-MDC-ION, Draft)](https://qzss.go.jp/en/technical/download/pdf/ps-is-qzss/sli-mdc-ion-draft.pdf)（2022年2月）
 
-    加えて 2026-08-30 時点では、日本を覆う L6D を配信する QZS7（[各 QZS 衛星と高精度測位サービス](#tbl-qzs-has)）が搭載機器の機能確認中で、**まだ信号を送信していません**[^3]。
-    日本国内では広域電離圏補正を受信できないため、収束は MADOCA-PPP 単独の約 30 分となります。
+    加えて 2026-12-30 時点では、日本をサービス範囲とする L6D を配信する QZS7（[各 QZS 衛星と高精度測位サービス](#tbl-qzs-has)）が**まだサービスを開始していません**。サービス開始は 2027年2月下旬の予定です（変更される場合があります）[^3]。
+    それまで、日本国内では広域電離圏補正を受信できないため、収束は MADOCA-PPP 単独の約 30 分となります。
     フィリピン・インドネシア・オーストラリア西部では、QZS6 からの配信を利用できます。
 
 本ガイドを通して、この MADOCA-PPP 広域電離圏補正サービスを体験していただきます。
+日本国内では、QZS7 のサービス開始までは、広域電離圏補正を使わない MADOCA-PPP の体験となります。手順は同じです。
 
 ## QZSS が配信する補正情報とその位置づけ {#sec-qzss-corrections}
 
@@ -91,10 +92,10 @@ MADOCA-PPP は衛星配信のみで広域をカバーできる代わりに収束
 - L6E は全機が MADOCA-PPP（軌道・クロック・位相バイアス補正）を配信する。
 - CLAS のかっこは配信パターンを示す。
 - (\*1) 通常はパターン 1 を配信するが、他の衛星が何らかの理由で長期間利用できない場合などにパターン 2 を配信することがある。
-- (\*2) 2026-08-30 時点で In commissioning（試験運転中）のステータスで、搭載機器の機能確認中のため信号は未送信。
+- (\*2) 2026-12-30 時点でサービス開始前（2027年2月下旬に開始予定）[^3]。
 - QZS1 は QZS1R に置き換え済み。QZS5 は H3 ロケット 8 号機の打上げ失敗（2025-12-22）により喪失したため、本表には含まない[^4]。
 
-[^3]: みちびき7号機が準静止軌道に入りました, QSS, https://qzss.go.jp/info/information/qzs7_260822.html, 2026-08-30 アクセス
+[^3]: みちびき7号機の準備状況について, 内閣府, https://qzss.go.jp/info/information/qzs7_261113.html, 2026-12-30 アクセス
 
 [^4]: H3ロケット8号機の打上げ失敗及び準天頂衛星システム「みちびき5号機」の喪失について, QSS, https://qzss.go.jp/info/information/qzs-5_251225.html, 2026-08-30 アクセス
 
@@ -109,15 +110,17 @@ PPP の収束時間は、搬送波位相の**整数値不定性（アンビギ�
 - **PPP-AR/Iono** — さらに広域電離圏補正（L6D）を適用することでアンビギュイティ決定を後押しし、収束時間が約 10 分まで短縮されます。
 
 本ガイドではこの **PPP-AR/Iono** を動かし、UI 上で収束の様子を観察します。
+広域電離圏補正を受信できない地域では、同じ設定のまま PPP-AR として動作します。
 
 ## 受信機が出力するデータ {#sec-receiver-output}
 
 PPP エンジンは、受信機自身が測った**観測量**（擬似距離・搬送波位相）に対して QZSS L6 から届く**補正情報**を適用し、計算を行います。
-本ガイドの構成では、両方を 1 本の SBF ストリーム（`Support` メッセージ群）にまとめ、受信機の `USB1` ポートから出力します。
+本ガイドの構成では、両方を 1 本の SBF ストリームにまとめ、受信機の USB ポートから出力します。
 
-受信機を USB で接続すると WSL 側に 2 つのシリアルポート（`/dev/ttyACM0` / `/dev/ttyACM1`）が現れますが、SBF が流れているのは一方だけで、起動スクリプトが中身を見て自動判別します。
-判別したポートは、コンテナ内では常に `/dev/ttyACM0` として見えるように渡されるため、UI で設定するパスは環境によらず `ttyACM0` で固定です。
-受信機側の具体的な設定は「[付録：受信機の手動設定](80-appendix-receiver-setup.md)」を参照してください（通常は `start.bat` が自動で行います）。
+受信機を USB で接続すると、PC 側には 2 つのシリアルポートが現れます（受信機側の名前は `USB1` と `USB2`）。
+UI の `Receiver` タブでプリセットを適用すると、そのとき接続しているポートへ SBF が出力されるように設定されます（[UI の使い方](50-using-ui.md#sec-connect-receiver-config)）。
+
+設定の中身は「[付録：受信機の手動設定](80-appendix-receiver-setup.md)」で説明しています。
 
 ## 次のステップ
 

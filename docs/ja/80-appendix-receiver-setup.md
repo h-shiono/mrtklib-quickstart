@@ -1,13 +1,18 @@
 # 付録：受信機の手動設定
 
 <!-- Appendix: manual receiver configuration via RxControl.
-     The start script configures the receiver automatically; this chapter is
-     for understanding what it does and for manual fallback / verification.
+     The receiver is normally configured in the UI (Receiver tab), or by
+     start-usbipd.bat on the usbipd path; this chapter is for understanding
+     the settings and for manual fallback / verification.
      Consolidates the former Windows/Linux and macOS receiver-setup chapters. -->
 
 !!! note "ノート"
 
-    起動スクリプト（`start.bat`）は、本章の設定を**自動で行います**。本章は、**その仕組みを理解したい場合**や、**自動設定がうまくいかず手動で設定・確認したい場合**のための参照です。
+    受信機の設定は、通常は UI の `Receiver` タブで行います（[UI の使い方](50-using-ui.md#sec-connect-receiver-config)）。
+    usbipd-win を使う場合は、起動スクリプト（`start-usbipd.bat`）が自動で行います。
+
+    本章は、**その設定の中身を理解したい場合**や、Septentrio のツール（RxControl）を使って**手動で設定・確認したい場合**のための参照です。
+    本章で使用する RxTools のインストールは任意で、本ガイドの他の手順には必要ありません。
 
 ## なぜこの設定が必要か {#sec-appendix-why}
 
@@ -19,17 +24,52 @@ MADOCA-PPP による測位は、受信機自身が測った**観測量**（擬�
 | --- | --- |
 | **QZSL6 信号を Tracking** | L6 信号を追尾・受信するために必要です。`QZSRawL6E`（MADOCA-PPP：軌道・クロック・バイアス補正）と `QZSRawL6D`（広域電離圏補正）が得られます。 |
 | **全コンステレーションを Tracking (All)** | 補強対象の GPS / GLONASS / Galileo / BeiDou / QZSS の観測量を得るために必要です。 |
-| **SBF を `USB1` に出力** | コンテナは USB シリアル経由で SBF を読みます。`COM1` は物理シリアルで USB には出ないため `USB1` を選びます。 |
+| **SBF を USB ポート（`USB1`）に出力** | MRTKLIB は受信機の USB シリアルポートから SBF を受け取ります。`COM1` は物理シリアルで USB には出ません。USB ポートは `USB1` と `USB2` の 2 つがあり、本章では `USB1` を使います。 |
 | **`Support` メッセージ群** | 生観測量（`MeasEpoch`）・航法データ・`QZSRawL6D/E` をまとめて含み、PPP に必要な入力が揃います。 |
 | **`Boot` に保存** | 電源を入れ直しても設定が残るようにするために必要です。 |
 
+!!! note "UI のプリセットとの違い"
+
+    UI の `Receiver` タブのプリセット `MADOCA-PPP (QZSS L6E)` は、`Support` 群ではなく必要なメッセージを個別に選んで出力します。
+    出力先は、そのとき接続しているポート（`USB1` または `USB2`）です。
+
 以下は、上記を RxControl の GUI で手動設定する手順です（Windows / Linux 共通、画面は Windows）。
+
+## RxTools のインストール {#sec-win-rxtools}
+
+### RxTools のダウンロード {#sec-win-rxtools-download}
+
+[https://www.septentrio.com/en/products/gps-gnss-receiver-software/rxtools#resources](https://www.septentrio.com/en/products/gps-gnss-receiver-software/rxtools#resources) より、`RxTools v26.1.0 Installer (Windows 64-bit)` をダウンロードします。
+
+!!! note "ノート"
+
+    ダウンロードの際に、以下の情報を入力する必要があります。
+
+    メールアドレス、氏名、国、所属、業種
+
+### RxTools のインストール {#sec-win-rxtools-install}
+
+ダウンロードした `RxTools v26.1.0 Installer (Windows 64-bit)` を実行し、インストーラの指示に従ってインストールを進めます。
+
+「コンポーネントの選択」画面では、全てにチェックを入れたままにして、「次へ」をクリックします。
+
+![](../assets/img/windows/rxtools-install-component.png)
+
+進んでいくと、「インストールの準備ができました」と表示されるので、「インストール」をクリックします。
+
+画面に「このアプリがデバイスに変更を加えることを許可しますか？」と表示されるので、「はい」を選択します。
+
+インストールが進むと以下のポップアップが表示されるので、「OK」をクリックします。
+
+![](../assets/img/windows/rxtools-install-usb-driver.png)
+
+以上にて、RxTools のインストールは完了です。
 
 ## 受信機の接続（Windows, Linux） {#sec-appendix-connect}
 
 !!! warning "注意"
 
-    先に「RxTools」のインストール（[Windows](20-install-windows.md#sec-win-rxtools)）を完了させてから本節をお読みください。
+    先に「RxTools」のインストール（[Windows](#sec-win-rxtools)）を完了させてから本節をお読みください。
 
 USB ケーブルを使用して、受信機を Windows または Linux の PC に接続します。
 正常に接続されると、受信機の PWR LED が赤色に点灯します。
@@ -91,7 +131,10 @@ USB ケーブルを使用して、受信機を Windows または Linux の PC �
 
 !!! danger "重要"
 
-    出力先は必ず `USB1` を選択してください。`COM1` は物理シリアルポートのため、USB 経由でコンテナに SBF が届きません。
+    出力先に `COM1` を選択しないでください。`COM1` は物理シリアルポートのため、USB 経由では SBF が届きません。
+
+    標準の手順（`start.bat`）では、Web ブラウザで開くポートを、ここで設定した出力先（`USB1`）に合わせる必要があります。
+    接続中のポート名は UI の `Receiver` タブに表示されます。`USB2` と表示された場合は、もう一方の COM ポートを選び直してください。
 
 ![](../assets/img/windows/rxcontrol-sbf-output.png)
 
@@ -109,4 +152,4 @@ USB ケーブルを使用して、受信機を Windows または Linux の PC �
 
 ## 受信機の設定（macOS） {#sec-appendix-config-macos}
 
-TBD
+macOS では、[UI の使い方](50-using-ui.md#sec-connect-receiver-config) の手順で、UI の `Receiver` タブから設定します。

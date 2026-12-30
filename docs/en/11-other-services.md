@@ -43,6 +43,9 @@ You need no base station and no communication link, and you can try each one wit
 The Centimeter Level Augmentation Service (CLAS) is broadcast on the QZSS L6D signal, for use within Japan.
 In addition to satellite orbit, clock and bias corrections, it delivers ionospheric and tropospheric corrections, so **PPP-RTK** reaches centimeter-level accuracy in about 1 minute.
 
+At [live.hatognss.dev](https://live.hatognss.dev/), a public dashboard shows real-time CLAS positioning with MRTKLIB, using IGS stations as the test sites.
+Take a look if you are interested.
+
 How it compares with MADOCA-PPP is explained in [Correction data delivered by QZSS and how it fits in](10-concepts.md#sec-qzss-corrections).
 
 - Official information: [Centimeter Level Augmentation Service (CLAS)](https://qzss.go.jp/en/overview/services/sv06_clas.html) (QZSS website)
@@ -73,6 +76,7 @@ The service area is China and the surrounding region, and the GEOs that broadcas
 
     - MRTKLIB positions with **BeiDou only** on PPP-B2b. The service also broadcasts orbit and clock corrections for GPS, but no GPS code biases.
     - To receive the corrections, the receiver must track the GEOs that broadcast them (C01–C04 since the PRN reassignment of April 2026).
+    - Positioning can take up to about an hour to start, because the receiver outputs the navigation data it needs only about once an hour.
 
 - Official information: [BeiDou Navigation Satellite System](http://en.beidou.gov.cn/)
 
@@ -101,7 +105,7 @@ The flow is the same as for MADOCA-PPP for every service. Only two things change
 2. **Positioning settings**: load the preset for the service.
 
 <figure class="md-table-figure" markdown id="tbl-other-services-presets">
-<figcaption>Settings per service (mrtklib-docker-ui v0.5.0)</figcaption>
+<figcaption>Settings per service (mrtklib-docker-ui v0.5.3)</figcaption>
 
 | Service | Receiver output preset (Streams > Receiver) | Positioning preset (Real-time) |
 | --- | --- | --- |
@@ -117,13 +121,6 @@ For every service the rover input is `Septentrio SBF`, as with MADOCA-PPP.
 Observations, navigation data and corrections all arrive in one SBF stream, so there is no separate correction input to set.
 
 For the detailed steps, see [Real-time with open correction services](https://h-shiono.github.io/mrtklib-docker-ui/guides/realtime-services/) in the mrtklib-docker-ui documentation.
-
-!!! warning "Caution"
-
-    The table above describes **mrtklib-docker-ui v0.5.0**.
-    The launch scripts of this guide currently start an earlier version (v0.3.0-alpha).
-    That version has no presets for Galileo HAS, BeiDou PPP-B2b or SouthPAN PVS, and no receiver configuration in the UI.
-    The launch scripts will be updated to v0.5.0.
 
 !!! note "Supported receivers"
 

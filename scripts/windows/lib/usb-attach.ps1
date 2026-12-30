@@ -53,13 +53,13 @@ Write-Ok "Found mosaic-G5 at BusId $busid"
 if ($dev.ClientIPAddress) {
     Write-Ok "Already attached to WSL (client $($dev.ClientIPAddress)); nothing to bind"
 } else {
-    # --- Bind (share). Requires administrator; start.bat self-elevates. ------
+    # --- Bind (share). Requires administrator; start-usbipd.bat self-elevates. ------
     # Binding is idempotent: re-binding an already-shared device is a no-op.
     Write-Step "Binding BusId $busid (usbipd bind)"
     usbipd bind --busid $busid
     if ($LASTEXITCODE -ne 0) {
         Fail-With-Hint "usbipd bind failed (exit $LASTEXITCODE)" `
-                       "Run start.bat as administrator (bind requires elevation)"
+                       "Run start-usbipd.bat as administrator (bind requires elevation)"
     }
 
     # --- Attach to WSL ------------------------------------------------------
@@ -78,7 +78,7 @@ if ($dev.ClientIPAddress) {
 Write-Step "Waiting for the serial nodes to appear in WSL"
 if (-not (Wait-WslSerialNode 15)) {
     Fail-With-Hint "The device was attached, but no /dev/ttyACM* appeared in WSL within 15 s" `
-                   "Run 'usbipd detach --busid $busid' then start.bat again; if it persists, run 'wsl --shutdown' first"
+                   "Run 'usbipd detach --busid $busid' then start-usbipd.bat again; if it persists, run 'wsl --shutdown' first"
 }
 
 Write-Ok "mosaic-G5 attached to WSL (BusId $busid); both COM ports are now available in WSL"

@@ -28,17 +28,14 @@
        - The mrtk process inherits the server's cwd, /app (Dockerfile WORKDIR),
          so a relative output path is NOT written to the mounted volume.
 
+       - Published ports bypass ufw: docs.docker.com "Docker and ufw".
+       - Linux: start-browser.sh passes no device; the Serial section has the
+         reader add one --device line.
+
      TODO(open decision):
        - Serial: attaching additional USB devices is not implemented yet
          (an opt-in VID:PID list was proposed). Until then this chapter
          documents the manual usbipd + one-line script edit procedure.
-
-     CAUTION for the macOS / Linux implementations:
-       "The UI's Path is always ttyACM0" is now asserted OS-independently in
-       10-concepts.md, 50-using-ui.md and 90-troubleshooting.md. When
-       scripts/macos/lib and the Linux equivalent are written, they MUST
-       reproduce the same `--device <detected>:/dev/ttyACM0` renaming, or
-       those three statements become wrong.
 -->
 
 ## Overview {#sec-output-overview}
@@ -46,8 +43,8 @@
 MRTKLIB's positioning solution can be output externally in various forms for use elsewhere.
 This chapter explains how to configure each output method.
 
-Output is configured in `Output 1 (Solution)` under `Output & Log Streams` in the UI.
-If you want to configure multiple outputs, click the `+` on the right side of `Output & Log Streams` to add more output configurations.
+Output is configured in `Output 1 (Solution)` under `Output Streams` in the UI.
+If you want to configure multiple outputs, click the `+` on the right side of `Output Streams` to add more output configurations.
 
 ![](../assets/img/mrtklib-output.png)
 
@@ -58,11 +55,11 @@ If you want to configure multiple outputs, click the `+` on the right side of `O
 | [Serial (USB)](#sec-output-serial) | Stream in real time to an external device | Windows / Linux only | Required (manual) |
 | [NTRIP / TCP Client](#sec-output-client) | Send to an external server | Windows / macOS / Linux | None |
 
-!!! danger "Important"
+!!! note "Note"
 
     This chapter covers output of the **positioning result (solution)**.
-    The current `mrtklib-docker-ui` cannot save the raw data (SBF) arriving from the receiver as-is in parallel with real-time positioning.
-    Support for saving raw data is being considered for the near future.
+    To save the raw data (SBF) arriving from the receiver, add a `File` output to the stream in `Streams`.
+    See [Streams](https://h-shiono.github.io/mrtklib-docker-ui/screens/streams/) in the mrtklib-docker-ui documentation for details.
 
 ## Selecting the output method {#sec-output-type}
 
@@ -72,7 +69,7 @@ Click `Type` to select the output method from the dropdown.
 
 Once you select `Type`, you can enter `Path` and `Format`.
 The `Path` format differs by output method, so refer to the sections below.
-You can also view the list of `Path` formats from the `?` icon to the right of the `Output & Log Streams` heading.
+You can also view the list of `Path` formats from the `?` icon to the right of the `Output Streams` heading.
 
 ## Selecting the output format {#sec-output-format}
 
@@ -144,26 +141,59 @@ For `Path`, write the port number after `:`.
 !!! danger "Important"
 
     The number you specify here **must match the port published by the startup script**. If you specify a different number, you won't be able to connect from outside.
-    Only `$OutPort` in `scripts\windows\lib\common.ps1` (default `2101`) is published. If you want to change it, see [Change the port in use](90-troubleshooting.md#sec-troubleshooting-port-change).
+    The only port published is the one set in `$OutPort` in `scripts\windows\lib\common.ps1` on Windows, or `OUT_PORT` in `scripts/macos/lib/common.sh` on macOS and `scripts/linux/lib/common.sh` on Linux (all default to `2101`). If you want to change it, see [Change the port in use](90-troubleshooting.md#sec-troubleshooting-port-change).
 
 ### Verifying the connection {#sec-output-tcpsvr-verify}
 
-To verify from the same PC, run the following command in PowerShell.
-If `TcpTestSucceeded : True` is displayed, the port is reachable.
+To verify from the same PC, run the following command.
 
-```powershell
-Test-NetConnection localhost -Port 2101
-```
+=== "Windows"
 
-!!! note "Note"
+    Run it in PowerShell. If `TcpTestSucceeded : True` is displayed, the port is reachable.
+
+    ```powershell
+    Test-NetConnection localhost -Port 2101
+    ```
 
     This command only checks whether the port is reachable. To confirm that the positioning solution is actually flowing, verify that the connecting application can receive NMEA sentences.
 
+=== "macOS"
+
+    Run it in Terminal. If NMEA sentences such as `$GPGGA` keep flowing while positioning is running, the solution is being received. Press `Ctrl` + `C` to stop.
+
+    ```bash
+    nc localhost 2101
+    ```
+
+=== "Linux"
+
+    Run it in a terminal. If NMEA sentences such as `$GPGGA` keep flowing while positioning is running, the solution is being received. Press `Ctrl` + `C` to stop.
+
+    ```bash
+    nc localhost 2101
+    ```
+
 To connect from another device, specify the IP address of the PC running MRTKLIB instead of `localhost`. You can check the IP address with the following command.
 
-```powershell
-ipconfig
-```
+=== "Windows"
+
+    ```powershell
+    ipconfig
+    ```
+
+=== "macOS"
+
+    ```bash
+    ifconfig | grep 'inet '
+    ```
+
+    Use the address other than `127.0.0.1`.
+
+=== "Linux"
+
+    ```bash
+    ip -4 -brief address
+    ```
 
 ### Note on the scope of exposure {#sec-output-tcpsvr-security}
 
@@ -173,17 +203,51 @@ ipconfig
     MRTKLIB's TCP Server has no authentication feature.
     Please be careful when using it on an untrusted network, such as shared Wi-Fi.
 
+!!! danger "Important (Linux)"
+
+    **ufw rules do not apply** to ports published by Docker. Even if ufw denies `2101`, other devices can connect to it.
+    To restrict connections, change the scope of exposure as described below.
+
 Writing an address in `Path` does not change the scope of exposure.
 MRTKLIB's TCP Server always listens on all interfaces, regardless of what is written in the path.
-If you want to restrict it to the same PC only, rewrite the publish setting in `scripts\windows\lib\run-container.ps1` as follows.
+If you want to restrict it to the same PC only, rewrite the publish setting in the startup script as follows, then start it again.
 
-```powershell
-'-p', "127.0.0.1:${OutPort}:${OutPort}"
-```
+=== "Windows"
+
+    Rewrite the `"${OutPort}:${OutPort}"` line in `scripts\windows\lib\start-browser.ps1` (or `run-container.ps1` if you use `start-usbipd.bat`).
+
+    ```powershell
+    '-p', "127.0.0.1:${OutPort}:${OutPort}",
+    ```
+
+    In `run-container.ps1`, leave out the `,` at the end of the line.
+
+=== "macOS"
+
+    Rewrite the `-p "$OUT_PORT:$OUT_PORT"` line in `scripts/macos/lib/start-browser.sh`.
+
+    ```bash
+    -p "127.0.0.1:$OUT_PORT:$OUT_PORT" \
+    ```
+
+=== "Linux"
+
+    Rewrite the `-p "$OUT_PORT:$OUT_PORT"` line in `scripts/linux/lib/start-browser.sh`.
+
+    ```bash
+    -p "127.0.0.1:$OUT_PORT:$OUT_PORT" \
+    ```
 
 ## Serial (USB) output {#sec-output-serial}
 
 Stream the positioning solution to an external device via a USB serial converter or similar.
+
+!!! warning "Caution"
+
+    On Windows, this section assumes **the usbipd-win method** ([Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md)).
+    With the standard steps (`start.bat`) no serial device is passed into the container, so this is not available.
+
+    On Linux, it works with the standard steps (`start.sh`). Go to [On Linux](#sec-output-serial-linux).
 
 !!! warning "Warning"
 
@@ -196,10 +260,10 @@ Stream the positioning solution to an external device via a USB serial converter
     Because the target devices vary widely, this is **outside the scope of automatic configuration**.
     The steps below are manual.
     Also, the device passed to the container can only be specified at startup.
-    **Be sure to connect the output device before running `start.bat`**.
+    **Be sure to connect the output device before running the startup script**.
     If you connect it after the container has started, it will not be recognized.
 
-### Attaching the output device {#sec-output-serial-attach}
+### Attaching the output device (Windows) {#sec-output-serial-attach}
 
 Just like the receiver, the output device also needs to be attached to WSL.
 
@@ -225,9 +289,9 @@ wsl ls /dev/ttyUSB* /dev/ttyACM*
 Common USB serial converters such as FTDI, CP210x, and CH340 appear as something like `/dev/ttyUSB0`.
 Use the name you confirmed here in the next step and in the UI configuration.
 
-### Adding the device to the container {#sec-output-serial-device}
+### Adding the device to the container (Windows) {#sec-output-serial-device}
 
-`start.bat` passes only the single port carrying the receiver's SBF to the container.
+`start-usbipd.bat` passes only the single port carrying the receiver's SBF to the container.
 To pass the output device as well, edit the following line in `scripts\windows\lib\run-container.ps1`.
 
 ```powershell
@@ -237,12 +301,37 @@ $deviceArgs = @('--device', "${sbfDevice}:${ContainerDevice}",
 
 Replace `/dev/ttyUSB0` with the name you confirmed in the previous step.
 
-After editing, run `stop.bat`, then run `start.bat` again. The container is recreated, and the added device is passed through.
+After editing, run `stop.bat`, then run `start-usbipd.bat` again. The container is recreated, and the added device is passed through.
 
 !!! note "Note"
 
-    If the output device is a CDC-ACM device such as an Arduino (one that appears as `/dev/ttyACM*`), the SBF port detection process in `start.bat` reads from that port for about 3 seconds at startup.
+    If the output device is a CDC-ACM device such as an Arduino (one that appears as `/dev/ttyACM*`), the SBF port detection process in `start-usbipd.bat` reads from that port for about 3 seconds at startup.
     Be careful with devices that have side effects when read from.
+
+### On Linux {#sec-output-serial-linux}
+
+Connect the output device via USB and check its device name.
+
+```bash
+ls -l /dev/ttyUSB* /dev/ttyACM*
+```
+
+Common USB serial converters such as FTDI, CP210x, and CH340 appear as something like `/dev/ttyUSB0`.
+`/dev/ttyACM*` also includes the receiver's ports, so be careful not to confuse them with the output device.
+
+Add a `--device` line to the `docker run` command in `scripts/linux/lib/start-browser.sh`. Replace `/dev/ttyUSB0` with the name you confirmed.
+
+```bash
+docker run -d --name "$CONTAINER_NAME" \
+    --device /dev/ttyUSB0:/dev/ttyUSB0 \
+    -p "127.0.0.1:$HOST_PORT:$CONTAINER_PORT" \
+```
+
+Run `start.sh` again; the container is recreated and the added device is passed through. Then continue with the UI configuration below.
+
+!!! note "Note"
+
+    If you leave this line in place, the container will not start when the output device is not connected. Remove the line when you no longer use serial output.
 
 ### UI configuration {#sec-output-serial-config}
 
@@ -257,9 +346,9 @@ Set the baud rate to match the configuration on the output device side.
 
 !!! note "Note"
 
-    `ttyACM0` is the port used for the receiver input (Rover). Do not specify it as an output destination.
+    `ttyACM0` is the port used for the receiver input (Rover) when you use usbipd-win. In that case, do not specify it as an output destination.
 
-### Detaching at shutdown {#sec-output-serial-detach}
+### Detaching at shutdown (Windows) {#sec-output-serial-detach}
 
 `stop.bat` only detaches the receiver (mosaic-G5).
 The output device you added remains attached to WSL, and stays invisible from Windows.
