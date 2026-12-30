@@ -228,3 +228,24 @@
     display: none;
   }
 }
+
+/* The finished state, below the language cards so that the buttons stay in the
+   first view. */
+.md-typeset .top-goal {
+  width: 100%;
+  margin-top: 2rem;
+}
+
+.md-typeset figure.top-goal img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.4rem;
+}
+
+.md-typeset .top-goal figcaption {
+  max-width: 40rem;
+  font-style: normal;
+  text-wrap: balance;
+}
