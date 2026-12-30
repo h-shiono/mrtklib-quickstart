@@ -38,7 +38,7 @@ MADOCA-PPP の補正情報を用いることで、精密単独測位（Precise P
 
     [Quasi-Zenith Satellite System Service Level Information for Multi-GNSS Advanced Orbit and Clock Augmentation – Precise Point Positioning Technology Demonstration (Ionospehric Correction) (SLI-MDC-ION, Draft)](https://qzss.go.jp/en/technical/download/pdf/ps-is-qzss/sli-mdc-ion-draft.pdf)（2022年2月）
 
-    加えて 2026-12-30 時点では、日本を覆う L6D を配信する QZS7（[各 QZS 衛星と高精度測位サービス](#tbl-qzs-has)）が**まだサービスを開始していません**。サービス開始は 2027年2月下旬の予定です（変更される場合があります）[^3]。
+    加えて 2026-12-30 時点では、日本をサービス範囲とする L6D を配信する QZS7（[各 QZS 衛星と高精度測位サービス](#tbl-qzs-has)）が**まだサービスを開始していません**。サービス開始は 2027年2月下旬の予定です（変更される場合があります）[^3]。
     それまで、日本国内では広域電離圏補正を受信できないため、収束は MADOCA-PPP 単独の約 30 分となります。
     フィリピン・インドネシア・オーストラリア西部では、QZS6 からの配信を利用できます。
 
