@@ -27,6 +27,7 @@ flowchart LR
     測位中は、タブを開いたままにしてください。
 
     Windows でタブを閉じても測位を続けたい場合は、「[usbipd-win で受信機をコンテナに渡す（Windows）](40-usbipd-windows.md)」の方法をご利用ください。
+    macOS / Linux では、Web ブラウザを使わない「[CUI で動かす](70-cui.md)」の方法があります。
 
 ## 受信機の接続と設定 {#sec-connect-receiver}
 
