@@ -5,8 +5,8 @@
      differ. A way in, not a reference; details live in the MRTKLIB docs.
      Verified with MRTKLIB v0.7.21 and a mosaic-G5 over USB, up to PPP, the
      solution file and shutdown, on macOS 27.3 (Apple silicon) and on a Linux PC
-     with the release archive. NMEA output and restart: macOS only.
-     Not verified: Windows (WSL2). -->
+     with the release archive, and in Ubuntu on WSL2 (Windows 11) with usbipd-win.
+     NMEA output and restart: macOS only. -->
 
 本章では、Docker や Web UI を使わず、MRTKLIB のコマンド `mrtk` で MADOCA-PPP のリアルタイム測位を行います。
 
@@ -20,8 +20,9 @@
 
 !!! note "対応する OS"
 
-    本章の手順は、macOS と Linux が対象です。
-    Windows 用の `mrtk` は配布されていません。WSL2 の Ubuntu 上で Linux 版を使い、受信機を usbipd-win で WSL へ渡す方法が考えられますが、本ガイドでは動作を確認していません。
+    手順のほとんどは、Windows / macOS / Linux で共通です。異なる部分は、タブで切り替えて表示します。
+
+    Windows 用の `mrtk` は配布されていないため、Windows では WSL2 の Ubuntu 上で Linux 版を使い、受信機を usbipd-win で Ubuntu へ渡します。
 
 ## 受信機の設定 {#sec-cui-receiver}
 
@@ -41,6 +42,23 @@
 
 ターミナルで、次のコマンドを実行します。
 本章では MRTKLIB v0.7.21 を使用します。
+
+=== "Windows"
+
+    先に、[Ubuntu](40-usbipd-windows.md#sec-usbipd-install-ubuntu) と [usbipd-win](40-usbipd-windows.md#sec-win-usbipd-install) をインストールします。
+
+    スタートメニューから `Ubuntu` を起動し、ビルド済みのファイルをダウンロードして展開します。
+
+    ```bash
+    cd ~
+    VER=v0.7.21
+    ARCH=$(uname -m)
+    curl -LO https://github.com/h-shiono/MRTKLIB/releases/download/$VER/mrtk-$VER-linux-$ARCH.tar.gz
+    tar xzf mrtk-$VER-linux-$ARCH.tar.gz
+    cd mrtk-$VER-linux-$ARCH
+    ```
+
+    本章のコマンドは、`PowerShell` と書かれているものを除き、この Ubuntu の画面で実行します。
 
 === "macOS"
 
@@ -94,6 +112,33 @@ cp conf/madocalib/rtkrcv_madoca_pppar_iono.toml madoca.toml
 
 受信機のポート名を確認します。
 
+=== "Windows"
+
+    ポートを開くには、Ubuntu のユーザーが `dialout` グループに入っている必要があります。
+    Ubuntu の画面で `id -nG` と入力し、`dialout` が含まれていない場合は、次のコマンドで追加します。
+    その後、PowerShell で `wsl --shutdown` を実行して Ubuntu を起動し直し、`cd` で `mrtk` のフォルダに戻ってください。
+
+    ```bash
+    sudo usermod -aG dialout $USER
+    ```
+
+    Ubuntu の画面を開いたまま、管理者権限の PowerShell（[起動方法](20-install-windows.md#sec-win-wsl2-powershell)）で、受信機を Ubuntu へ渡します。
+    `<BUSID>` は、`usbipd list` で `152a:8231` と表示された行の番号（例: `1-4`）に置き換えます。
+
+    ```powershell
+    usbipd list
+    usbipd bind --busid <BUSID>
+    usbipd attach --wsl --busid <BUSID>
+    ```
+
+    `usbipd bind` が必要なのは初回だけです。受信機をつなぎ直したときや、Ubuntu を終了したときは、`usbipd attach` をもう一度実行してください。
+
+    Ubuntu の画面に戻り、ポート名を確認します。
+
+    ```bash
+    ls /dev/ttyACM*
+    ```
+
 === "macOS"
 
     ```bash
@@ -107,7 +152,7 @@ cp conf/madocalib/rtkrcv_madoca_pppar_iono.toml madoca.toml
     ```
 
     ポートを開くには、ユーザーが `dialout` グループに入っている必要があります。
-    `id -nG` の表示に `dialout` が含まれていない場合は、次のコマンドで追加し、PC を再起動してください。
+    `id -nG` の表示に `dialout` が含まれていない場合は、次のコマンドで追加し、PC を再起動してから、`cd` で `mrtk` のフォルダに戻ってください。
 
     ```bash
     sudo usermod -aG dialout $USER
@@ -115,6 +160,15 @@ cp conf/madocalib/rtkrcv_madoca_pppar_iono.toml madoca.toml
 
 2 つ表示されるうちの 1 つを使用します。
 `madoca.toml` をテキストエディタで開き、`[streams.input.rover]` の `path` を、`/dev/` を除いたポート名に書き換えます。`:115200` 以降は変更しません。
+
+=== "Windows"
+
+    ```toml
+    [streams.input.rover]
+    type = "serial"
+    path = "ttyACM0:115200:8:n:1:off"
+    format = "sbf"
+    ```
 
 === "macOS"
 
@@ -139,7 +193,7 @@ cp conf/madocalib/rtkrcv_madoca_pppar_iono.toml madoca.toml
 ```toml
 [streams.output.stream1]
 type = "file"
-path = "madoca_%Y%m%d_%h%M.pos"
+path = "madoca_%Y%m%d_%h%M%S.pos"
 format = "llh"
 ```
 
@@ -206,9 +260,14 @@ Web UI で設定した受信機は、**設定したときに接続していた�
 
 `status 1` のように秒数を付けると、その間隔で表示を更新します。`Ctrl` + `C` で更新を止めます。
 
+!!! warning "注意"
+
+    測位を始めてしばらくは、`fix` と表示されていても、位置が数メートルずれていることがあります。
+    位置の動きが落ち着くまで待ってから、結果を利用してください。
+
 ## 測位結果 {#sec-cui-output}
 
-測位結果は、`madoca_20261229_0806.pos` のような名前のテキストファイルに、1 秒ごとに 1 行ずつ保存されます。
+測位結果は、`madoca_20261229_080612.pos` のような名前のテキストファイルに、1 秒ごとに 1 行ずつ保存されます。
 
 ```text
 %  GPST                  latitude(deg) longitude(deg)  height(m)   Q  ns   sdn(m)   sde(m)   sdu(m) ...
@@ -232,7 +291,13 @@ Web UI で設定した受信機は、**設定したときに接続していた�
     format = "nmea"
     ```
 
-    接続の確認方法と公開範囲の注意は「[付録：測位結果の出力](81-appendix-output.md#sec-output-tcpsvr)」を参照してください。
+    接続の確認方法は「[付録：測位結果の出力](81-appendix-output.md#sec-output-tcpsvr-verify)」を参照してください。
+
+!!! warning "注意"
+
+    この出力に認証機能はなく、**同じ LAN 上の他の端末からも接続できます**。
+    共用の Wi-Fi など、信頼できないネットワークでは使用しないか、PC のファイアウォールで `2101` への接続を制限してください。
+    付録にある、起動スクリプトの公開範囲を変更する方法は Docker 用です。CUI で動かす `mrtk` には効果がありません。
 
 ## 終了 {#sec-cui-stop}
 
@@ -242,6 +307,15 @@ Web UI で設定した受信機は、**設定したときに接続していた�
 rtkrcv> shutdown
 rtk server shutdown ...
 ```
+
+!!! note "Windows の場合"
+
+    Ubuntu へ渡している間、Windows の Web ブラウザからは受信機を使用できません。
+    Web UI を使う前に、PowerShell で次のコマンドを実行し、受信機を Windows へ戻してください。
+
+    ```powershell
+    usbipd detach --busid <BUSID>
+    ```
 
 以上で、CUI での測位は完了です。
 

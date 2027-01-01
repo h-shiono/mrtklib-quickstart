@@ -74,4 +74,4 @@ flowchart LR
     （[Windows](20-install-windows.md) / [macOS](21-install-macos.md) / [Linux](22-install-linux.md)）
     - 2回目以降 → OS 別の起動
     （[Windows](30-run-windows.md) / [macOS](31-run-macos.md) / [Linux](32-run-linux.md)）
-- Web UI を使わず、コマンドで動かしたい（macOS / Linux） → [CUI で動かす](70-cui.md)
+- Web UI を使わず、コマンドで動かしたい → [CUI で動かす](70-cui.md)

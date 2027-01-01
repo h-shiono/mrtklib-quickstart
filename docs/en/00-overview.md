@@ -74,4 +74,4 @@ flowchart LR
     ([Windows](20-install-windows.md) / [macOS](21-install-macos.md) / [Linux](22-install-linux.md))
     - Second time onward → Run for your OS
     ([Windows](30-run-windows.md) / [macOS](31-run-macos.md) / [Linux](32-run-linux.md))
-- Run it from the command line, without the web UI (macOS / Linux) → [Using the Command Line](70-cui.md)
+- Run it from the command line, without the web UI → [Using the Command Line](70-cui.md)

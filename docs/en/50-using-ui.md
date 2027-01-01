@@ -27,7 +27,7 @@ flowchart LR
     Keep the tab open while positioning.
 
     On Windows, to keep positioning after the tab is closed, use the method in [Passing the receiver into the container with usbipd-win (Windows)](40-usbipd-windows.md).
-    On macOS and Linux, you can run positioning without the web browser; see [Using the Command Line](70-cui.md).
+    You can also run positioning without the web browser; see [Using the Command Line](70-cui.md).
 
 ## Connecting and configuring the receiver {#sec-connect-receiver}
 

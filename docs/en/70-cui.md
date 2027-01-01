@@ -16,8 +16,9 @@ If this is your first time with MADOCA-PPP, we recommend the [web UI](50-using-u
 
 !!! note "Supported OS"
 
-    The steps in this chapter are for macOS and Linux.
-    There is no `mrtk` build for Windows. Running the Linux build in Ubuntu on WSL2, with the receiver passed to WSL by usbipd-win, should be possible, but this guide has not verified it.
+    Most of the steps are the same on Windows, macOS, and Linux. The parts that differ are shown in tabs.
+
+    There is no `mrtk` build for Windows, so on Windows you use the Linux build in Ubuntu on WSL2 and pass the receiver to Ubuntu with usbipd-win.
 
 ## Configuring the receiver {#sec-cui-receiver}
 
@@ -37,6 +38,23 @@ If you have not configured it yet, follow [Configuring the receiver](50-using-ui
 
 Run the following commands in a terminal.
 This chapter uses MRTKLIB v0.7.21.
+
+=== "Windows"
+
+    First install [Ubuntu](40-usbipd-windows.md#sec-usbipd-install-ubuntu) and [usbipd-win](40-usbipd-windows.md#sec-win-usbipd-install).
+
+    Start `Ubuntu` from the Start menu, then download the prebuilt files and extract them.
+
+    ```bash
+    cd ~
+    VER=v0.7.21
+    ARCH=$(uname -m)
+    curl -LO https://github.com/h-shiono/MRTKLIB/releases/download/$VER/mrtk-$VER-linux-$ARCH.tar.gz
+    tar xzf mrtk-$VER-linux-$ARCH.tar.gz
+    cd mrtk-$VER-linux-$ARCH
+    ```
+
+    Run the commands in this chapter in this Ubuntu window, except those marked `PowerShell`.
 
 === "macOS"
 
@@ -90,6 +108,33 @@ cp conf/madocalib/rtkrcv_madoca_pppar_iono.toml madoca.toml
 
 Find the name of the receiver's port.
 
+=== "Windows"
+
+    To open the port, your Ubuntu user must be in the `dialout` group.
+    Type `id -nG` in the Ubuntu window. If it does not show `dialout`, add it with the following command.
+    Then run `wsl --shutdown` in PowerShell, start Ubuntu again, and `cd` back to the `mrtk` folder.
+
+    ```bash
+    sudo usermod -aG dialout $USER
+    ```
+
+    Keep the Ubuntu window open, and pass the receiver to Ubuntu from PowerShell run as administrator ([how to start it](20-install-windows.md#sec-win-wsl2-powershell)).
+    Replace `<BUSID>` with the number on the line where `usbipd list` shows `152a:8231` (for example, `1-4`).
+
+    ```powershell
+    usbipd list
+    usbipd bind --busid <BUSID>
+    usbipd attach --wsl --busid <BUSID>
+    ```
+
+    `usbipd bind` is needed only the first time. After you reconnect the receiver or shut down Ubuntu, run `usbipd attach` again.
+
+    Back in the Ubuntu window, find the port name.
+
+    ```bash
+    ls /dev/ttyACM*
+    ```
+
 === "macOS"
 
     ```bash
@@ -103,7 +148,7 @@ Find the name of the receiver's port.
     ```
 
     To open the port, your user must be in the `dialout` group.
-    If `id -nG` does not show `dialout`, add it with the following command and restart the PC.
+    If `id -nG` does not show `dialout`, add it with the following command, restart the PC, and `cd` back to the `mrtk` folder.
 
     ```bash
     sudo usermod -aG dialout $USER
@@ -111,6 +156,15 @@ Find the name of the receiver's port.
 
 Two ports are shown; use one of them.
 Open `madoca.toml` in a text editor, and set `path` under `[streams.input.rover]` to the port name without `/dev/`. Leave `:115200` and what follows as they are.
+
+=== "Windows"
+
+    ```toml
+    [streams.input.rover]
+    type = "serial"
+    path = "ttyACM0:115200:8:n:1:off"
+    format = "sbf"
+    ```
 
 === "macOS"
 
@@ -135,7 +189,7 @@ Next, set `path` under `[streams.output.stream1]` as follows. The solution is th
 ```toml
 [streams.output.stream1]
 type = "file"
-path = "madoca_%Y%m%d_%h%M.pos"
+path = "madoca_%Y%m%d_%h%M%S.pos"
 format = "llh"
 ```
 
@@ -202,9 +256,14 @@ Type `status` to see the positioning status. The main items are as follows.
 
 With a number of seconds, as in `status 1`, the display is updated at that interval. Press `Ctrl` + `C` to stop updating.
 
+!!! warning "Caution"
+
+    For a while after positioning starts, the position can be off by several metres even when `fix` is shown.
+    Wait until the position stops moving before you use the result.
+
 ## Positioning results {#sec-cui-output}
 
-The solution is saved to a text file with a name like `madoca_20261229_0806.pos`, one line per second.
+The solution is saved to a text file with a name like `madoca_20261229_080612.pos`, one line per second.
 
 ```text
 %  GPST                  latitude(deg) longitude(deg)  height(m)   Q  ns   sdn(m)   sde(m)   sdu(m) ...
@@ -228,7 +287,13 @@ The solution is saved to a text file with a name like `madoca_20261229_0806.pos`
     format = "nmea"
     ```
 
-    For how to check the connection, and a caution about who can connect, see [Appendix: Solution Output](81-appendix-output.md#sec-output-tcpsvr).
+    For how to check the connection, see [Appendix: Solution Output](81-appendix-output.md#sec-output-tcpsvr-verify).
+
+!!! warning "Caution"
+
+    This output has no authentication, and **other devices on the same LAN can connect to it**.
+    On a network you do not trust, such as shared Wi-Fi, do not use it, or restrict connections to `2101` with the PC's firewall.
+    The steps in the appendix that change what the start scripts expose are for Docker. They have no effect on `mrtk` run from the command line.
 
 ## Exiting {#sec-cui-stop}
 
@@ -238,6 +303,15 @@ Type `shutdown` and press `Enter`. `Ctrl` + `C` does not exit.
 rtkrcv> shutdown
 rtk server shutdown ...
 ```
+
+!!! note "On Windows"
+
+    While the receiver is passed to Ubuntu, web browsers on Windows cannot use it.
+    Before you use the web UI, run the following command in PowerShell to return the receiver to Windows.
+
+    ```powershell
+    usbipd detach --busid <BUSID>
+    ```
 
 This completes positioning from the command line.
 
