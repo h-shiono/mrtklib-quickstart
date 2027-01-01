@@ -3,7 +3,9 @@
 <!-- Running MADOCA-PPP with the mrtk command, without Docker or the web UI.
      One shared page, not one per OS: only getting the binary and the port name
      differ. A way in, not a reference; details live in the MRTKLIB docs.
-     Verified with MRTKLIB v0.7.21: macOS 27.3 (Apple silicon) with a mosaic-G5.
+     Verified with MRTKLIB v0.7.21 on macOS 27.3 (Apple silicon): build, serial
+     input, shutdown and restart with a mosaic-G5 over USB; PPP / fix, the
+     solution file and NMEA with an open-sky mosaic-G5 over TCP.
      The Linux archive was run in an Ubuntu 26.04 (arm64) container on recorded
      receiver data only, so its serial input is not verified yet. -->
 
@@ -167,6 +169,15 @@ rtkrcv>
 
     最初の 2 行は、そのまま進めて問題ありません。
     `no navigation data` は、前回の実行で保存した航法データがない場合に表示されます。
+
+!!! warning "注意"
+
+    PC がスリープすると、測位が止まります。
+    macOS では、次のように実行すると、測位中の自動スリープを防げます。ノート PC のふたは開けたままにしてください。
+
+    ```bash
+    caffeinate -i ./mrtk run -s -o madoca.toml
+    ```
 
 ### 受信の確認 {#sec-cui-run-stream}
 
