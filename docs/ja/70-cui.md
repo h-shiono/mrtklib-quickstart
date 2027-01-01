@@ -3,11 +3,10 @@
 <!-- Running MADOCA-PPP with the mrtk command, without Docker or the web UI.
      One shared page, not one per OS: only getting the binary and the port name
      differ. A way in, not a reference; details live in the MRTKLIB docs.
-     Verified with MRTKLIB v0.7.21 on macOS 27.3 (Apple silicon): build, serial
-     input, shutdown and restart with a mosaic-G5 over USB; PPP / fix, the
-     solution file and NMEA with an open-sky mosaic-G5 over TCP.
-     The Linux archive was run in an Ubuntu 26.04 (arm64) container on recorded
-     receiver data only, so its serial input is not verified yet. -->
+     Verified with MRTKLIB v0.7.21 and a mosaic-G5 over USB, up to PPP, the
+     solution file and shutdown, on macOS 27.3 (Apple silicon) and on a Linux PC
+     with the release archive. NMEA output and restart: macOS only.
+     Not verified: Windows (WSL2). -->
 
 本章では、Docker や Web UI を使わず、MRTKLIB のコマンド `mrtk` で MADOCA-PPP のリアルタイム測位を行います。
 
