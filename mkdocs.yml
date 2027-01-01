@@ -133,6 +133,7 @@ nav:
           - en/32-run-linux.md
           - en/62-stop-linux.md
       - en/50-using-ui.md
+      - en/70-cui.md
       - Appendix:
           - en/80-appendix-receiver-setup.md
           - en/81-appendix-output.md
@@ -156,6 +157,7 @@ nav:
           - ja/32-run-linux.md
           - ja/62-stop-linux.md
       - ja/50-using-ui.md
+      - ja/70-cui.md
       - 付録:
           - ja/80-appendix-receiver-setup.md
           - ja/81-appendix-output.md
