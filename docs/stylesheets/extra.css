@@ -130,11 +130,12 @@
 
 .md-typeset .top-hero h1 {
   display: flex;
-  gap: 0.35em;
+  flex-wrap: wrap; /* logo above the title when large text leaves no room */
+  gap: 0.2em 0.35em;
   align-items: center;
   justify-content: center;
   margin: 0 0 0.5rem;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* The hidden permalink still takes up width and pushes the title off centre. */
@@ -187,9 +188,11 @@
 }
 
 @media screen and (max-width: 44.984375em) {
-  /* Keep the logo and the title on one line down to 320px. */
+  /* Keep the logo and the title on one line down to 320px at the default text
+     size. The lower limit is in em so that the title still grows with the
+     reader's text size. */
   .md-typeset .top-hero h1 {
-    font-size: min(1.875em, 7vw);
+    font-size: clamp(1.45em, 7vw, 1.875em);
   }
 
   .md-typeset .top-hero::before {
