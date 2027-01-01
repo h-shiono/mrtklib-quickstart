@@ -20,15 +20,6 @@ Experience real-time MADOCA-PPP positioning with MRTKLIB and the Septentrio mosa
 Get started in three steps: <span class="top-hero__step">1. connect the receiver,</span> <span class="top-hero__step">2. start with Docker,</span> <span class="top-hero__step">3. check the PPP solution.</span>
 { .top-hero__text }
 
-<div class="top-chips" markdown>
-
-- MADOCA-PPP
-- mosaic-G5
-- Real-time PPP
-- Docker
-
-</div>
-
 </div>
 
 <div class="grid cards top-languages" markdown>
